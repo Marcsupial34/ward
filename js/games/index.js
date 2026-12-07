@@ -14,6 +14,7 @@
 //   isOver                               true al terminar
 import rareza from './rareza.js';
 import regla from './regla.js';
+import bomba from './bomba.js';
 
 const soon = (id, name, emoji, color, tagline, players, duration) =>
   ({ id, name, emoji, color, tagline, players, duration, available: false, configSchema: [] });
@@ -21,7 +22,7 @@ const soon = (id, name, emoji, color, tagline, players, duration) =>
 export const GAMES = [
   rareza,
   regla,
-  soon('bomba', 'Bomba de Sílabas', '💣', '#f87171', 'Escribe una palabra con la sílaba antes de que explote.', '2–10', '~4 min'),
+  bomba,
   soon('impostor', 'El Impostor', '🕵️', '#34d399', 'Todos tienen la palabra secreta… menos uno.', '4–12', '~6 min'),
   soon('cadena', 'Cadena Mortal', '⛓️', '#fbbf24', 'Encadena palabras por la última letra con mutadores.', '2–8', '~4 min'),
   soon('conexion', 'Conexión Única', '🧩', '#60a5fa', 'Da pistas únicas: las repetidas se cancelan.', '3–10', '~5 min'),

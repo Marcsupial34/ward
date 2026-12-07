@@ -137,7 +137,7 @@ export class RoomHost {
     if (now - r.t > 1000) { r.t = now; r.n = 0; }
     r.n++;
     this.rate.set(pid, r);
-    return r.n <= 12;
+    return r.n <= 25;
   }
 
   roomState() {

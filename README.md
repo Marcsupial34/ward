@@ -1,8 +1,9 @@
 # Ward · juegos de palabras con amigos
 
-Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas, y dos juegos:
+Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas, y tres juegos:
 
 - **Rareza Extrema**: sale un tema (animales ovíparos, nombres de mujer, capitales…) y gana más quien diga la respuesta válida más rara. Si alguien dice la misma, ambas valen 0. Lo que no está en la lista se vota entre todos.
+- **Bomba de Sílabas**: os pasáis una bomba por turnos; escribe una palabra que contenga la sílaba antes de que explote (nadie sabe cuándo). Si te explota pierdes una vida; usar las 21 letras del panel da una vida extra.
 - **Regla Rara**: sale una regla de letras («contiene BR», «empieza por E y acaba en O») y la palabra más rara que la cumpla gana.
 
 ## Cómo se juega

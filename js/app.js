@@ -200,7 +200,7 @@ function renderHome(error) {
         <button class="btn" id="join">Unirse</button>
       </div>
       <div class="card soon-card"><b>📅 Reto Diario</b><span class="muted">Próximamente: un reto al día igual para todos.</span></div>
-      <p class="muted small center">Prototipo · Rareza Extrema y Regla Rara jugables · Más juegos pronto</p>
+      <p class="muted small center">Prototipo · 3 juegos: Rareza Extrema, Bomba de Sílabas y Regla Rara</p>
     </div>`;
   const nameEl = screen.querySelector('#name');
   const codeEl = screen.querySelector('#code');
@@ -299,7 +299,7 @@ function renderResults() {
       <h2 class="center">${g.emoji} ${esc(g.name)}</h2>
       <div class="podium">${order.map((e) => {
         const place = res.ranking.indexOf(e) + 1;
-        return h`<div class="step place-${String(place)}"><span class="avatar" style="background:${avatarColor(playerName(e.pid))}">${initial(playerName(e.pid))}</span><span class="pname">${playerName(e.pid)}</span><span class="pscore">${String(e.score)}</span><div class="block">${['🥇', '🥈', '🥉'][place - 1]}</div></div>`;
+        return h`<div class="step place-${String(place)}"><span class="avatar" style="background:${avatarColor(playerName(e.pid))}">${initial(playerName(e.pid))}</span><span class="pname">${playerName(e.pid)}</span><span class="pscore">${String(e.score)}${res.scoreLabel ? ' ' + res.scoreLabel : ''}</span><div class="block">${['🥇', '🥈', '🥉'][place - 1]}</div></div>`;
       }).join('')}</div>
       <div class="awards">${res.awards.map((a) => h`<div class="award"><b>${a.title}</b><span>${playerName(a.pid)} · ${a.detail}</span></div>`).join('')}</div>
       <ol class="standings">${res.ranking.map((e) => h`<li><span>${playerName(e.pid)}${e.pid === S.you ? ' (tú)' : ''}</span><b>${String(e.score)}</b></li>`).join('')}</ol>

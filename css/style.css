@@ -205,3 +205,33 @@ body:has(#topbar .room-chip) #reactions { display: flex; }
 .vote.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--panel-2)); }
 .ideas { background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin: 0; font-size: 14px; color: var(--muted); }
 .ideas b { color: var(--text); }
+
+/* Bomba de Sílabas */
+.bomb-stage { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 6px; }
+.bomb { font-size: 44px; animation: tick 1s ease-in-out infinite; transform-origin: 50% 60%; }
+.arena:not(.my-turn) .bomb { opacity: .85; }
+@keyframes tick { 50% { transform: scale(1.15) rotate(-6deg); } }
+.syllable { font-size: clamp(40px, 13vw, 64px); font-weight: 900; letter-spacing: 4px; color: var(--accent); }
+.arena.exploded .bomb { animation: none; transform: scale(1.4); filter: drop-shadow(0 0 16px #f97316); }
+.arena.exploded .arena-top { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.turn-line { text-align: center; color: var(--muted); }
+.turn-line b { color: var(--text); }
+.turn-line .you { color: var(--accent); font-size: 18px; }
+.arena.my-turn .answer input { border-color: var(--accent); }
+.live-typing { text-align: center; font-size: 22px; font-weight: 700; min-height: 32px; margin: 4px 0 8px; letter-spacing: 1px; }
+mark { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--text); border-radius: 4px; padding: 0 2px; }
+.last-event { text-align: center; padding: 10px; margin-top: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); min-height: 44px; }
+.last-event:empty { display: none; }
+.last-event.flash { animation: pop .35s both; }
+.table { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 12px; }
+.seat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; text-align: center; transition: border-color .2s, transform .2s; }
+.seat.current { border-color: var(--accent); transform: scale(1.04); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.seat.dead { opacity: .4; }
+.seat.me .seat-name { text-decoration: underline; text-underline-offset: 3px; }
+.seat-name { font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hearts { font-size: 13px; letter-spacing: 1px; }
+.letters { margin-top: 14px; }
+.letter-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; margin-top: 6px; }
+.letter-grid span { text-align: center; font-size: 13px; font-weight: 700; padding: 5px 0; border-radius: 6px; background: var(--panel); color: var(--muted); border: 1px solid var(--line); }
+.letter-grid span.on { background: color-mix(in srgb, var(--good) 25%, var(--panel)); color: var(--text); border-color: color-mix(in srgb, var(--good) 50%, transparent); }
