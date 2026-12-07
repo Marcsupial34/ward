@@ -68,15 +68,16 @@ async function createRoom() {
   loading('Abriendo sala y cargando el diccionario…');
   try {
     const lexP = loadLexicon('data/es.txt');
+    const temasP = fetch('data/temas.json').then((r) => r.json());
     let opened = null;
     for (let i = 0; i < 6 && !opened; i++) {
       try { opened = await openHost(randomCode(), onIncoming); } catch (e) { if (e.message !== 'taken') throw e; }
     }
     if (!opened) throw new Error('No se pudo reservar un código');
-    const lexicon = await lexP;
+    const [lexicon, temas] = await Promise.all([lexP, temasP]);
     S.code = opened.code;
     S.peer = opened.peer;
-    S.host = new RoomHost({ code: S.code, lexicon, send: hostSend });
+    S.host = new RoomHost({ code: S.code, resources: { lexicon, temas }, send: hostSend });
     S.you = S.host.join(S.token, S.name).pid;
     S.host.broadcast();
     setInterval(() => S.host.tick(), 150);
@@ -199,7 +200,7 @@ function renderHome(error) {
         <button class="btn" id="join">Unirse</button>
       </div>
       <div class="card soon-card"><b>📅 Reto Diario</b><span class="muted">Próximamente: un reto al día igual para todos.</span></div>
-      <p class="muted small center">Prototipo · Rareza Extrema jugable · Más juegos pronto</p>
+      <p class="muted small center">Prototipo · Rareza Extrema y Regla Rara jugables · Más juegos pronto</p>
     </div>`;
   const nameEl = screen.querySelector('#name');
   const codeEl = screen.querySelector('#code');

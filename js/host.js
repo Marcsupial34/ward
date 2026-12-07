@@ -8,9 +8,9 @@ const EMOJIS = ['😂', '🔥', '😱', '👏', '🤯', '💀'];
 
 export class RoomHost {
   /** send(pid, msg): entrega un mensaje a un jugador */
-  constructor({ code, lexicon, send }) {
+  constructor({ code, resources, send }) {
     this.code = code;
-    this.lexicon = lexicon;
+    this.resources = resources; // { lexicon, temas }: datos que solo carga el anfitrión
     this.send = send;
     this.players = new Map(); // pid -> { pid, name, token, connected, away, joinedAt }
     this.hostId = null;
@@ -112,7 +112,7 @@ export class RoomHost {
     this.results = null;
     this.game = g.create({
       config: { ...this.configs[g.id] },
-      lexicon: this.lexicon,
+      ...this.resources,
       now: this.now(),
       activePlayerIds: () => this.activePlayerIds(),
     });

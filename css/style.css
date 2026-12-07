@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 :root {
   --bg: #0f0f14;
   --panel: #191922;
@@ -191,3 +192,16 @@ body:has(#topbar .room-chip) #reactions { display: flex; }
 @media (min-width: 700px) {
   .game-card { flex-basis: 44%; }
 }
+
+/* Rareza Extrema por temas */
+.rule-label { text-align: center; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 2px; }
+.force { margin-top: 8px; font-size: 14px; padding: 10px; border-style: dashed; }
+.votes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.vote-row { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.4fr) auto auto; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.vote-row .word { font-weight: 800; overflow-wrap: anywhere; }
+.vote-row .who { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vote-btns { display: flex; gap: 6px; }
+.vote { font-size: 22px; background: var(--panel-2); border: 2px solid var(--line); border-radius: 10px; padding: 4px 10px; }
+.vote.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--panel-2)); }
+.ideas { background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin: 0; font-size: 14px; color: var(--muted); }
+.ideas b { color: var(--text); }

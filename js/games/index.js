@@ -4,7 +4,7 @@
 // Interfaz de un cartucho (inspirada en IGameModule del documento maestro):
 //   id, name, emoji, color, tagline, players, duration, available, minPlayers
 //   configSchema: [{ key, label, options: [{ v, label }], default }]
-//   create(ctx) -> instancia, con ctx = { config, lexicon, now, activePlayerIds() }
+//   create(ctx) -> instancia, con ctx = { config, lexicon, temas, now, activePlayerIds() }
 // La instancia expone:
 //   onJoin(pid)                          jugador nuevo o reconectado
 //   onAction(pid, payload, now)          -> { changed, reply? }  (reply va solo a ese jugador)
@@ -13,12 +13,14 @@
 //   getFinalResults()                    -> { ranking: [{ pid, score }], awards: [...] }
 //   isOver                               true al terminar
 import rareza from './rareza.js';
+import regla from './regla.js';
 
 const soon = (id, name, emoji, color, tagline, players, duration) =>
   ({ id, name, emoji, color, tagline, players, duration, available: false, configSchema: [] });
 
 export const GAMES = [
   rareza,
+  regla,
   soon('bomba', 'Bomba de Sílabas', '💣', '#f87171', 'Escribe una palabra con la sílaba antes de que explote.', '2–10', '~4 min'),
   soon('impostor', 'El Impostor', '🕵️', '#34d399', 'Todos tienen la palabra secreta… menos uno.', '4–12', '~6 min'),
   soon('cadena', 'Cadena Mortal', '⛓️', '#fbbf24', 'Encadena palabras por la última letra con mutadores.', '2–8', '~4 min'),

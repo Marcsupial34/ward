@@ -1,4 +1,4 @@
-// Reglas de ronda de Rareza Extrema. Compartido por anfitrión y jugadores:
+// Reglas de ronda de Regla Rara. Compartido por anfitrión y jugadores:
 // el anfitrión genera la regla y valida; el jugador la usa para avisar al instante.
 
 const U = (s) => s.toUpperCase();

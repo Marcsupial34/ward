@@ -1,12 +1,15 @@
 # Ward · juegos de palabras con amigos
 
-Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas, y el primer juego, **Rareza Extrema**.
+Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas, y dos juegos:
+
+- **Rareza Extrema**: sale un tema (animales ovíparos, nombres de mujer, capitales…) y gana más quien diga la respuesta válida más rara. Si alguien dice la misma, ambas valen 0. Lo que no está en la lista se vota entre todos.
+- **Regla Rara**: sale una regla de letras («contiene BR», «empieza por E y acaba en O») y la palabra más rara que la cumpla gana.
 
 ## Cómo se juega
 1. Abre la web, pon tu apodo y pulsa **Crear sala**.
 2. Comparte el enlace (o el código de 4 letras) con tus amigos. Entran solo con un apodo.
-3. Elige rondas y ritmo y pulsa **Empezar**. En cada ronda hay una regla ("Contiene BR", "Empieza por E y acaba en O"…) y unos segundos para escribir una palabra válida.
-4. Cuanto más rara la palabra, más puntos (1–100). Si dos personas escriben la misma, ambas valen 0. El más rápido con una palabra de rareza > 50 gana +5.
+3. Elige juego, rondas y ritmo y pulsa **Empezar**.
+4. Cuanto más rara la respuesta, más puntos (1–100). Si dos personas escriben la misma, ambas valen 0. El más rápido con una respuesta de rareza > 50 gana +5.
 
 ## Cómo está hecho
 - Web estática, sin paso de compilación (módulos ES). Se publica tal cual con GitHub Pages.
@@ -14,6 +17,7 @@ Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas
 - `js/host.js` – la sala (jugadores, reconexión, cambio de juego). Pensada para moverse tal cual a un servidor (PartyKit / Node) más adelante.
 - `js/games/` – cada juego es un "cartucho" con la misma interfaz (`create`, `onAction`, `onTick`, `getStateForPlayer`, `getFinalResults`), más su vista en `*-view.js`. Añadir un juego = añadir dos archivos y registrarlos en `js/games/index.js` y `js/views.js`.
 - `js/lexicon.js` – normalización (sin tildes, respetando la ñ), validación y rareza.
+- `scripts/temas.txt` – los temas de Rareza Extrema y sus respuestas, editables a mano. `scripts/build_temas.py` calcula la rareza de cada respuesta dentro de su tema y genera `data/temas.json`. Las palabras con doble sentido se corrigen al final del archivo (`@tema Palabra=rareza`).
 - `data/es.txt` – diccionario: primero las palabras ordenadas de más a menos frecuente, luego `#`, luego las válidas sin frecuencia (rarísimas). Se genera con `scripts/build_dict.py`.
 
 ## Probar en local
