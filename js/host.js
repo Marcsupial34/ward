@@ -99,7 +99,7 @@ export class RoomHost {
         }
         return;
       }
-      case 'start': return this.start();
+      case 'start': return this.start(pid);
       case 'lobby':
         this.phase = 'lobby'; this.game = null; this.results = null;
         for (const [id, pl] of this.players) if (!pl.connected) this.players.delete(id);
@@ -107,9 +107,14 @@ export class RoomHost {
     }
   }
 
-  start() {
+  start(pid) {
     const g = gameById(this.gameId);
     if (!g?.available) return;
+    const n = this.activePlayerIds().length;
+    if (g.minPlayers && n < g.minPlayers) {
+      if (pid) this.send(pid, { t: 'toast', msg: `${g.name} necesita al menos ${g.minPlayers} jugadores` });
+      return;
+    }
     this.results = null;
     this.game = g.create({
       config: { ...this.configs[g.id] },

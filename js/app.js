@@ -57,6 +57,9 @@ function receive(msg) {
     case 'react':
       floatEmoji(msg.e, playerName(msg.pid));
       break;
+    case 'toast':
+      toast(String(msg.msg || ''));
+      break;
     case 'error':
       leave(msg.msg);
       break;
@@ -71,15 +74,16 @@ async function createRoom() {
   try {
     const lexP = loadLexicon('data/es.txt');
     const temasP = fetch('data/temas.json').then((r) => r.json());
+    const impP = fetch('data/impostor.txt').then((r) => r.text());
     let opened = null;
     for (let i = 0; i < 6 && !opened; i++) {
       try { opened = await openHost(randomCode(), onIncoming); } catch (e) { if (e.message !== 'taken') throw e; }
     }
     if (!opened) throw new Error('No se pudo reservar un código');
-    const [lexicon, temas] = await Promise.all([lexP, temasP]);
+    const [lexicon, temas, impostor] = await Promise.all([lexP, temasP, impP]);
     S.code = opened.code;
     S.peer = opened.peer;
-    S.host = new RoomHost({ code: S.code, resources: { lexicon, temas }, send: hostSend });
+    S.host = new RoomHost({ code: S.code, resources: { lexicon, temas, impostor }, send: hostSend });
     S.you = S.host.join(S.token, S.name).pid;
     S.host.broadcast();
     setInterval(() => S.host.tick(), 150);
@@ -202,7 +206,7 @@ function renderHome(error) {
         <button class="btn" id="join">Unirse</button>
       </div>
       <div class="card soon-card"><b>📅 Reto Diario</b><span class="muted">Próximamente: un reto al día igual para todos.</span></div>
-      <p class="muted small center">Prototipo · 3 juegos: Rareza Extrema, Bomba de Sílabas y Regla Rara</p>
+      <p class="muted small center">Prototipo · 4 juegos: Rareza Extrema, Bomba de Sílabas, El Impostor y Regla Rara</p>
     </div>`;
   const nameEl = screen.querySelector('#name');
   const codeEl = screen.querySelector('#code');

@@ -235,3 +235,27 @@ mark { background: color-mix(in srgb, var(--accent) 35%, transparent); color: va
 .letter-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; margin-top: 6px; }
 .letter-grid span { text-align: center; font-size: 13px; font-weight: 700; padding: 5px 0; border-radius: 6px; background: var(--panel); color: var(--muted); border: 1px solid var(--line); }
 .letter-grid span.on { background: color-mix(in srgb, var(--good) 25%, var(--panel)); color: var(--text); border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+
+/* El Impostor */
+.secret-card { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 12px; border-radius: 16px; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); margin-bottom: 10px; }
+.secret-card.is-impostor { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--panel)); }
+.secret-label { font-size: 13px; color: var(--muted); }
+.secret-word { font-size: clamp(24px, 7vw, 32px); font-weight: 900; transition: filter .2s; }
+.secret-card.hidden-secret .secret-word { filter: blur(12px); }
+.clue-table { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.clue-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: center; gap: 8px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.clue-row.current { border-color: var(--accent); }
+.clue-row.imp { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--panel)); }
+.clue-row .who { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clues { display: flex; gap: 6px; flex-wrap: wrap; }
+.clue { padding: 3px 8px; border-radius: 8px; background: var(--panel-2); font-weight: 700; font-size: 15px; }
+.clue.none { color: var(--muted); font-weight: 400; }
+.clue.writing { color: var(--accent); animation: pulse 1.2s infinite; }
+.clue.empty { min-width: 40px; background: transparent; border: 1px dashed var(--line); }
+.vote-pick { border: 2px solid var(--line); background: var(--panel-2); border-radius: 10px; padding: 6px 10px; font-weight: 700; font-size: 14px; }
+.vote-pick.on { border-color: var(--accent); color: var(--accent); }
+.outcome { text-align: center; padding: 14px; border-radius: 16px; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); animation: pop .4s both; }
+.outcome.imp-win { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--panel)); }
+.outcome-title { font-size: 22px; font-weight: 900; }
+.outcome p { margin: 6px 0; }
+.ready-btn { max-width: 240px; margin: 12px auto 0; }

@@ -1,0 +1,185 @@
+# Palabras de El Impostor. Formato:
+#   ## Temática | emoji
+#   palabra secreta / palabra parecida (la que recibe el impostor en modo Camaleón)
+# El juego lee este archivo tal cual: no hay que regenerar nada.
+
+## Comida | 🍕
+pizza / hamburguesa
+paella / risotto
+tortilla de patatas / huevos rotos
+sushi / ceviche
+chocolate / caramelo
+helado / granizado
+croqueta / empanadilla
+churros / porras
+gazpacho / salmorejo
+jamón / chorizo
+queso / mantequilla
+lentejas / garbanzos
+macarrones / espaguetis
+palomitas / patatas fritas
+tarta / bizcocho
+cereales / galletas
+café / té
+cerveza / sidra
+kebab / burrito
+fresa / frambuesa
+sandía / melón
+pulpo / calamar
+gambas / langostinos
+yogur / natillas
+pan / tostada
+miel / mermelada
+
+## Lugares | 🗺️
+playa / piscina
+hospital / farmacia
+aeropuerto / estación de tren
+biblioteca / librería
+cine / teatro
+gimnasio / polideportivo
+discoteca / bar
+iglesia / catedral
+castillo / palacio
+museo / galería de arte
+zoo / acuario
+supermercado / mercado
+colegio / universidad
+cárcel / comisaría
+montaña / volcán
+desierto / sabana
+selva / bosque
+isla / península
+faro / puerto
+cementerio / tanatorio
+peluquería / barbería
+hotel / camping
+parque de atracciones / feria
+estadio / pabellón
+ascensor / escalera mecánica
+submarino / crucero
+
+## Deportes | ⚽
+fútbol / rugby
+baloncesto / balonmano
+tenis / pádel
+natación / waterpolo
+esquí / snowboard
+boxeo / kárate
+ciclismo / atletismo
+golf / minigolf
+surf / windsurf
+ajedrez / damas
+escalada / senderismo
+béisbol / críquet
+patinaje / skate
+vóley / bádminton
+fórmula 1 / motociclismo
+equitación / polo
+bolos / petanca
+esgrima / judo
+
+## Objetos | 📦
+paraguas / chubasquero
+móvil / tablet
+reloj / pulsera
+gafas / lentillas
+cepillo de dientes / peine
+llave / candado
+mochila / maleta
+almohada / cojín
+espejo / ventana
+vela / linterna
+tijeras / cuchillo
+bolígrafo / lápiz
+guitarra / ukelele
+bicicleta / patinete
+coche / moto
+avión / helicóptero
+barco / velero
+televisión / ordenador
+nevera / congelador
+lavadora / lavavajillas
+sofá / cama
+silla / taburete
+cartera / monedero
+anillo / collar
+globo / pelota
+calcetín / guante
+
+## Animales | 🐾
+perro / lobo
+gato / tigre
+león / leopardo
+elefante / rinoceronte
+jirafa / camello
+caballo / burro
+vaca / búfalo
+cerdo / jabalí
+oveja / cabra
+conejo / liebre
+ratón / hámster
+tiburón / delfín
+ballena / orca
+pingüino / pato
+águila / halcón
+búho / murciélago
+serpiente / lagarto
+cocodrilo / tortuga
+mariposa / abeja
+araña / escorpión
+mono / gorila
+oso / panda
+canguro / koala
+pulpo / medusa
+loro / canario
+
+## Profesiones | 👷
+médico / enfermero
+profesor / director de colegio
+policía / guardia de seguridad
+bombero / socorrista
+cocinero / camarero
+piloto / azafato
+abogado / juez
+astronauta / científico
+peluquero / maquillador
+fontanero / electricista
+granjero / pastor
+cantante / actor
+futbolista / entrenador
+periodista / escritor
+veterinario / dentista
+carpintero / albañil
+mago / payaso
+pirata / vikingo
+detective / espía
+taxista / camionero
+
+## Cultura pop | 🎬
+Harry Potter / El Señor de los Anillos
+Star Wars / Star Trek
+Spiderman / Batman
+Superman / Iron Man
+Mickey Mouse / Bugs Bunny
+Pokémon / Digimon
+Mario Bros / Sonic
+Minecraft / Fortnite
+Los Simpson / Padre de Familia
+Bob Esponja / Peppa Pig
+Shrek / Toy Story
+Frozen / Cenicienta
+Titanic / Avatar
+Netflix / YouTube
+Instagram / TikTok
+WhatsApp / Telegram
+Eurovisión / Operación Triunfo
+James Bond / Misión Imposible
+Juego de Tronos / Vikingos
+La Casa de Papel / Élite
+Messi / Cristiano Ronaldo
+Real Madrid / Barcelona
+Rosalía / Shakira
+Michael Jackson / Elvis
+Papá Noel / Reyes Magos
+Halloween / Carnaval

@@ -1,0 +1,253 @@
+// Cartucho "El Impostor" (lado servidor: corre en el navegador del anfitrión).
+// Todos reciben la palabra secreta menos el impostor. Pistas de una palabra por turnos,
+// votación para expulsar y, si pillan al impostor, bala final: si adivina la palabra, gana.
+import { normalize } from '../lexicon.js';
+
+const ROLES_MS = 7000;
+const CLUE_MS = 15000;
+const VOTE_MS = 25000;
+const SHOT_MS = 15000;
+const RESULT_MS = 10000;
+
+export default {
+  id: 'impostor',
+  name: 'El Impostor',
+  emoji: '🕵️',
+  color: '#34d399',
+  tagline: 'Todos tienen la palabra secreta… menos uno. Da pistas, vota y desenmascáralo.',
+  players: '3–12',
+  duration: '~5 min',
+  available: true,
+  minPlayers: 3,
+  configSchema: [
+    { key: 'mode', label: 'Modo', options: [{ v: 1, label: 'Clásico' }, { v: 2, label: 'Camaleón' }], default: 1 },
+    { key: 'rounds', label: 'Partidas', options: [{ v: 1, label: '1' }, { v: 3, label: '3' }, { v: 5, label: '5' }], default: 3 },
+    { key: 'impostors', label: 'Impostores', options: [{ v: 1, label: '1' }, { v: 2, label: '2' }], default: 1 },
+  ],
+  create(ctx) { return new ImpostorGame(ctx); },
+};
+
+/** Lee data/impostor.txt -> [{ cat, emoji, word, decoy }] */
+export function parseWords(text) {
+  const out = [];
+  let cat = '', emoji = '';
+  for (const raw of String(text).split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('# ')) continue;
+    if (line.startsWith('## ')) { [cat, emoji] = line.slice(3).split('|').map((s) => s.trim()); continue; }
+    const [word, decoy] = line.split('/').map((s) => s.trim());
+    if (word && decoy) out.push({ cat, emoji, word, decoy });
+  }
+  return out;
+}
+
+/** ¿La pista es la propia palabra o un derivado? (casa / casas / casita / casero) */
+export function isDerivative(clue, word) {
+  const c = normalize(clue);
+  const parts = word.split(/\s+/).map(normalize).filter((w) => w.length >= 3);
+  for (const w of parts) {
+    if (c.includes(w) || (c.length >= 4 && w.includes(c))) return true;
+    const stem = Math.min(5, w.length - 1);
+    if (stem >= 3 && c.length >= stem && c.slice(0, stem) === w.slice(0, stem)) return true;
+  }
+  return false;
+}
+
+class ImpostorGame {
+  /** ctx: { config, impostor (texto), now, activePlayerIds() } */
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.words = parseWords(ctx.impostor);
+    this.mode = ctx.config.mode === 2 ? 'camaleon' : 'clasico';
+    this.rounds = ctx.config.rounds;
+    this.scores = new Map();
+    this.stats = new Map(); // pid -> { impWins, goodVotes }
+    this.history = [];
+    this.round = 0;
+    this.isOver = false;
+    this.deck = shuffle([...this.words.keys()]);
+    this.startRound(ctx.now);
+  }
+
+  stat(pid) { if (!this.stats.has(pid)) this.stats.set(pid, { impWins: 0, goodVotes: 0 }); return this.stats.get(pid); }
+
+  startRound(now) {
+    this.round++;
+    const pick = this.words[this.deck[(this.round - 1) % this.deck.length]];
+    this.secret = pick;
+    this.players = shuffle(this.ctx.activePlayerIds());
+    for (const id of this.players) if (!this.scores.has(id)) this.scores.set(id, 0);
+    const nImp = this.ctx.config.impostors === 2 && this.players.length >= 6 ? 2 : 1;
+    const shuffled = shuffle([...this.players]);
+    this.impostors = new Set(shuffled.slice(0, nImp));
+    // que no empiece dando pistas un impostor si se puede evitar
+    const firstCitizen = this.players.findIndex((id) => !this.impostors.has(id));
+    if (firstCitizen > 0) this.players.push(...this.players.splice(0, firstCitizen));
+    this.clues = []; // { pid, text, lap }
+    this.lap = 1;
+    this.laps = 2;
+    this.turn = 0;
+    this.votes = new Map();
+    this.shot = null;
+    this.outcome = null;
+    this.phase = 'roles';
+    this.phaseEnd = now + ROLES_MS;
+  }
+
+  wordFor(pid) {
+    if (!this.impostors.has(pid)) return this.secret.word;
+    return this.mode === 'camaleon' ? this.secret.decoy : null;
+  }
+
+  currentPlayer() { return this.players[this.turn]; }
+
+  onJoin(pid) { if (!this.scores.has(pid)) this.scores.set(pid, 0); return true; } // juega la siguiente partida
+
+  onAction(pid, payload, now) {
+    const reply = (ok, msg) => ({ changed: ok, reply: { ok, msg } });
+    if (payload?.type === 'clue') {
+      if (this.phase !== 'clues' || pid !== this.currentPlayer()) return reply(false, 'No es tu turno');
+      const text = String(payload.text || '').trim().slice(0, 24);
+      if (/\s/.test(text)) return reply(false, 'Solo una palabra');
+      const n = normalize(text);
+      if (n.length < 2) return reply(false, 'Escribe una palabra');
+      if (this.clues.some((c) => c.text && normalize(c.text) === n)) return reply(false, 'Esa pista ya la han dicho');
+      const own = this.wordFor(pid);
+      if (own && isDerivative(text, own)) return reply(false, 'No vale decir la palabra ni derivados');
+      this.addClue(pid, text, now);
+      return { changed: true, reply: { ok: true, msg: 'Pista enviada' } };
+    }
+    if (payload?.type === 'vote') {
+      if (this.phase !== 'vote' || !this.players.includes(pid)) return { changed: false };
+      const target = String(payload.target || '');
+      if (target === pid || !this.players.includes(target)) return { changed: false };
+      this.votes.set(pid, target);
+      if (this.players.filter((id) => this.isActive(id)).every((id) => this.votes.has(id))) this.phaseEnd = Math.min(this.phaseEnd, now + 800);
+      return { changed: true };
+    }
+    if (payload?.type === 'shot') {
+      if (this.phase !== 'shot' || pid !== this.expelled) return { changed: false };
+      this.shot = String(payload.text || '').trim().slice(0, 40);
+      this.finishRound(now);
+      return { changed: true };
+    }
+    if (payload?.type === 'ready' && this.phase === 'roles') {
+      this.ready = this.ready || new Set();
+      this.ready.add(pid);
+      if (this.players.every((id) => this.ready.has(id) || !this.isActive(id))) this.phaseEnd = Math.min(this.phaseEnd, now + 300);
+      return { changed: true };
+    }
+    return { changed: false };
+  }
+
+  isActive(id) { return this.ctx.activePlayerIds().includes(id); }
+
+  addClue(pid, text, now) {
+    this.clues.push({ pid, text, lap: this.lap });
+    this.turn++;
+    if (this.turn >= this.players.length) { this.turn = 0; this.lap++; }
+    if (this.lap > this.laps) { this.phase = 'vote'; this.phaseEnd = now + VOTE_MS; }
+    else this.phaseEnd = now + CLUE_MS;
+  }
+
+  onTick(now) {
+    if (this.isOver || now < this.phaseEnd) {
+      // si quien tiene el turno se desconecta, se salta
+      if (this.phase === 'clues' && !this.isActive(this.currentPlayer())) { this.addClue(this.currentPlayer(), null, now); return true; }
+      return false;
+    }
+    switch (this.phase) {
+      case 'roles': this.phase = 'clues'; this.phaseEnd = now + CLUE_MS; this.ready = null; return true;
+      case 'clues': this.addClue(this.currentPlayer(), null, now); return true;
+      case 'vote': this.resolveVote(now); return true;
+      case 'shot': this.finishRound(now); return true;
+      case 'result':
+        if (this.round >= this.rounds) { this.isOver = true; this.phase = 'over'; }
+        else this.startRound(now);
+        return true;
+    }
+    return false;
+  }
+
+  resolveVote(now) {
+    const tally = new Map();
+    for (const t of this.votes.values()) tally.set(t, (tally.get(t) || 0) + 1);
+    const sorted = [...tally.entries()].sort((a, b) => b[1] - a[1]);
+    this.tally = Object.fromEntries(tally);
+    const tie = sorted.length > 1 && sorted[0][1] === sorted[1][1];
+    this.expelled = !sorted.length || tie ? null : sorted[0][0];
+    for (const [voter, t] of this.votes) if (this.impostors.has(t)) this.stat(voter).goodVotes++;
+    if (this.expelled && this.impostors.has(this.expelled) && this.isActive(this.expelled)) {
+      this.phase = 'shot';
+      this.phaseEnd = now + SHOT_MS;
+    } else this.finishRound(now);
+  }
+
+  finishRound(now) {
+    const caught = !!this.expelled && this.impostors.has(this.expelled);
+    const guessed = caught && this.shot && matches(this.shot, this.secret.word);
+    const impWins = !caught || guessed;
+    this.outcome = { caught, guessed: !!guessed, impWins, expelled: this.expelled, shot: this.shot };
+    if (impWins) {
+      for (const id of this.impostors) { this.scores.set(id, (this.scores.get(id) || 0) + 3); this.stat(id).impWins++; }
+    } else {
+      for (const id of this.players) {
+        if (this.impostors.has(id)) continue;
+        let pts = 1;
+        if (this.impostors.has(this.votes.get(id))) pts++;
+        this.scores.set(id, (this.scores.get(id) || 0) + pts);
+      }
+    }
+    this.history.push({ round: this.round, word: this.secret.word, impostors: [...this.impostors], impWins });
+    this.phase = 'result';
+    this.phaseEnd = now + RESULT_MS;
+  }
+
+  getStateForPlayer(pid) {
+    const playing = this.players.includes(pid);
+    const isImp = this.impostors.has(pid);
+    const base = {
+      round: this.round, rounds: this.rounds, phase: this.phase, phaseEnd: this.phaseEnd, mode: this.mode,
+      players: this.players, current: this.phase === 'clues' ? this.currentPlayer() : null,
+      lap: Math.min(this.lap, this.laps), laps: this.laps,
+      clues: this.clues.map((c) => ({ pid: c.pid, text: c.text, lap: c.lap })),
+      scores: Object.fromEntries(this.scores),
+      category: this.secret.cat, emoji: this.secret.emoji,
+      nImpostors: this.impostors.size,
+      spectator: !playing,
+    };
+    // El secreto: los ciudadanos ven la palabra; el impostor clásico solo sabe que lo es;
+    // en Camaleón el impostor recibe una palabra parecida y no sabe que es distinta.
+    if (playing) {
+      if (!isImp) base.word = this.secret.word;
+      else if (this.mode === 'camaleon') base.word = this.secret.decoy;
+      else base.impostor = true;
+    }
+    if (this.phase === 'vote') { base.myVote = this.votes.get(pid) ?? null; base.voted = [...this.votes.keys()]; }
+    if (this.phase === 'shot') base.expelled = this.expelled;
+    if (this.phase === 'result' || this.phase === 'over') {
+      base.reveal = { word: this.secret.word, decoy: this.secret.decoy, impostors: [...this.impostors], tally: this.tally || {}, votes: Object.fromEntries(this.votes), ...this.outcome };
+    }
+    return base;
+  }
+
+  getFinalResults() {
+    const ranking = [...this.scores.entries()].map(([pid, score]) => ({ pid, score })).sort((a, b) => b.score - a.score);
+    const awards = [];
+    const liar = [...this.stats.entries()].filter(([, s]) => s.impWins > 0).sort((a, b) => b[1].impWins - a[1].impWins)[0];
+    if (liar) awards.push({ pid: liar[0], title: 'Mejor mentiroso', detail: `ganó ${liar[1].impWins} vez${liar[1].impWins > 1 ? 'es' : ''} como impostor` });
+    const det = [...this.stats.entries()].filter(([, s]) => s.goodVotes > 0).sort((a, b) => b[1].goodVotes - a[1].goodVotes)[0];
+    if (det) awards.push({ pid: det[0], title: 'Detective', detail: `señaló al impostor ${det[1].goodVotes} vez${det[1].goodVotes > 1 ? 'es' : ''}` });
+    return { ranking, awards, scoreLabel: 'pts' };
+  }
+}
+
+function matches(guess, word) {
+  const g = normalize(guess), w = normalize(word);
+  return g === w || g === w + 's' || g + 's' === w;
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
