@@ -2,6 +2,7 @@
 // lleva el reloj, valida palabras, puntúa y decide qué ve cada jugador.
 // Cuando el proyecto pase a PartyKit/Node, esta clase se mueve tal cual al servidor.
 import { GAMES, gameById, defaultConfig } from './games/index.js';
+import { VERSION } from './version.js';
 
 export const MAX_PLAYERS = 12;
 const EMOJIS = ['😂', '🔥', '😱', '👏', '🤯', '💀'];
@@ -143,6 +144,7 @@ export class RoomHost {
   roomState() {
     return {
       code: this.code,
+      version: VERSION,
       hostId: this.hostId,
       phase: this.phase,
       gameId: this.gameId,

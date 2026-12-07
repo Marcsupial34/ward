@@ -5,6 +5,7 @@ import { loadLexicon } from './lexicon.js';
 import { GAMES, gameById } from './games/index.js';
 import { VIEWS } from './views.js';
 import { h, esc, toast } from './ui.js';
+import { VERSION } from './version.js';
 
 const EMOJIS = ['😂', '🔥', '😱', '👏', '🤯', '💀'];
 const screen = document.getElementById('screen');
@@ -46,7 +47,8 @@ function receive(msg) {
     case 'state':
       S.offset = msg.now - Date.now();
       S.you = msg.you; S.room = msg.room; S.game = msg.game; S.retries = 0;
-      hideBanner();
+      if (msg.room.version && msg.room.version !== VERSION) versionBanner();
+      else hideBanner();
       render();
       break;
     case 'reply':
@@ -351,6 +353,12 @@ function banner(text) {
   let b = document.getElementById('banner');
   if (!b) { b = document.createElement('div'); b.id = 'banner'; document.body.appendChild(b); }
   b.textContent = text;
+}
+function versionBanner() {
+  banner('Hay una versión nueva del juego: toca aquí para recargar');
+  const b = document.getElementById('banner');
+  b.style.cursor = 'pointer';
+  b.onclick = () => location.reload();
 }
 function hideBanner() { document.getElementById('banner')?.remove(); }
 
