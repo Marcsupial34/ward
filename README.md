@@ -1,10 +1,11 @@
 # Ward · juegos de palabras con amigos
 
-Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas, y cuatro juegos:
+Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas, y cinco juegos:
 
 - **Rareza Extrema**: sale un tema (animales ovíparos, nombres de mujer, capitales…) y gana más quien diga la respuesta válida más rara. Si alguien dice la misma, ambas valen 0. Lo que no está en la lista se vota entre todos.
 - **Bomba de Sílabas**: os pasáis una bomba por turnos; escribe una palabra que contenga la sílaba antes de que explote (nadie sabe cuándo). Si te explota pierdes una vida; usar las 21 letras del panel da una vida extra.
 - **El Impostor**: todos reciben la palabra secreta menos el impostor (en modo Camaleón recibe una parecida sin saberlo). Dos vueltas de pistas de una palabra, votación y, si pilláis al impostor, bala final: si adivina la palabra, gana. Palabras en `data/impostor.txt` (se lee tal cual, sin regenerar nada).
+- **Cadena Mortal**: cada palabra empieza por la última letra (o sílaba) de la anterior; cada vuelta a la mesa se añade un mutador (mínimo de letras, sin la A, debe llevar R, 5 segundos…). Si se te acaba el tiempo pierdes una vida.
 - **Regla Rara**: sale una regla de letras («contiene BR», «empieza por E y acaba en O») y la palabra más rara que la cumpla gana.
 
 ## Cómo se juega

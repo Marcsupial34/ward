@@ -16,6 +16,7 @@ import rareza from './rareza.js';
 import regla from './regla.js';
 import bomba from './bomba.js';
 import impostor from './impostor.js';
+import cadena from './cadena.js';
 
 const soon = (id, name, emoji, color, tagline, players, duration) =>
   ({ id, name, emoji, color, tagline, players, duration, available: false, configSchema: [] });
@@ -25,7 +26,7 @@ export const GAMES = [
   regla,
   bomba,
   impostor,
-  soon('cadena', 'Cadena Mortal', '⛓️', '#fbbf24', 'Encadena palabras por la última letra con mutadores.', '2–8', '~4 min'),
+  cadena,
   soon('conexion', 'Conexión Única', '🧩', '#60a5fa', 'Da pistas únicas: las repetidas se cancelan.', '3–10', '~5 min'),
 ];
 

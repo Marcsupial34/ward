@@ -259,3 +259,15 @@ mark { background: color-mix(in srgb, var(--accent) 35%, transparent); color: va
 .outcome-title { font-size: 22px; font-weight: 900; }
 .outcome p { margin: 6px 0; }
 .ready-btn { max-width: 240px; margin: 12px auto 0; }
+
+/* Cadena Mortal */
+.chain { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-bottom: 6px; font-size: 15px; }
+.link { padding: 3px 8px; border-radius: 8px; background: var(--panel); color: var(--muted); }
+.link.last { background: color-mix(in srgb, var(--accent) 18%, var(--panel)); color: var(--text); font-weight: 800; font-size: 18px; }
+.arrow { color: var(--muted); }
+.need-line { text-align: center; font-size: 18px; }
+.need { font-size: 34px; font-weight: 900; color: var(--accent); letter-spacing: 2px; }
+.mutators { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 2px; min-height: 4px; }
+.mut { font-size: 13px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--accent); color: var(--accent); }
+.mut.new { background: var(--accent); color: #1a1405; font-weight: 700; animation: pop .4s both; }
+.mut-new { margin-top: 6px; color: var(--accent); }

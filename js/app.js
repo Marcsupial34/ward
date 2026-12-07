@@ -206,7 +206,7 @@ function renderHome(error) {
         <button class="btn" id="join">Unirse</button>
       </div>
       <div class="card soon-card"><b>📅 Reto Diario</b><span class="muted">Próximamente: un reto al día igual para todos.</span></div>
-      <p class="muted small center">Prototipo · 4 juegos: Rareza Extrema, Bomba de Sílabas, El Impostor y Regla Rara</p>
+      <p class="muted small center">Prototipo · 5 juegos: Rareza Extrema, Bomba de Sílabas, El Impostor, Cadena Mortal y Regla Rara</p>
     </div>`;
   const nameEl = screen.querySelector('#name');
   const codeEl = screen.querySelector('#code');
