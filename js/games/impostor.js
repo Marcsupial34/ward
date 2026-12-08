@@ -12,8 +12,8 @@ const RESULT_MS = 10000;
 export default {
   id: 'impostor',
   name: 'El Impostor',
-  emoji: '🕵️',
-  color: '#34d399',
+  icon: 'mask',
+  color: '#2fbf8f',
   tagline: 'Todos tienen la palabra secreta… menos uno. Da pistas, vota y desenmascáralo.',
   howTo: [
     "Todos reciben la palabra secreta… menos el impostor.",

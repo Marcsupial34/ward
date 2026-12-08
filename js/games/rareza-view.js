@@ -1,12 +1,13 @@
 // Vista de Rareza Extrema por temas (lado jugador).
 import { normalize } from '../lexicon.js';
 import { h, esc } from '../ui.js';
+import { icon, hearts } from '../icons.js';
 import { entryRow, playReveal, makeTicker, standingsHTML, STEP } from './fx.js';
 
 export default function createRarezaView(root, api) {
   // api: { send(payload), me(), playerName(pid), isAway(pid), hostNow() }
   root.innerHTML = `
-    <div class="arena" style="--accent:#a78bfa">
+    <div class="arena" style="--accent:#8b7cf6">
       <header class="arena-top">
         <div class="arena-meta"><span class="round"></span><span class="secs"></span></div>
         <div class="timer"><div class="timer-bar"></div></div>
@@ -35,7 +36,7 @@ export default function createRarezaView(root, api) {
   let stopReveal = null;
   const tick = makeTicker(api.sfx);
 
-  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea, nada de pegar 😉', 'bad'); });
+  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea: pegar no está permitido', 'bad'); });
   input.addEventListener('input', () => { force.hidden = true; if (feedback.classList.contains('bad')) say(''); });
 
   form.addEventListener('submit', (e) => {
@@ -92,7 +93,7 @@ export default function createRarezaView(root, api) {
   function update(s) {
     state = s;
     $('.round').textContent = `Ronda ${s.round}/${s.rounds}`;
-    $('.rule').textContent = `${s.rule.emoji} ${s.rule.text}`;
+    $('.rule').textContent = s.rule.text;
     const key = `${s.round}:${s.phase}`;
     const phaseChanged = key !== lastKey;
     lastKey = key;
@@ -110,7 +111,7 @@ export default function createRarezaView(root, api) {
       const ids = Object.keys(s.scores);
       mid.innerHTML = `
         <p class="muted center">${s.mine ? `Tu respuesta: <b>${esc(s.mine)}</b>. Esperando al resto…` : 'Cuanto más rara, más puntos. Si alguien dice la misma, ambos 0.'}</p>
-        <div class="chips">${ids.map((pid) => `<span class="chip ${s.submitted.includes(pid) ? 'done' : ''}">${api.avatarHTML(pid)} ${s.submitted.includes(pid) ? '✓ ' : ''}${esc(api.playerName(pid))}${api.isAway(pid) ? ' 👀 se fue de la pestaña' : ''}</span>`).join('')}</div>`;
+        <div class="chips">${ids.map((pid) => `<span class="chip ${s.submitted.includes(pid) ? 'done' : ''}">${api.avatarHTML(pid)} ${s.submitted.includes(pid) ? icon('check', 'mk') : ''}${esc(api.playerName(pid))}${api.isAway(pid) ? ' · se fue de la pestaña' : ''}</span>`).join('')}</div>`;
     } else if (s.phase === 'vote') {
       if (phaseChanged) { input.blur(); say(''); api.sfx.play('whoosh'); }
       mid.innerHTML = renderVote(s, api);
@@ -136,7 +137,7 @@ function renderVote(s, api) {
   const me = api.me();
   return `
     <h3 class="sub center">¿Valen estas respuestas para «${esc(s.rule.text)}»?</h3>
-    <p class="muted small center">No están en mi lista. Si hay tantos 👍 como 👎, se aceptan.</p>
+    <p class="muted small center">No están en mi lista. Si hay empate entre «vale» y «no vale», se acepta.</p>
     <ul class="votes">${s.pending.map((p) => {
       const mine = p.author === me;
       return `<li class="vote-row">
@@ -144,8 +145,8 @@ function renderVote(s, api) {
         <span class="word">${esc(p.word)}</span>
         ${mine ? '<span class="muted small">tu respuesta</span>' : `
         <span class="vote-btns">
-          <button class="vote ${p.myVote === true ? 'on' : ''}" data-vote="1" data-target="${esc(p.author)}" aria-label="Vale">👍</button>
-          <button class="vote ${p.myVote === false ? 'on' : ''}" data-vote="0" data-target="${esc(p.author)}" aria-label="No vale">👎</button>
+          <button class="vote ${p.myVote === true ? 'on' : ''}" data-vote="1" data-target="${esc(p.author)}" aria-label="Vale">${icon('thumbsUp')}</button>
+          <button class="vote ${p.myVote === false ? 'on' : ''}" data-vote="0" data-target="${esc(p.author)}" aria-label="No vale">${icon('thumbsDown')}</button>
         </span>`}
         <span class="muted small">${p.count}/${p.needed}</span>
       </li>`;
@@ -156,20 +157,20 @@ function renderReveal(s, api) {
   const r = s.reveal;
   const best = r.entries.find((e) => e.pid === r.bestPid);
   const order = [...r.entries].reverse(); // de menos a más: la mejor sale la última
-  const rows = order.map((e, i) => entryRow(e, i, api, { best: e.pid === r.bestPid, note: e.status === 'accepted' ? ' 🗳️' : '' })).join('');
+  const rows = order.map((e, i) => entryRow(e, i, api, { best: e.pid === r.bestPid, note: e.status === 'accepted' ? icon('ballot', 'mk') : '' })).join('');
   const after = (order.length * STEP + 0.2).toFixed(2);
   const empty = r.empty.map((pid) => `<li class="entry none" style="animation-delay:${after}s"><span class="who">${api.avatarHTML(pid)} ${esc(api.playerName(pid))}</span><span class="word">—</span><span></span><span class="pts">0</span></li>`).join('');
   const legend = [
-    r.entries.some((e) => e.collided) && '💥 = choque: misma respuesta que otro jugador, anulada.',
-    r.entries.some((e) => e.status === 'accepted') && '🗳️ = no estaba en la lista, pero la aceptasteis por votación.',
-    r.entries.some((e) => e.status === 'rejected') && '❌ = rechazada por votación.',
-    r.entries.some((e) => e.bonus) && '⚡ = +5 por ser el más rápido con una respuesta de rareza > 50.',
-  ].filter(Boolean).map((t) => `<p class="muted small">${esc(t)}</p>`).join('');
+    r.entries.some((e) => e.collided) && [icon('burst', 'mk bad'), 'Choque: misma respuesta que otro jugador, anulada.'],
+    r.entries.some((e) => e.status === 'accepted') && [icon('ballot', 'mk'), 'No estaba en la lista, pero la aceptasteis por votación.'],
+    r.entries.some((e) => e.status === 'rejected') && [icon('x', 'mk bad'), 'Rechazada por votación.'],
+    r.entries.some((e) => e.bonus) && [icon('bolt', 'mk bonus'), '+5 por ser el más rápido con una respuesta de rareza > 50.'],
+  ].filter(Boolean).map(([ic, t]) => `<p class="muted small legend-line">${ic} ${esc(t)}</p>`).join('');
   return `
     <ul class="entries">${rows}${empty}</ul>
-    ${best ? h`<div class="highlight late" style="animation-delay:${after}s">💎 La más rara: <b>${best.word}</b> <span class="muted">(${String(best.rarity)}/100)</span></div>` : `<div class="highlight late" style="animation-delay:${after}s">Nadie puntuó esta ronda 😅</div>`}
+    ${best ? `<div class="highlight late" style="animation-delay:${after}s">${icon('gem', 'mk gem')} La más rara: <b>${esc(best.word)}</b> <span class="muted">(${Number(best.rarity) || 0}/100)</span></div>` : `<div class="highlight late" style="animation-delay:${after}s">Nadie puntuó esta ronda</div>`}
     <div class="late" style="animation-delay:${after}s">${legend}
-    ${r.ideas.length ? `<p class="ideas">💡 Nadie dijo: ${r.ideas.map((i) => h`<b>${i.word}</b> (${String(i.rarity)})`).join(', ')}</p>` : ''}
+    ${r.ideas.length ? `<p class="ideas">${icon('bulb', 'mk')} Nadie dijo: ${r.ideas.map((i) => h`<b>${i.word}</b> (${String(i.rarity)})`).join(', ')}</p>` : ''}
     <h3 class="sub">Clasificación</h3>
     <ol class="standings">${standingsHTML(s.scores, api)}</ol></div>`;
 }

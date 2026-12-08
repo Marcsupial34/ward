@@ -1,6 +1,7 @@
 // Efectos compartidos por las vistas: niveles de rareza, revelado escalonado,
 // puntos que suben y tic-tac de los últimos segundos.
 import { esc } from '../ui.js';
+import { icon } from '../icons.js';
 
 const TIERS = [
   [30, 'Común'],
@@ -25,7 +26,7 @@ export const STEP = 0.45; // segundos entre fila y fila del revelado
 export function entryRow(e, i, api, { best, note = '' }) {
   const rejected = e.status === 'rejected';
   const dead = e.collided || rejected;
-  const pts = rejected ? '❌ 0' : e.collided ? '💥 0' : `+<b data-pts="${Number(e.points) || 0}">0</b>${e.bonus ? ' ⚡' : ''}`;
+  const pts = rejected ? `${icon('x', 'mk bad')} 0` : e.collided ? `${icon('burst', 'mk bad')} 0` : `+<b data-pts="${Number(e.points) || 0}">0</b>${e.bonus ? icon('bolt', 'mk bonus') : ''}`;
   const legend = !dead && (Number(e.rarity) || 0) >= 90;
   return `
     <li class="entry ${dead ? 'collided' : ''} ${best ? 'best' : ''} ${legend ? 'legend' : ''} ${e.pid === api.me() ? 'me' : ''}" style="animation-delay:${(i * STEP).toFixed(2)}s" data-i="${i}" data-kind="${dead ? 'clash' : 'ok'}" data-rarity="${Number(e.rarity) || 0}">

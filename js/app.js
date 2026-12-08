@@ -7,14 +7,13 @@ import { GAMES, gameById } from './games/index.js';
 import { VIEWS } from './views.js';
 import { h, esc, toast } from './ui.js';
 import { VERSION } from './version.js';
-
-const EMOJIS = ['😂', '🔥', '😱', '👏', '🤯', '💀'];
+import { icon, REACTIONS, AVATAR_COLORS } from './icons.js';
 const screen = document.getElementById('screen');
 const topbar = document.getElementById('topbar');
 
 const S = {
   name: localStorage.getItem('ward-name') || '',
-  avatar: localStorage.getItem('ward-avatar') || null,
+  avatar: validAvatar(localStorage.getItem('ward-avatar')),
   token: sessionStorage.getItem('ward-token') || makeToken(),
   code: null,
   you: null,
@@ -30,17 +29,25 @@ const S = {
 };
 sessionStorage.setItem('ward-token', S.token);
 
+function validAvatar(v) {
+  const n = Number(v);
+  return v !== null && v !== '' && AVATARS.includes(n) ? n : null;
+}
+
 function makeToken() {
   return (crypto.randomUUID?.() || String(Math.random()).slice(2) + Date.now());
 }
 
 const hostNow = () => Date.now() + S.offset;
 const playerName = (pid) => S.room?.players.find((p) => p.pid === pid)?.name ?? '¿?';
-const playerAvatar = (pid) => S.room?.players.find((p) => p.pid === pid)?.avatar || '🙂';
-/** Avatar redondo con emoji y color de fondo según el nombre */
+const playerAvatar = (pid) => S.room?.players.find((p) => p.pid === pid)?.avatar ?? 0;
+/** Avatar: monograma con la inicial del apodo sobre el color elegido */
+function monogram(name, colorIdx, cls = '') {
+  const c = AVATAR_COLORS[colorIdx] || AVATAR_COLORS[0];
+  return `<span class="avatar ${cls}" style="--av:${c}">${esc(initial(name))}</span>`;
+}
 function avatarHTML(pid, cls = '') {
-  const name = playerName(pid);
-  return h`<span class="avatar ${cls}" style="background:${avatarColor(name)}">${playerAvatar(pid)}</span>`;
+  return monogram(playerName(pid), playerAvatar(pid), cls);
 }
 const isHost = () => S.room && S.room.hostId === S.you;
 
@@ -194,10 +201,10 @@ function render() {
 }
 
 function renderTopbar() {
-  const mute = `<button class="icon-btn" id="mute" aria-label="${sfx.muted ? 'Activar sonido' : 'Silenciar'}">${sfx.muted ? '🔇' : '🔊'}</button>`;
+  const mute = `<button class="icon-btn" id="mute" aria-label="${sfx.muted ? 'Activar sonido' : 'Silenciar'}">${icon(sfx.muted ? 'mute' : 'volume')}</button>`;
   topbar.innerHTML = S.room
-    ? h`<span class="logo">Ward</span><span class="room-chip">Sala <b>${S.room.code}</b></span>` + mute + `<button class="btn-link" id="leave">Salir</button>`
-    : `<span class="logo">Ward</span><span class="spacer"></span>${mute}`;
+    ? h`<span class="logo">ward<i></i></span><span class="room-chip">Sala <b>${S.room.code}</b></span>` + mute + `<button class="btn-link" id="leave">Salir</button>`
+    : `<span class="logo">ward<i></i></span><span class="spacer"></span>${mute}`;
   topbar.querySelector('#mute').onclick = () => { sfx.muted = !sfx.muted; renderTopbar(); if (!sfx.muted) sfx.play('pop'); };
   const btn = topbar.querySelector('#leave');
   if (btn) {
@@ -213,26 +220,26 @@ function renderTopbar() {
 function renderHome(error) {
   lastScreen = 'home';
   renderTopbar();
-  if (!S.avatar) { S.avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)]; localStorage.setItem('ward-avatar', S.avatar); }
+  if (S.avatar === null) { S.avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)]; localStorage.setItem('ward-avatar', String(S.avatar)); }
   const invite = cleanCode(new URLSearchParams(location.search).get('sala'));
   const playable = GAMES.filter((g) => g.available);
   screen.innerHTML = `
     <div class="home">
       <div class="hero">
-        <div class="hero-badges">${playable.map((g, i) => `<span style="--i:${i}">${g.emoji}</span>`).join('')}</div>
-        <h1>Ward</h1>
+        <div class="hero-badges">${playable.map((g, i) => `<span style="--i:${i};--accent:${g.color}">${icon(g.icon)}</span>`).join('')}</div>
+        <h1>ward<i></i></h1>
         <p>Juegos de palabras para competir con amigos.<br>Sin cuentas, sin descargas: solo un enlace.</p>
       </div>
       ${error ? h`<div class="error">${error}</div>` : ''}
-      ${invite ? h`<div class="invite">🎟️ Te han invitado a la sala <b>${invite}</b></div>` : ''}
+      ${invite ? `<div class="invite">${icon('ticket')} Te han invitado a la sala <b>${esc(invite)}</b></div>` : ''}
       <div class="profile card">
-        <button class="avatar-pick" id="avatar-btn" aria-label="Cambiar avatar"><span class="avatar xl" style="background:${avatarColor(S.name || 'x')}">${S.avatar}</span><span class="edit">✏️</span></button>
+        <button class="avatar-pick" id="avatar-btn" aria-label="Cambiar avatar">${monogram(S.name || '?', S.avatar, 'xl')}<span class="edit">${icon('edit')}</span></button>
         <label class="field grow"><span>Tu apodo</span>
           <input id="name" maxlength="16" autocomplete="nickname" placeholder="Ej. Marta" value="${esc(S.name)}" /></label>
       </div>
-      <div class="avatar-grid" id="avatar-grid" hidden>${AVATARS.map((a) => `<button class="${a === S.avatar ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
-      ${invite ? `<button class="btn btn-primary big" id="join-invite">Entrar en la sala ${esc(invite)} →</button>` : ''}
-      <button class="btn ${invite ? '' : 'btn-primary'} big" id="create">✨ Crear sala</button>
+      <div class="avatar-grid" id="avatar-grid" hidden>${AVATARS.map((a) => `<button class="${a === S.avatar ? 'on' : ''}" data-a="${a}" style="--av:${AVATAR_COLORS[a]}" aria-label="Color ${a + 1}"></button>`).join('')}</div>
+      ${invite ? `<button class="btn btn-primary big" id="join-invite">Entrar en la sala ${esc(invite)} ${icon('arrow')}</button>` : ''}
+      <button class="btn ${invite ? '' : 'btn-primary'} big" id="create">${icon('plus')} Crear sala</button>
       <div class="join-row">
         <input id="code" maxlength="4" placeholder="CÓDIGO" autocapitalize="characters" autocomplete="off" spellcheck="false" />
         <button class="btn" id="join">Unirse</button>
@@ -240,7 +247,7 @@ function renderHome(error) {
       <h3 class="sub">Juegos</h3>
       <div class="home-games">${playable.map((g) => `
         <button class="home-game" data-game="${g.id}" style="--accent:${g.color}">
-          <span class="game-emoji">${g.emoji}</span>
+          <span class="game-ico">${icon(g.icon)}</span>
           <span><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small></span>
         </button>`).join('')}</div>
       <div class="steps">
@@ -248,7 +255,7 @@ function renderHome(error) {
         <div><b>2</b><span>Pasa el enlace al grupo</span></div>
         <div><b>3</b><span>¡A jugar!</span></div>
       </div>
-      <div class="card soon-card"><b>📅 Reto Diario</b><span class="muted">Próximamente: un reto al día igual para todos.</span></div>
+      <div class="card soon-card"><b>${icon('calendar')} Reto Diario</b><span class="muted">Próximamente: un reto al día igual para todos.</span></div>
     </div>`;
   const nameEl = screen.querySelector('#name');
   const codeEl = screen.querySelector('#code');
@@ -256,12 +263,14 @@ function renderHome(error) {
   screen.querySelector('#avatar-btn').onclick = () => { grid.hidden = !grid.hidden; sfx.play('click'); };
   grid.onclick = (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return;
-    S.avatar = b.dataset.a; localStorage.setItem('ward-avatar', S.avatar);
+    S.avatar = Number(b.dataset.a); localStorage.setItem('ward-avatar', String(S.avatar));
     grid.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
-    screen.querySelector('#avatar-btn .avatar').textContent = S.avatar;
+    screen.querySelector('#avatar-btn .avatar').style.setProperty('--av', AVATAR_COLORS[S.avatar]);
     grid.hidden = true; sfx.play('pop');
   };
-  nameEl.addEventListener('input', () => { screen.querySelector('#avatar-btn .avatar').style.background = avatarColor(nameEl.value || 'x'); });
+  const paintInitials = () => { const t = initial(nameEl.value || '?'); screen.querySelector('#avatar-btn .avatar').textContent = t; grid.querySelectorAll('button').forEach((x) => { x.textContent = t; }); };
+  paintInitials();
+  nameEl.addEventListener('input', paintInitials);
   codeEl.addEventListener('input', () => { codeEl.value = cleanCode(codeEl.value); });
   screen.querySelector('#create').onclick = () => { sfx.play('click'); createRoom(); };
   screen.querySelector('#join').onclick = () => {
@@ -299,7 +308,7 @@ function howToSheet(g) {
   wrap.innerHTML = `
     <div class="sheet" role="dialog" aria-label="Cómo se juega ${esc(g.name)}" style="--accent:${g.color}">
       <div class="sheet-grip"></div>
-      <div class="sheet-head"><span class="game-emoji">${g.emoji}</span><div><h2>${esc(g.name)}</h2><span class="muted small">${esc(g.players)} jugadores · ${esc(g.duration)}</span></div></div>
+      <div class="sheet-head"><span class="game-ico">${icon(g.icon)}</span><div><h2>${esc(g.name)}</h2><span class="muted small">${esc(g.players)} jugadores · ${esc(g.duration)}</span></div></div>
       <ol class="howto">${(g.howTo || [g.tagline]).map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
       <button class="btn btn-primary">¡Entendido!</button>
     </div>`;
@@ -320,28 +329,28 @@ function renderLobby() {
       <div class="code-card">
         <div class="muted small">Código de sala</div>
         <div class="code">${[...r.code].map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join('')}</div>
-        <button class="btn btn-primary" id="share">📋 Invitar amigos</button>
+        <button class="btn btn-primary" id="share">${icon('share')} Invitar amigos</button>
       </div>
       <h3 class="sub">Jugadores <span class="count-pill">${online}/${MAX_PLAYERS}</span></h3>
-      <ul class="players">${players.map((p) => `<li class="${p.connected ? '' : 'off'} ${p.pid === S.you ? 'me' : ''}">${avatarHTML(p.pid)}<span>${esc(p.name)}${p.pid === r.hostId ? ' 👑' : ''}${p.pid === S.you ? ' <small>(tú)</small>' : ''}</span></li>`).join('')}
-        ${online < 3 ? '<li class="ghost"><span class="avatar">＋</span><span>Esperando amigos…</span></li>' : ''}</ul>
+      <ul class="players">${players.map((p) => `<li class="${p.connected ? '' : 'off'} ${p.pid === S.you ? 'me' : ''}">${avatarHTML(p.pid)}<span>${esc(p.name)}${p.pid === r.hostId ? ` <span class="host-mark" title="Anfitrión">${icon('crown')}</span>` : ''}${p.pid === S.you ? ' <small>(tú)</small>' : ''}</span></li>`).join('')}
+        ${online < 3 ? `<li class="ghost"><span class="avatar">${icon('plus')}</span><span>Esperando amigos…</span></li>` : ''}</ul>
       <h3 class="sub">Juego</h3>
       <div class="games">${GAMES.map((g) => `
         <button class="game-card ${g.id === r.gameId ? 'selected' : ''} ${g.available ? '' : 'disabled'}" data-game="${g.id}" style="--accent:${g.color}" ${host && g.available ? '' : 'tabindex="-1"'}>
-          <span class="game-emoji">${g.emoji}</span>
+          <span class="game-ico">${icon(g.icon)}</span>
           <span class="game-name">${esc(g.name)}</span>
           <span class="game-tag">${esc(g.tagline)}</span>
           <span class="game-meta">${g.available ? `${esc(g.players)} jugadores · ${esc(g.duration)}` : 'Próximamente'}</span>
         </button>`).join('')}</div>
       <div class="settings card">
-        <div class="settings-head"><b>${game.emoji} ${esc(game.name)}</b><button class="btn-link" id="howto">¿Cómo se juega?</button></div>
+        <div class="settings-head"><b>${esc(game.name)}</b><button class="btn-link" id="howto">¿Cómo se juega?</button></div>
         ${game.configSchema.map((f) => `
           <div class="config-row"><span>${esc(f.label)}</span><div class="seg">${f.options.map((o) => `
             <button class="seg-btn ${r.config[f.key] === o.v ? 'on' : ''}" data-key="${f.key}" data-value="${o.v}" ${host ? '' : 'disabled'}>${esc(o.label)}</button>`).join('')}</div></div>`).join('')}
       </div>
       ${host
-        ? `<button class="btn btn-primary big start-btn" id="start">▶ Empezar ${esc(game.name)}</button>
-           <p class="muted small center">👑 Eres el anfitrión: la sala vive en este navegador. No cierres esta pestaña ni la dejes mucho rato en segundo plano.</p>`
+        ? `<button class="btn btn-primary big start-btn" id="start">${icon('play')} Empezar ${esc(game.name)}</button>
+           <p class="muted small center host-note">${icon('info')} Eres el anfitrión: la sala vive en este navegador. No cierres esta pestaña ni la dejes mucho rato en segundo plano.</p>`
         : `<p class="waiting"><span class="dots"><i></i><i></i><i></i></span> Esperando a que el anfitrión empiece</p>`}
     </div>`;
   screen.querySelector('#share').onclick = shareLink;
@@ -427,25 +436,25 @@ function renderResults() {
   const winner = res.ranking[0]?.pid;
   screen.innerHTML = `
     <div class="results" style="--accent:${g.color}">
-      <div class="results-head"><span class="game-emoji">${g.emoji}</span><h2>${esc(g.name)}</h2></div>
-      ${winner ? `<div class="winner-line">🏆 ¡Gana <b>${esc(playerName(winner))}</b>!</div>` : ''}
+      <div class="results-head"><span class="game-ico">${icon(g.icon)}</span><h2>${esc(g.name)}</h2></div>
+      ${winner ? `<div class="winner-line">${icon('trophy')} Gana <b>${esc(playerName(winner))}</b></div>` : ''}
       <div class="podium">${order.map((e) => {
         const place = res.ranking.indexOf(e) + 1;
-        return `<div class="step place-${place}">${place === 1 ? '<span class="crown">👑</span>' : ''}${avatarHTML(e.pid, 'podium-av')}<span class="pname">${esc(playerName(e.pid))}</span><span class="pscore"><b data-count="${Number(e.score) || 0}">0</b>${res.scoreLabel ? ' ' + esc(res.scoreLabel) : ''}</span><div class="block"><span>${place}</span></div></div>`;
+        return `<div class="step place-${place}">${place === 1 ? `<span class="crown">${icon('crown')}</span>` : ''}${avatarHTML(e.pid, 'podium-av')}<span class="pname">${esc(playerName(e.pid))}</span><span class="pscore"><b data-count="${Number(e.score) || 0}">0</b>${res.scoreLabel ? ' ' + esc(res.scoreLabel) : ''}</span><div class="block"><span>${place}</span></div></div>`;
       }).join('')}</div>
       <div class="awards">${res.awards.map((a, i) => `<div class="award" style="--i:${i}">${avatarHTML(a.pid)}<div><b>${esc(a.title)}</b><span>${esc(playerName(a.pid))} · ${esc(a.detail)}</span></div></div>`).join('')}</div>
       <ol class="standings">${res.ranking.map((e, i) => `<li class="${e.pid === S.you ? 'me' : ''}"><span class="pos">${i + 1}</span>${avatarHTML(e.pid)}<span class="grow">${esc(playerName(e.pid))}${e.pid === S.you ? ' <small>(tú)</small>' : ''}</span><b>${Number(e.score) || 0}</b></li>`).join('')}</ol>
-      <button class="btn" id="share-result">📤 Compartir resultado</button>
+      <button class="btn" id="share-result">${icon('share')} Compartir resultado</button>
       ${host
-        ? `<button class="btn btn-primary big" id="again">🔁 Revancha</button><button class="btn big" id="lobby">🎮 Elegir otro juego</button>`
+        ? `<button class="btn btn-primary big" id="again">${icon('repeat')} Revancha</button><button class="btn big" id="lobby">${icon('grid')} Elegir otro juego</button>`
         : `<p class="waiting"><span class="dots"><i></i><i></i><i></i></span> El anfitrión elige: revancha u otro juego</p>`}
     </div>`;
   screen.querySelectorAll('[data-count]').forEach((el) => setTimeout(() => countUp(el, Number(el.dataset.count)), 600));
   if (confetti()) sfx.play(winner === S.you ? 'win' : 'reveal');
   screen.querySelector('#share-result').onclick = () => {
-    const lines = res.ranking.map((e, i) => `${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} ${playerName(e.pid)} — ${e.score}`);
+    const lines = res.ranking.map((e, i) => `${i + 1}. ${playerName(e.pid)} — ${e.score}`);
     const best = res.awards.find((a) => a.title === 'Diccionario viviente');
-    copyText(`${g.emoji} ${g.name} en Ward\n${lines.join('\n')}${best ? `\n💎 Palabra más rara: ${best.detail}` : ''}\n${inviteUrl()}`, 'Resultado copiado');
+    copyText(`${g.name} en Ward\n${lines.join('\n')}${best ? `\nPalabra más rara: ${best.detail}` : ''}\n${inviteUrl()}`, 'Resultado copiado');
   };
   if (host) {
     screen.querySelector('#again').onclick = () => { sfx.play('go'); send({ t: 'start' }); };
@@ -494,12 +503,7 @@ function versionBanner() {
 }
 function hideBanner() { document.getElementById('banner')?.remove(); }
 
-const PALETTE = ['#a78bfa', '#f87171', '#34d399', '#fbbf24', '#60a5fa', '#f472b6', '#22d3ee', '#fb923c'];
-function avatarColor(name) {
-  let x = 0;
-  for (const c of String(name)) x = (x * 31 + c.charCodeAt(0)) >>> 0;
-  return PALETTE[x % PALETTE.length];
-}
+const PALETTE = AVATAR_COLORS;
 function initial(name) { return [...String(name).trim()][0]?.toUpperCase() || '?'; }
 
 let confettiFor = null;
@@ -522,7 +526,9 @@ function floatEmoji(e, who) {
   const el = document.createElement('div');
   el.className = 'float-emoji';
   el.style.left = `${10 + Math.random() * 70}%`;
-  el.innerHTML = h`<span>${e}</span><small>${who}</small>`;
+  const r = REACTIONS.find(([id]) => id === e);
+  if (!r) return;
+  el.innerHTML = `<span>${icon(r[1])}</span><small>${esc(who)}</small>`;
   el.style.setProperty('--drift', `${(Math.random() - 0.5) * 80}px`);
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2600);
@@ -530,10 +536,10 @@ function floatEmoji(e, who) {
 
 function setupReactions() {
   const bar = document.getElementById('reactions');
-  bar.innerHTML = EMOJIS.map((e) => `<button aria-label="Reaccionar ${e}">${e}</button>`).join('');
+  bar.innerHTML = REACTIONS.map(([id, ic]) => `<button aria-label="Reaccionar ${id}" data-r="${id}">${icon(ic)}</button>`).join('');
   bar.querySelectorAll('button').forEach((b, i) => {
     b.addEventListener('pointerdown', (ev) => ev.preventDefault()); // no quitar el foco del teclado
-    b.onclick = () => { if (S.room) send({ t: 'react', e: EMOJIS[i] }); };
+    b.onclick = () => { if (S.room) send({ t: 'react', e: REACTIONS[i][0] }); };
   });
 }
 

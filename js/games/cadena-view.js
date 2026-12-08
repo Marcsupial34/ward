@@ -1,6 +1,7 @@
 // Vista de Cadena Mortal (lado jugador): reglas como fichas que se iluminan mientras se escribe.
 import { normalize } from '../lexicon.js';
 import { h, esc } from '../ui.js';
+import { icon, hearts } from '../icons.js';
 import { makeTicker } from './fx.js';
 
 /** Estado de una ficha para la palabra w (normalizada): null = aún sin decidir */
@@ -22,14 +23,14 @@ function tileHTML(t, isNew) {
     min: `<span class="tile-big">${esc(up)}<small>+</small></span><span class="tile-label">letras</span>`,
     no: `<span class="tile-big crossed">${esc(up)}</span><span class="tile-label">prohibida</span>`,
     has: `<span class="tile-big ringed">${esc(up)}</span><span class="tile-label">obligatoria</span>`,
-    time: `<span class="tile-big">⏱${esc(up)}<small>s</small></span><span class="tile-label">rápido</span>`,
+    time: `<span class="tile-big">${esc(up)}<small>s</small></span><span class="tile-label">rápido</span>`,
   }[t.kind];
   return `<div class="tile tile-${t.kind} ${isNew ? 'is-new' : ''}" data-id="${esc(t.id)}">${body}<span class="tile-mark"></span></div>`;
 }
 
 export default function createCadenaView(root, api) {
   root.innerHTML = `
-    <div class="arena cadena" style="--accent:#fbbf24">
+    <div class="arena cadena" style="--accent:#e9b23f">
       <header class="arena-top">
         <div class="arena-meta"><span class="turn-line"></span><span class="secs"></span></div>
         <div class="timer"><div class="timer-bar"></div></div>
@@ -54,7 +55,7 @@ export default function createCadenaView(root, api) {
   const tick = makeTicker(api.sfx, 3);
   let lastTyping = 0, typingTimer = 0, lastTurnKey = '', lastEventKey = '', tilesKey = '', raf = 0;
 
-  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea, nada de pegar 😉', 'bad'); });
+  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea: pegar no está permitido', 'bad'); });
   input.addEventListener('input', () => {
     if (!myTurn()) return;
     if (feedback.classList.contains('bad')) say('');
@@ -119,7 +120,7 @@ export default function createCadenaView(root, api) {
     arena.classList.toggle('my-turn', s.phase === 'play' && mine);
     arena.classList.toggle('exploded', s.phase === 'fail');
     $('.turn-line').innerHTML = s.phase === 'intro' ? h`Empieza <b>${api.playerName(s.current)}</b>`
-      : s.phase === 'fail' ? '💥 ¡Cadena rota!'
+      : s.phase === 'fail' ? `${icon('burst', 'mk bad')} ¡Cadena rota!`
       : mine ? '<b class="you">¡Te toca!</b>' : h`Turno de <b>${api.playerName(s.current)}</b>`;
 
     // cadena: la última palabra con su final resaltado
@@ -129,7 +130,7 @@ export default function createCadenaView(root, api) {
       const w = c.word, n = s.need.length;
       const cut = normalize(w).length === w.length ? w.length - n : w.length;
       return `<span class="link last">${esc(w.slice(0, cut))}<b class="tail">${esc(w.slice(cut))}</b></span>`;
-    }).join('<span class="arrow">⛓</span>');
+    }).join(`<span class="arrow">${icon('link')}</span>`);
 
     const ts = tiles(s);
     const key = ts.map((t) => t.id + t.v).join('|');
@@ -159,10 +160,10 @@ export default function createCadenaView(root, api) {
       lastEventKey = evKey;
       const el = $('.last-event');
       el.innerHTML = ev.fail
-        ? h`⏰ <b>${api.playerName(ev.pid)}</b> no encontró palabra con ${ev.need.toUpperCase()}${ev.out ? ' y queda eliminado 💀' : ''}`
-        : h`✅ <b>${api.playerName(ev.pid)}</b>: ${ev.word}`;
+        ? `${icon('clock', 'mk bad')} <b>${esc(api.playerName(ev.pid))}</b> no encontró palabra con ${esc(ev.need.toUpperCase())}${ev.out ? ' y queda eliminado' : ''}`
+        : `${icon('check', 'mk good')} <b>${esc(api.playerName(ev.pid))}</b>: ${esc(ev.word)}`;
       const nm = s.mutators.find((m) => m.id === s.newMutator);
-      if (nm) el.innerHTML += h`<div class="mut-new">⚠️ Nueva regla: <b>${nm.text}</b></div>`;
+      if (nm) el.innerHTML += `<div class="mut-new">${icon('alert', 'mk')} Nueva regla: <b>${esc(nm.text)}</b></div>`;
       el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
       if (ev.fail) api.sfx.play(ev.pid === api.me() ? 'boom' : 'clash');
       else api.sfx.play(ev.pid === api.me() ? 'good' : 'pop');
@@ -171,9 +172,9 @@ export default function createCadenaView(root, api) {
 
     $('.table').innerHTML = s.players.map((p) => `
       <div class="seat ${p.pid === s.current && s.phase !== 'intro' ? 'current' : ''} ${p.lives <= 0 ? 'dead' : ''} ${p.pid === api.me() ? 'me' : ''}">
-        ${p.lives > 0 ? api.avatarHTML(p.pid) : '<span class="avatar dead-av">💀</span>'}
-        <span class="seat-name">${p.pid === s.current && p.lives > 0 ? '⛓️ ' : ''}${esc(api.playerName(p.pid))}${api.isAway(p.pid) ? ' 👀' : ''}</span>
-        <span class="hearts">${p.lives > 0 ? '❤️'.repeat(p.lives) : '💀'}</span>
+        ${p.lives > 0 ? api.avatarHTML(p.pid) : `<span class="avatar dead-av">${icon('skull')}</span>`}
+        <span class="seat-name">${esc(api.playerName(p.pid))}${api.isAway(p.pid) ? icon('eye', 'mk away') : ''}</span>
+        <span class="hearts">${p.lives > 0 ? hearts(p.lives) : 'Eliminado'}</span>
         <span class="muted small">${Number(p.words) || 0} palabra${p.words === 1 ? '' : 's'}</span>
       </div>`).join('');
   }

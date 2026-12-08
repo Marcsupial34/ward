@@ -2,7 +2,7 @@
 // y js/games/<id>-view.js (lado cliente) y regístralos aquí y en views.js.
 //
 // Interfaz de un cartucho (inspirada en IGameModule del documento maestro):
-//   id, name, emoji, color, tagline, players, duration, available, minPlayers
+//   id, name, icon, color, tagline, players, duration, available, minPlayers
 //   configSchema: [{ key, label, options: [{ v, label }], default }]
 //   create(ctx) -> instancia, con ctx = { config, lexicon, temas, now, activePlayerIds() }
 // La instancia expone:
@@ -18,15 +18,15 @@ import bomba from './bomba.js';
 import impostor from './impostor.js';
 import cadena from './cadena.js';
 
-const soon = (id, name, emoji, color, tagline, players, duration) =>
-  ({ id, name, emoji, color, tagline, players, duration, available: false, configSchema: [] });
+const soon = (id, name, icon, color, tagline, players, duration) =>
+  ({ id, name, icon, color, tagline, players, duration, available: false, configSchema: [] });
 
 export const GAMES = [
   rareza,
   bomba,
   impostor,
   cadena,
-  soon('conexion', 'Conexión Única', '🧩', '#60a5fa', 'Da pistas únicas: las repetidas se cancelan.', '3–10', '~5 min'),
+  soon('conexion', 'Conexión Única', 'puzzle', '#4f8ff0', 'Da pistas únicas: las repetidas se cancelan.', '3–10', '~5 min'),
   regla,
 ];
 

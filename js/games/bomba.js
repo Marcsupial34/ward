@@ -11,14 +11,14 @@ export const PANEL = 'abcdefghijlmnopqrstuv'.split(''); // 21 letras comunes
 export default {
   id: 'bomba',
   name: 'Bomba de Sílabas',
-  emoji: '💣',
-  color: '#f87171',
+  icon: 'bomb',
+  color: '#ef6b6b',
   tagline: 'Escribe una palabra con la sílaba antes de que explote. Nadie sabe cuándo.',
   howTo: [
     "La bomba pasa de jugador en jugador con una sílaba en el centro.",
     "En tu turno escribe una palabra que contenga esa sílaba y pulsa Enter.",
     "Si aciertas, la bomba pasa al siguiente. Nadie sabe cuándo explota.",
-    "Si te explota en las manos, pierdes una vida ❤️.",
+    "Si te explota en las manos, pierdes una vida.",
     "Usa todas las letras del panel con tus palabras y ganas una vida extra.",
     "Gana el último que quede con vida.",
   ],
@@ -134,7 +134,7 @@ class BombaGame {
     if (!w.includes(this.syllable)) return reply(false, `No contiene ${this.syllable.toUpperCase()}`);
     if (this.used.has(w)) return reply(false, 'Ya usada en esta partida');
     if (!this.lex.has(w)) return reply(false, 'No está en el diccionario');
-    if (w.length >= 10 && now - this.turnStart < 500) return reply(false, 'Demasiado rápido 🤖');
+    if (w.length >= 10 && now - this.turnStart < 500) return reply(false, 'Demasiado rápido: ¿eres un bot?');
     this.used.add(w);
     const word = this.lex.pretty(w, typed);
     this.words.get(pid).push(word);
@@ -148,7 +148,7 @@ class BombaGame {
     this.last = { pid, word, syllable: this.syllable, bonus };
     this.turns++;
     this.newTurn(now, this.nextAlive(pid));
-    return reply(true, bonus ? '¡Abecedario completo! +1 vida ❤️' : '¡Bien!');
+    return reply(true, bonus ? '¡Abecedario completo! +1 vida' : '¡Bien!');
   }
 
   onTick(now) {

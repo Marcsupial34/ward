@@ -1,6 +1,7 @@
 // Vista de Bomba de Sílabas (lado jugador): mesa redonda con la bomba en el centro.
 import { normalize } from '../lexicon.js';
 import { h, esc } from '../ui.js';
+import { icon, hearts } from '../icons.js';
 import { PANEL } from './bomba.js';
 
 const BOMB_SVG = `
@@ -29,7 +30,7 @@ const BOMB_SVG = `
 export default function createBombaView(root, api) {
   // api: { send(payload), me(), playerName(pid), isAway(pid), hostNow() }
   root.innerHTML = `
-    <div class="arena bomba" style="--accent:#f87171">
+    <div class="arena bomba" style="--accent:#ef6b6b">
       <div class="bomb-top">
         <div class="turn-banner"></div>
         <form class="answer" autocomplete="off">
@@ -61,7 +62,7 @@ export default function createBombaView(root, api) {
   let angle = 0; // rotación acumulada (siempre gira hacia delante)
   let beat = 0;  // fase del latido para el tic-tac
 
-  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea, nada de pegar 😉', 'bad'); });
+  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea: pegar no está permitido', 'bad'); });
   input.addEventListener('input', () => {
     if (!myTurn()) return;
     if (feedback.classList.contains('bad')) say('');
@@ -108,9 +109,9 @@ export default function createBombaView(root, api) {
       const name = api.playerName(p.pid);
       return `<div class="seat2 ${p.pid === s.current && s.phase !== 'intro' ? 'current' : ''} ${p.lives <= 0 ? 'dead' : ''} ${p.pid === api.me() ? 'me' : ''}"
           data-pid="${esc(p.pid)}" style="left:${x}%;top:${y}%">
-        ${p.lives <= 0 ? '<span class="avatar big dead-av">💀</span>' : api.avatarHTML(p.pid, 'big')}
-        <span class="seat-name">${esc(name)}${p.pid === api.me() ? ' (tú)' : ''}${api.isAway(p.pid) ? ' 👀' : ''}</span>
-        <span class="hearts">${p.lives > 0 ? '<i>❤️</i>'.repeat(p.lives) : ''}</span>
+        ${p.lives <= 0 ? `<span class="avatar big dead-av">${icon('skull')}</span>` : api.avatarHTML(p.pid, 'big')}
+        <span class="seat-name">${esc(name)}${p.pid === api.me() ? ' (tú)' : ''}${api.isAway(p.pid) ? icon('eye', 'mk away') : ''}</span>
+        <span class="hearts">${hearts(p.lives)}</span>
       </div>`;
     }).join('');
   }
@@ -130,7 +131,7 @@ export default function createBombaView(root, api) {
     b.innerHTML = Array.from({ length: 22 }, (_, i) => {
       const a = (i / 22) * Math.PI * 2 + Math.random() * 0.3;
       const d = 90 + Math.random() * 90;
-      const c = ['#ffb02e', '#ff5a36', '#ffe08a', '#f87171'][i % 4];
+      const c = ['#ffb02e', '#ff5a36', '#ffe08a', '#ef6b6b'][i % 4];
       return `<span style="--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;background:${c};animation-delay:${Math.random() * 60}ms"></span>`;
     }).join('') + '<div class="flash"></div>';
     b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
@@ -160,7 +161,7 @@ export default function createBombaView(root, api) {
 
     const name = api.playerName(s.current);
     $('.turn-banner').innerHTML = s.phase === 'intro' ? h`Empieza <b>${name}</b>…`
-      : s.phase === 'boom' ? '💥 ¡BOOM!'
+      : s.phase === 'boom' ? `${icon('burst', 'mk bad')} ¡BOOM!`
       : mine ? h`<b class="you">¡TE TOCA!</b> Una palabra con <b class="syl">${s.syllable.toUpperCase()}</b>`
       : h`Turno de <b>${name}</b>`;
 
@@ -191,17 +192,17 @@ export default function createBombaView(root, api) {
         const seat = root.querySelector(`.seat2[data-pid="${CSS.escape(ev.pid)}"]`);
         seat?.classList.add('hit');
         if (ev.pid === api.me()) navigator.vibrate?.([80, 40, 200]);
-        $('.turn-banner').innerHTML = h`💥 ¡A <b>${api.playerName(ev.pid)}</b> le explotó!${ev.out ? ' 💀 Eliminado' : ''}`;
+        $('.turn-banner').innerHTML = `${icon('burst', 'mk bad')} ¡A <b>${esc(api.playerName(ev.pid))}</b> le explotó!${ev.out ? ' Eliminado' : ''}`;
       } else {
         wordPop(ev.pid, ev.word);
         api.sfx.play(ev.pid === api.me() ? 'good' : 'pop');
-        if (ev.bonus) { wordPop(ev.pid, '+1 ❤️'); api.sfx.play('rare'); }
+        if (ev.bonus) { wordPop(ev.pid, '+1 vida'); api.sfx.play('rare'); }
       }
     }
 
     if (s.myLetters) {
       const used = new Set(s.myLetters);
-      $('.letters').innerHTML = `<div class="letters-head"><span>Tu abecedario</span><span class="muted small">${used.size}/21 · completo = +1 ❤️</span></div>
+      $('.letters').innerHTML = `<div class="letters-head"><span>Tu abecedario</span><span class="muted small">${used.size}/21 · completo = +1 vida</span></div>
         <div class="letter-grid">${PANEL.map((l) => `<span class="${used.has(l) ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</div>`;
     } else {
       $('.letters').innerHTML = '<p class="muted small center">Estás mirando: entrarás en la siguiente partida.</p>';

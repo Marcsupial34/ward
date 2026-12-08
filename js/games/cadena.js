@@ -10,8 +10,8 @@ const MAX_MUTATORS = 3;
 export default {
   id: 'cadena',
   name: 'Cadena Mortal',
-  emoji: '⛓️',
-  color: '#fbbf24',
+  icon: 'link',
+  color: '#e9b23f',
   tagline: 'Encadena palabras por la última letra o sílaba. Cada vuelta, una regla más.',
   howTo: [
     "Cada palabra tiene que empezar por la última letra (o sílaba) de la anterior.",
@@ -189,7 +189,7 @@ class CadenaGame {
     for (const m of this.mutators) if (m.test && !m.test(w)) return reply(false, m.why);
     if (this.used.has(w)) return reply(false, 'Ya usada en esta partida');
     if (!this.lex.has(w)) return reply(false, 'No está en el diccionario');
-    if (w.length >= 10 && now - this.turnStart < 500) return reply(false, 'Demasiado rápido 🤖');
+    if (w.length >= 10 && now - this.turnStart < 500) return reply(false, 'Demasiado rápido: ¿eres un bot?');
     this.used.add(w);
     const word = this.lex.pretty(w, typed);
     this.words.get(pid).push(word);

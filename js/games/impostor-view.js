@@ -1,10 +1,11 @@
 // Vista de El Impostor (lado jugador).
 import { h, esc } from '../ui.js';
+import { icon, hearts } from '../icons.js';
 
 export default function createImpostorView(root, api) {
   // api: { send(payload), me(), playerName(pid), isAway(pid), hostNow() }
   root.innerHTML = `
-    <div class="arena impostor" style="--accent:#34d399">
+    <div class="arena impostor" style="--accent:#2fbf8f">
       <header class="arena-top">
         <div class="arena-meta"><span class="round"></span><span class="secs"></span></div>
         <div class="timer"><div class="timer-bar"></div></div>
@@ -36,7 +37,7 @@ export default function createImpostorView(root, api) {
   let suspenseTimer = 0;
 
   card.addEventListener('click', () => card.classList.toggle('hidden-secret'));
-  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea, nada de pegar 😉', 'bad'); });
+  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea: pegar no está permitido', 'bad'); });
   input.addEventListener('input', () => { if (feedback.classList.contains('bad')) say(''); });
 
   form.addEventListener('submit', (e) => {
@@ -95,10 +96,10 @@ export default function createImpostorView(root, api) {
       $('.secret-word').textContent = 'Entras en la siguiente partida';
       card.classList.remove('hidden-secret');
     } else if (s.impostor) {
-      $('.secret-label').textContent = `Temática: ${s.emoji} ${s.category}`;
-      $('.secret-word').textContent = '🕵️ ERES EL IMPOSTOR';
+      $('.secret-label').textContent = `Temática: ${s.category}`;
+      $('.secret-word').textContent = 'ERES EL IMPOSTOR';
     } else {
-      $('.secret-label').textContent = `Temática: ${s.emoji} ${s.category} · tu palabra`;
+      $('.secret-label').textContent = `Temática: ${s.category} · tu palabra`;
       $('.secret-word').textContent = s.word;
     }
     card.classList.toggle('is-impostor', !!s.impostor);
@@ -132,7 +133,7 @@ export default function createImpostorView(root, api) {
     } else if (s.phase === 'result') {
       if (changed) {
         // suspense: redoble antes de destapar al impostor
-        mid.innerHTML = `<div class="suspense"><div class="s-title">El impostor era…</div><div class="s-dots">🥁</div></div>`;
+        mid.innerHTML = `<div class="suspense"><div class="s-title">El impostor era…</div><div class="s-dots">${icon('drum')}</div></div>`;
         api.sfx.play('drum');
         clearTimeout(suspenseTimer);
         suspenseTimer = setTimeout(() => {
@@ -164,15 +165,15 @@ function renderTable(s, api, revealed = false) {
     for (let lap = 1; lap <= s.laps; lap++) {
       const c = mine.find((x) => x.lap === lap);
       if (c) cells.push(c.text ? h`<span class="clue">${c.text}</span>` : '<span class="clue none">—</span>');
-      else if (s.phase === 'clues' && s.current === pid && s.lap === lap) cells.push('<span class="clue writing">✍️…</span>');
+      else if (s.phase === 'clues' && s.current === pid && s.lap === lap) cells.push(`<span class="clue writing">${icon('pen', 'mk')}…</span>`);
       else cells.push('<span class="clue empty"></span>');
     }
     const voteBtn = s.phase === 'vote' && !s.spectator && pid !== me
-      ? `<button class="vote-pick ${s.myVote === pid ? 'on' : ''}" data-vote="${esc(pid)}">${s.myVote === pid ? '✔ Votado' : 'Votar'}</button>` : '';
-    const votedMark = s.phase === 'vote' && s.voted.includes(pid) ? ' <span class="muted small">✓ votó</span>' : '';
-    const votes = revealed ? `<span class="muted small">${s.reveal.tally[pid] || 0} 🗳️</span>` : '';
+      ? `<button class="vote-pick ${s.myVote === pid ? 'on' : ''}" data-vote="${esc(pid)}">${s.myVote === pid ? `${icon('check', 'mk')} Votado` : 'Votar'}</button>` : '';
+    const votedMark = s.phase === 'vote' && s.voted.includes(pid) ? ` <span class="muted small">${icon('check', 'mk')} votó</span>` : '';
+    const votes = revealed ? `<span class="muted small">${s.reveal.tally[pid] || 0} ${s.reveal.tally[pid] === 1 ? 'voto' : 'votos'}</span>` : '';
     return `<li class="clue-row ${s.current === pid ? 'current' : ''} ${imps.has(pid) ? 'imp' : ''} ${pid === me ? 'me' : ''}">
-      <span class="who">${api.avatarHTML(pid)} ${imps.has(pid) ? '🕵️ ' : ''}${esc(api.playerName(pid))}${pid === me ? ' (tú)' : ''}${votedMark}</span>
+      <span class="who">${api.avatarHTML(pid)} ${imps.has(pid) ? icon('mask', 'mk bad') : ''}${esc(api.playerName(pid))}${pid === me ? ' (tú)' : ''}${votedMark}</span>
       <span class="clues">${cells.join('')}</span>
       ${voteBtn}${votes}
     </li>`;
@@ -205,7 +206,7 @@ function renderResult(s, api) {
   return `
     <div class="outcome ${r.impWins ? 'imp-win' : 'cit-win'}">
       <div class="reveal-name">${r.impostors.map((p) => api.avatarHTML(p)).join('')}<b>${esc(imps)}</b></div>
-      <div class="outcome-title">${r.impWins ? '🕵️ ¡Ganan los impostores!' : '🎉 ¡Ganan los ciudadanos!'}</div>
+      <div class="outcome-title">${r.impWins ? '¡Ganan los impostores!' : '¡Ganan los ciudadanos!'}</div>
       <p>${why}</p>
       <p>La palabra era <b>${esc(r.word)}</b>${s.mode === 'camaleon' ? ` · el impostor tenía <b>${esc(r.decoy)}</b>` : ''}.</p>
       <p>${r.impostors.length > 1 ? 'Impostores' : 'Impostor'}: <b>${esc(imps)}</b></p>
@@ -214,9 +215,9 @@ function renderResult(s, api) {
 
 function flipCard(s) {
   const front = s.impostor
-    ? `<div class="flip-face flip-front impostor"><span style="font-size:40px">🕵️</span><b style="font-size:22px">ERES EL IMPOSTOR</b><span class="muted small">Temática: ${esc(s.emoji)} ${esc(s.category)}</span></div>`
-    : `<div class="flip-face flip-front citizen"><span class="muted small">Temática: ${esc(s.emoji)} ${esc(s.category)}</span><b style="font-size:30px">${esc(s.word)}</b><span class="muted small">tu palabra secreta</span></div>`;
+    ? `<div class="flip-face flip-front impostor">${icon('mask', 'card-ic')}<b style="font-size:22px">ERES EL IMPOSTOR</b><span class="muted small">Temática: ${esc(s.category)}</span></div>`
+    : `<div class="flip-face flip-front citizen"><span class="muted small">Temática: ${esc(s.category)}</span><b style="font-size:30px">${esc(s.word)}</b><span class="muted small">tu palabra secreta</span></div>`;
   return `<div class="flip" role="button" aria-label="Girar tu carta"><div class="flip-inner">
-    <div class="flip-face flip-back"><span class="big-q">❓</span><span>Toca para ver tu carta</span><span class="muted small">que nadie mire tu pantalla 👀</span></div>
+    <div class="flip-face flip-back"><span class="big-q">${icon('question')}</span><span>Toca para ver tu carta</span><span class="muted small">que nadie mire tu pantalla</span></div>
     ${front}</div></div>`;
 }

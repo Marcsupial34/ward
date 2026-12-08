@@ -11,8 +11,8 @@ const MIN_HUMAN_MS = 400; // anti-bot: palabra larga en menos de 400 ms
 export default {
   id: 'regla',
   name: 'Regla Rara',
-  emoji: '🔤',
-  color: '#22d3ee',
+  icon: 'letters',
+  color: '#25b5c9',
   tagline: 'Una regla de letras («contiene BR», «acaba en O»…): la palabra más rara que la cumpla gana.',
   howTo: [
     "Sale una regla de letras: «contiene BR», «acaba en O», «sin la letra E»…",
@@ -71,7 +71,7 @@ class ReglaGame {
     if (norm.length < 2) return reply(false, 'Demasiado corta');
     if (!ruleTest(this.rule, norm)) return reply(false, 'No cumple la regla');
     if (!this.lex.has(norm)) return reply(false, 'No está en el diccionario');
-    if (norm.length >= 8 && now - this.playStart < MIN_HUMAN_MS) return reply(false, 'Demasiado rápido 🤖');
+    if (norm.length >= 8 && now - this.playStart < MIN_HUMAN_MS) return reply(false, 'Demasiado rápido: ¿eres un bot?');
     this.onJoin(pid);
     this.subs.set(pid, { word: this.lex.pretty(norm, typed), norm, at: now - this.playStart });
     const active = this.ctx.activePlayerIds();

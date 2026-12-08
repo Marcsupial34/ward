@@ -523,3 +523,144 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 .reveal-name .avatar + .avatar { margin-left: -14px; } .clue-row .who .avatar { width: 22px; height: 22px; font-size: 12px; } .reveal-name { margin-bottom: 6px; }
 .code { background: none; color: #fff; -webkit-background-clip: border-box; background-clip: border-box; }
 .code span { color: #f5f3ff; text-shadow: 0 0 22px color-mix(in srgb, #a78bfa 70%, transparent), 0 3px 0 #4c1d95; }
+
+/* =====================================================================
+   Estilo profesional (dic 2026): sin emojis, iconos de línea, colores
+   planos y menos brillos. Esta capa manda sobre lo anterior.
+   ===================================================================== */
+:root {
+  --bg: #0d0e12;
+  --panel: #15171c;
+  --panel-2: #1c1f26;
+  --line: #262a33;
+  --text: #e9eaef;
+  --muted: #8b909d;
+  --accent: #8b7cf6;
+  --good: #2fbf8f;
+  --bad: #ef6b6b;
+  --warn: #e9b23f;
+  --radius: 12px;
+}
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  letter-spacing: -0.005em;
+  background: radial-gradient(900px 420px at 50% -120px, rgba(139,124,246,.10), transparent 70%), var(--bg);
+}
+h1, h2, h3, .game-name, .rule, .code { letter-spacing: -0.02em; }
+
+/* Iconos */
+.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; }
+.ic.mk { width: 1em; height: 1em; vertical-align: -0.14em; margin-right: 2px; }
+.ic.mk.bad { color: var(--bad); }
+.ic.mk.good { color: var(--good); }
+.ic.mk.bonus { color: var(--warn); margin-left: 4px; }
+.ic.mk.gem { color: var(--accent); }
+.ic.mk.away { color: var(--warn); margin-left: 4px; }
+.ic.life { width: 13px; height: 13px; fill: var(--bad); stroke: none; margin: 0 1px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn .ic { width: 18px; height: 18px; }
+.legend-line { display: flex; align-items: center; gap: 6px; }
+
+/* Marca */
+.logo, .hero h1 { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--text); animation: none; }
+.logo { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
+.logo i, .hero h1 i { display: inline-block; width: .22em; height: .22em; border-radius: 2px; background: var(--accent); margin-left: .06em; vertical-align: baseline; }
+.hero h1 { font-size: 60px; font-weight: 800; letter-spacing: -0.05em; }
+.hero-badges span { width: 46px; height: 46px; font-size: 22px; border-radius: 12px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 25%, var(--line)); box-shadow: none; animation: badgein .5s calc(var(--i) * 70ms) both; }
+@keyframes badgein { from { opacity: 0; transform: translateY(10px); } }
+.icon-btn { color: var(--muted); }
+.icon-btn .ic { width: 18px; height: 18px; }
+.icon-btn:hover { color: var(--text); }
+#topbar { border-bottom-color: var(--line); }
+
+/* Botones planos */
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: none; }
+.btn-primary:hover { filter: brightness(1.08); }
+.start-btn::after { display: none; }
+.big { font-size: 17px; }
+
+/* Iconos de juego */
+.game-ico { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; flex: none; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--panel-2)); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
+.game-ico .ic { width: 24px; height: 24px; }
+.home-game { background: var(--panel); border-color: var(--line); }
+.home-game:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.home-game::after { content: none; }
+.game-card::before { display: none; }
+.game-card.selected { transform: none; box-shadow: none; background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+.game-card .game-ico { margin-bottom: 4px; }
+.sheet-head .game-ico { width: 48px; height: 48px; }
+.results-head .game-ico { width: 40px; height: 40px; }
+.soon-card b { display: flex; align-items: center; gap: 8px; }
+.invite { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Avatares: monograma */
+.avatar { background: var(--av, #7c8796); color: #fff; font-weight: 700; letter-spacing: 0; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+.avatar.xl { font-size: 26px; border-radius: 16px; box-shadow: none; }
+.players li .avatar { font-size: 14px; }
+.avatar.podium-av { font-size: 22px; }
+.place-1 .avatar.podium-av { font-size: 26px; }
+.place-1 .avatar { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--warn); }
+.seat2 .avatar.big { font-size: 19px; }
+.reveal-name .avatar { font-size: 26px; }
+.avatar-pick .edit { color: var(--muted); }
+.avatar-pick .edit .ic { width: 13px; height: 13px; }
+.avatar-grid { grid-template-columns: repeat(6, 1fr); }
+.avatar-grid button { background: var(--av); border-radius: 50%; color: #fff; font-weight: 700; font-size: 17px; border: 3px solid transparent; }
+.avatar-grid button.on { border-color: var(--text); background: var(--av); }
+.dead-av { background: var(--panel-2) !important; color: var(--muted); }
+.dead-av .ic { width: 60%; height: 60%; }
+.players li.ghost .avatar .ic { width: 16px; height: 16px; }
+.host-mark { color: var(--warn); }
+.host-note { display: flex; gap: 6px; align-items: flex-start; text-align: left; }
+.host-note .ic { margin-top: 2px; }
+
+/* Sala y código */
+.code-card { background: var(--panel); }
+.code span { color: var(--text); text-shadow: none; }
+.count-pill { font-weight: 600; }
+
+/* Cuenta atrás sobria */
+#countdown { background: rgba(13,14,18,.82); backdrop-filter: blur(4px); }
+#countdown span { color: var(--text); text-shadow: none; font-weight: 800; }
+#countdown span.go { background: none; color: var(--accent); -webkit-background-clip: border-box; background-clip: border-box; }
+
+/* Resultados */
+.winner-line { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 20px; }
+.winner-line .ic { color: var(--warn); }
+.winner-line b { color: var(--text); }
+.crown { color: var(--warn); }
+.crown .ic { width: 26px; height: 26px; }
+.place-1 .block { background: color-mix(in srgb, var(--warn) 12%, var(--panel)); border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+.award b { color: var(--text); }
+
+/* Reacciones */
+#reactions button { display: grid; place-items: center; color: var(--muted); padding: 8px 10px; }
+#reactions button .ic { width: 22px; height: 22px; }
+#reactions button:active { color: var(--accent); }
+.float-emoji span { color: var(--accent); background: var(--panel); border: 1px solid var(--line); border-radius: 50%; width: 52px; height: 52px; display: grid; place-items: center; font-size: 0; }
+.float-emoji span .ic { width: 28px; height: 28px; }
+
+/* Rareza: niveles sin brillos */
+.tier-4 { background: color-mix(in srgb, var(--warn) 22%, var(--panel-2)); color: var(--warn); box-shadow: none; }
+.entry.legend { box-shadow: none; border-color: color-mix(in srgb, var(--warn) 70%, transparent); }
+.rarity-bar { background: var(--accent); }
+.vote { display: grid; place-items: center; color: var(--muted); }
+.vote .ic { width: 20px; height: 20px; }
+.vote.on { color: var(--accent); }
+.ideas .ic { color: var(--warn); }
+.highlight { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+
+/* Bomba / Cadena */
+.turn-banner .ic { vertical-align: -0.18em; }
+.arrow .ic { width: 14px; height: 14px; color: var(--muted); }
+.last-event .ic { vertical-align: -0.16em; }
+.mut-new { display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Impostor */
+.flip-back { background: repeating-linear-gradient(45deg, var(--panel-2) 0 10px, var(--panel) 10px 20px); }
+.flip-back .big-q { color: var(--muted); animation: none; }
+.flip-back .big-q .ic { width: 40px; height: 40px; }
+.card-ic { width: 38px; height: 38px; color: var(--bad); }
+.suspense .s-dots .ic { width: 44px; height: 44px; color: var(--muted); }
+.clue-row .who .ic.mk { vertical-align: -0.12em; }

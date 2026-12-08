@@ -12,8 +12,8 @@ const MIN_HUMAN_MS = 400;
 export default {
   id: 'rareza',
   name: 'Rareza Extrema',
-  emoji: '💎',
-  color: '#a78bfa',
+  icon: 'gem',
+  color: '#8b7cf6',
   tagline: 'Sale un tema: di la respuesta más rara. Si alguien dice la misma, ambas valen 0.',
   howTo: [
     "Sale un tema, por ejemplo «animales ovíparos» o «nombres de mujer».",
@@ -116,7 +116,7 @@ class RarezaGame {
     const typed = String(payload.word || '').replace(/\s+/g, ' ').trim().slice(0, 30);
     const key = normalize(typed);
     if (key.length < 2) return reply(false, 'Demasiado corta');
-    if (key.length >= 8 && now - this.playStart < MIN_HUMAN_MS) return reply(false, 'Demasiado rápido 🤖');
+    if (key.length >= 8 && now - this.playStart < MIN_HUMAN_MS) return reply(false, 'Demasiado rápido: ¿eres un bot?');
     const i = matchAnswer(this.cat, typed);
     this.onJoin(pid);
     if (i >= 0) {

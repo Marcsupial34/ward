@@ -2,12 +2,13 @@
 import { ruleTest } from './regla-rules.js';
 import { normalize } from '../lexicon.js';
 import { h, esc } from '../ui.js';
+import { icon, hearts } from '../icons.js';
 import { entryRow, playReveal, makeTicker, standingsHTML, STEP } from './fx.js';
 
 export default function createReglaView(root, api) {
   // api: { send(payload), me(), playerName(pid), hostNow() }
   root.innerHTML = `
-    <div class="arena" style="--accent:#22d3ee">
+    <div class="arena" style="--accent:#25b5c9">
       <header class="arena-top">
         <div class="arena-meta"><span class="round"></span><span class="secs"></span></div>
         <div class="timer"><div class="timer-bar"></div></div>
@@ -33,7 +34,7 @@ export default function createReglaView(root, api) {
   const tick = makeTicker(api.sfx);
 
   // Antitrampas: nada de pegar o arrastrar texto
-  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea, nada de pegar 😉', 'bad'); });
+  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea: pegar no está permitido', 'bad'); });
 
   input.addEventListener('input', () => {
     if (!state || state.phase !== 'play') return;
@@ -103,7 +104,7 @@ export default function createReglaView(root, api) {
       const ids = Object.keys(s.scores);
       mid.innerHTML = `
         <p class="muted center">${s.mine ? `Tu palabra: <b>${esc(s.mine)}</b>. Esperando al resto…` : 'Nadie ve tu palabra hasta el final. Si dos coincidís, ambos 0 puntos.'}</p>
-        <div class="chips">${ids.map((pid) => `<span class="chip ${s.submitted.includes(pid) ? 'done' : ''}">${api.avatarHTML(pid)} ${s.submitted.includes(pid) ? '✓ ' : ''}${esc(api.playerName(pid))}${api.isAway(pid) ? ' 👀 se fue de la pestaña' : ''}</span>`).join('')}</div>`;
+        <div class="chips">${ids.map((pid) => `<span class="chip ${s.submitted.includes(pid) ? 'done' : ''}">${api.avatarHTML(pid)} ${s.submitted.includes(pid) ? icon('check', 'mk') : ''}${esc(api.playerName(pid))}${api.isAway(pid) ? ' · se fue de la pestaña' : ''}</span>`).join('')}</div>`;
     } else if (s.phase === 'reveal') {
       if (phaseChanged) {
         input.blur();
@@ -133,10 +134,10 @@ function renderReveal(s, api) {
   const empty = r.empty.map((pid) => `<li class="entry none" style="animation-delay:${after}s"><span class="who">${api.avatarHTML(pid)} ${esc(api.playerName(pid))}</span><span class="word">—</span><span></span><span class="pts">0</span></li>`).join('');
   return `
     <ul class="entries">${rows}${empty}</ul>
-    ${best ? h`<div class="highlight late" style="animation-delay:${after}s">💎 Palabra más rara: <b>${best.word}</b> <span class="muted">(${String(best.rarity)}/100)</span></div>` : `<div class="highlight late" style="animation-delay:${after}s">Nadie puntuó esta ronda 😅</div>`}
+    ${best ? `<div class="highlight late" style="animation-delay:${after}s">${icon('gem', 'mk gem')} Palabra más rara: <b>${esc(best.word)}</b> <span class="muted">(${Number(best.rarity) || 0}/100)</span></div>` : `<div class="highlight late" style="animation-delay:${after}s">Nadie puntuó esta ronda</div>`}
     <div class="late" style="animation-delay:${after}s">
-    ${r.entries.some((e) => e.collided) ? '<p class="muted small">💥 = choque: misma palabra que otro jugador, anulada.</p>' : ''}
-    ${r.entries.some((e) => e.bonus) ? '<p class="muted small">⚡ = +5 por ser el más rápido con una palabra de rareza &gt; 50.</p>' : ''}
+    ${r.entries.some((e) => e.collided) ? `<p class="muted small legend-line">${icon('burst', 'mk bad')} Choque: misma palabra que otro jugador, anulada.</p>` : ''}
+    ${r.entries.some((e) => e.bonus) ? `<p class="muted small legend-line">${icon('bolt', 'mk bonus')} +5 por ser el más rápido con una palabra de rareza &gt; 50.</p>` : ''}
     <h3 class="sub">Clasificación</h3>
     <ol class="standings">${standingsHTML(s.scores, api)}</ol></div>`;
 }

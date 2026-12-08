@@ -5,8 +5,10 @@ import { GAMES, gameById, defaultConfig } from './games/index.js';
 import { VERSION } from './version.js';
 
 export const MAX_PLAYERS = 12;
-const EMOJIS = ['😂', '🔥', '😱', '👏', '🤯', '💀'];
-export const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐵', '🐧', '🐯', '🦉', '🐨', '🐲', '👽', '🤖', '👻', '🎃', '🦖', '🐝', '🦩', '🐢', '🍕', '🌵', '⚡', '🍄'];
+import { REACTIONS, AVATAR_COLORS } from './icons.js';
+const REACTION_IDS = REACTIONS.map(([id]) => id);
+/** El avatar es el índice de un color de AVATAR_COLORS */
+export const AVATARS = AVATAR_COLORS.map((_, i) => i);
 
 export class RoomHost {
   /** send(pid, msg): entrega un mensaje a un jugador */
@@ -30,10 +32,10 @@ export class RoomHost {
   /** Devuelve el pid asignado o un error */
   join(token, rawName, rawAvatar) {
     const name = cleanName(rawName);
-    const avatar = AVATARS.includes(rawAvatar) ? rawAvatar : null;
+    const avatar = AVATARS.includes(Number(rawAvatar)) && rawAvatar !== null && rawAvatar !== '' ? Number(rawAvatar) : null;
     for (const p of this.players.values()) {
       if (p.token === token) {
-        p.connected = true; p.name = name || p.name; p.away = false; p.avatar = avatar || p.avatar;
+        p.connected = true; p.name = name || p.name; p.away = false; p.avatar = avatar ?? p.avatar;
         this.game?.onJoin(p.pid);
         this.broadcast();
         return { pid: p.pid };
@@ -41,7 +43,7 @@ export class RoomHost {
     }
     if ([...this.players.values()].filter((p) => p.connected).length >= MAX_PLAYERS) return { error: 'La sala está llena (12 jugadores)' };
     const pid = 'p' + (++this.seq);
-    this.players.set(pid, { pid, name: uniqueName(name || 'Jugador', this.players), avatar: avatar || AVATARS[this.seq % AVATARS.length], token, connected: true, away: false, joinedAt: this.now() });
+    this.players.set(pid, { pid, name: uniqueName(name || 'Jugador', this.players), avatar: avatar ?? AVATARS[this.seq % AVATARS.length], token, connected: true, away: false, joinedAt: this.now() });
     if (!this.hostId) this.hostId = pid;
     this.game?.onJoin(pid);
     this.broadcast();
@@ -80,7 +82,7 @@ export class RoomHost {
       case 'away':
         p.away = !!msg.v; this.broadcast(); return;
       case 'react':
-        if (EMOJIS.includes(msg.e)) this.broadcastRaw({ t: 'react', pid, e: msg.e });
+        if (REACTION_IDS.includes(msg.e)) this.broadcastRaw({ t: 'react', pid, e: msg.e });
         return;
       case 'rename':
         if (this.phase === 'lobby') { p.name = uniqueName(cleanName(msg.name) || p.name, this.players, pid); this.broadcast(); }
