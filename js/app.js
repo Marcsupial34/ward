@@ -195,6 +195,7 @@ function renderHome(error) {
         <h1>Ward</h1>
         <p>Juegos de palabras para competir con amigos. Sin cuentas, solo un enlace.</p>
       </div>
+      <div class="game-strip" aria-hidden="true"><div class="game-strip-inner">${[...GAMES, ...GAMES].map((g) => `<span>${g.emoji} ${esc(g.name)}</span>`).join('')}</div></div>
       ${error ? h`<div class="error">${error}</div>` : ''}
       ${invite ? h`<div class="invite">Te han invitado a la sala <b>${invite}</b></div>` : ''}
       <label class="field"><span>Tu apodo</span>
@@ -314,6 +315,7 @@ function renderResults() {
         ? `<button class="btn btn-primary big" id="again">🔁 Revancha</button><button class="btn big" id="lobby">Elegir otro juego</button>`
         : `<p class="waiting">El anfitrión elige: revancha u otro juego…</p>`}
     </div>`;
+  confetti();
   screen.querySelector('#share-result').onclick = () => {
     const lines = res.ranking.map((e, i) => `${['🥇', '🥈', '🥉'][i] || `${i + 1}.`} ${playerName(e.pid)} — ${e.score}`);
     const best = res.awards.find((a) => a.title === 'Diccionario viviente');
@@ -373,6 +375,21 @@ function avatarColor(name) {
   return PALETTE[x % PALETTE.length];
 }
 function initial(name) { return [...String(name).trim()][0]?.toUpperCase() || '?'; }
+
+let confettiFor = null;
+function confetti() {
+  const key = `${S.room?.matchId}:${S.room?.gameId}`;
+  if (confettiFor === key) return; // una vez por partida
+  confettiFor = key;
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  box.innerHTML = Array.from({ length: 80 }, () => {
+    const c = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+    return `<i style="left:${Math.random() * 100}%;background:${c};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * 0.8}s"></i>`;
+  }).join('');
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 6000);
+}
 
 function floatEmoji(e, who) {
   const el = document.createElement('div');

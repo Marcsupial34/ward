@@ -23,11 +23,11 @@ const soon = (id, name, emoji, color, tagline, players, duration) =>
 
 export const GAMES = [
   rareza,
-  regla,
   bomba,
   impostor,
   cadena,
   soon('conexion', 'Conexión Única', '🧩', '#60a5fa', 'Da pistas únicas: las repetidas se cancelan.', '3–10', '~5 min'),
+  regla,
 ];
 
 export const gameById = (id) => GAMES.find((g) => g.id === id);

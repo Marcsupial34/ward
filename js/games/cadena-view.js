@@ -1,6 +1,30 @@
-// Vista de Cadena Mortal (lado jugador).
+// Vista de Cadena Mortal (lado jugador): reglas como fichas que se iluminan mientras se escribe.
 import { normalize } from '../lexicon.js';
 import { h, esc } from '../ui.js';
+
+/** Estado de una ficha para la palabra w (normalizada): null = aún sin decidir */
+function tileState(tile, w) {
+  if (!w) return null;
+  switch (tile.kind) {
+    case 'start': return w.startsWith(tile.v) ? true : (tile.v.startsWith(w) ? null : false);
+    case 'min': return w.length >= tile.v ? true : null;
+    case 'no': return !w.includes(tile.v);
+    case 'has': return w.includes(tile.v) ? true : null;
+    default: return null;
+  }
+}
+
+function tileHTML(t, isNew) {
+  const up = String(t.v).toUpperCase();
+  const body = {
+    start: `<span class="tile-big">${esc(up)}<span class="dots">…</span></span><span class="tile-label">empieza por</span>`,
+    min: `<span class="tile-big">${esc(up)}<small>+</small></span><span class="tile-label">letras</span>`,
+    no: `<span class="tile-big crossed">${esc(up)}</span><span class="tile-label">prohibida</span>`,
+    has: `<span class="tile-big ringed">${esc(up)}</span><span class="tile-label">obligatoria</span>`,
+    time: `<span class="tile-big">⏱${esc(up)}<small>s</small></span><span class="tile-label">rápido</span>`,
+  }[t.kind];
+  return `<div class="tile tile-${t.kind} ${isNew ? 'is-new' : ''}" data-id="${esc(t.id)}">${body}<span class="tile-mark"></span></div>`;
+}
 
 export default function createCadenaView(root, api) {
   root.innerHTML = `
@@ -9,8 +33,7 @@ export default function createCadenaView(root, api) {
         <div class="arena-meta"><span class="turn-line"></span><span class="secs"></span></div>
         <div class="timer"><div class="timer-bar"></div></div>
         <div class="chain"></div>
-        <div class="need-line"></div>
-        <div class="mutators"></div>
+        <div class="tiles"></div>
         <div class="live-typing">&nbsp;</div>
         <form class="answer" autocomplete="off">
           <input class="answer-input" maxlength="30" autocomplete="off" autocorrect="off"
@@ -27,12 +50,13 @@ export default function createCadenaView(root, api) {
   const form = $('.answer');
   const feedback = $('.feedback');
   let state = null;
-  let lastTyping = 0, typingTimer = 0, lastTurnKey = '', lastEventKey = '', raf = 0;
+  let lastTyping = 0, typingTimer = 0, lastTurnKey = '', lastEventKey = '', tilesKey = '', raf = 0;
 
   for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea, nada de pegar 😉', 'bad'); });
   input.addEventListener('input', () => {
     if (!myTurn()) return;
     if (feedback.classList.contains('bad')) say('');
+    paintTiles(input.value);
     const send = () => { lastTyping = Date.now(); api.send({ type: 'typing', text: input.value }); };
     clearTimeout(typingTimer);
     if (Date.now() - lastTyping > 120) send(); else typingTimer = setTimeout(send, 120);
@@ -41,13 +65,36 @@ export default function createCadenaView(root, api) {
     e.preventDefault();
     if (!myTurn()) return;
     const w = normalize(input.value);
-    if (!w.startsWith(state.need)) return say(`Tiene que empezar por ${state.need.toUpperCase()}`, 'bad');
+    const failing = tiles(state).find((t) => tileState(t, w) !== true && t.kind !== 'time');
+    if (failing) { flashTile(failing.id); return say(failing.kind === 'start' ? `Tiene que empezar por ${failing.v.toUpperCase()}` : failing.text || 'No cumple las reglas', 'bad'); }
     clearTimeout(typingTimer);
     api.send({ type: 'submit', word: input.value });
   });
 
   const myTurn = () => state && state.phase === 'play' && state.current === api.me();
   function say(msg, kind = '') { feedback.textContent = msg; feedback.className = 'feedback ' + kind; }
+
+  function tiles(s) {
+    return [{ id: 'start', kind: 'start', v: s.need, text: `Empieza por ${s.need.toUpperCase()}` }, ...s.mutators];
+  }
+
+  function paintTiles(text) {
+    if (!state) return;
+    const w = normalize(text || '');
+    for (const t of tiles(state)) {
+      const el = root.querySelector(`.tile[data-id="${CSS.escape(t.id)}"]`);
+      if (!el) continue;
+      const st = tileState(t, w);
+      el.classList.toggle('ok', st === true);
+      el.classList.toggle('bad', st === false);
+    }
+  }
+
+  function flashTile(id) {
+    const el = root.querySelector(`.tile[data-id="${CSS.escape(id)}"]`);
+    if (!el) return;
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  }
 
   function loop() {
     raf = requestAnimationFrame(loop);
@@ -71,21 +118,37 @@ export default function createCadenaView(root, api) {
     $('.turn-line').innerHTML = s.phase === 'intro' ? h`Empieza <b>${api.playerName(s.current)}</b>`
       : s.phase === 'fail' ? '💥 ¡Cadena rota!'
       : mine ? '<b class="you">¡Te toca!</b>' : h`Turno de <b>${api.playerName(s.current)}</b>`;
-    const chain = s.chain.slice(-4);
-    $('.chain').innerHTML = chain.map((c, i) => `<span class="link ${i === chain.length - 1 ? 'last' : ''}">${esc(c.word)}</span>`).join('<span class="arrow">→</span>');
-    $('.need-line').innerHTML = h`Empieza por <b class="need">${s.need.toUpperCase()}</b><span class="muted small"> (${s.needKind})</span>`;
-    $('.mutators').innerHTML = s.mutators.map((m) => `<span class="mut ${m === s.newMutator ? 'new' : ''}">${esc(m)}</span>`).join('');
-    $('.live-typing').innerHTML = !mine && s.phase === 'play' && s.typing ? esc(s.typing) : '&nbsp;';
+
+    // cadena: la última palabra con su final resaltado
+    const chain = s.chain.slice(-3);
+    $('.chain').innerHTML = chain.map((c, i) => {
+      if (i < chain.length - 1) return `<span class="link">${esc(c.word)}</span>`;
+      const w = c.word, n = s.need.length;
+      const cut = normalize(w).length === w.length ? w.length - n : w.length;
+      return `<span class="link last">${esc(w.slice(0, cut))}<b class="tail">${esc(w.slice(cut))}</b></span>`;
+    }).join('<span class="arrow">⛓</span>');
+
+    const ts = tiles(s);
+    const key = ts.map((t) => t.id + t.v).join('|');
+    if (key !== tilesKey) {
+      tilesKey = key;
+      $('.tiles').innerHTML = ts.map((t) => tileHTML(t, t.id === s.newMutator)).join('');
+    }
+    paintTiles(mine ? input.value : s.typing);
+
+    $('.live-typing').innerHTML = !mine && s.phase === 'play' ? (s.typing ? esc(s.typing) : '<span class="muted small">pensando…</span>') : '&nbsp;';
 
     const turnKey = `${s.current}:${s.turnStart}:${s.phase}`;
     if (turnKey !== lastTurnKey) {
       lastTurnKey = turnKey;
       input.value = '';
+      paintTiles('');
       if (s.phase === 'play' && mine) { input.disabled = false; input.focus(); say(''); }
     }
     input.disabled = !(s.phase === 'play' && mine);
-    input.placeholder = mine ? `Palabra que empiece por ${s.need.toUpperCase()}…` : 'Espera tu turno';
+    input.placeholder = mine ? `${s.need.toUpperCase()}…` : 'Espera tu turno';
     form.querySelector('button').disabled = input.disabled;
+    form.hidden = !(s.phase === 'play' && mine);
 
     const ev = s.last;
     const evKey = ev ? JSON.stringify(ev) + s.turnStart : '';
@@ -95,7 +158,8 @@ export default function createCadenaView(root, api) {
       el.innerHTML = ev.fail
         ? h`⏰ <b>${api.playerName(ev.pid)}</b> no encontró palabra con ${ev.need.toUpperCase()}${ev.out ? ' y queda eliminado 💀' : ''}`
         : h`✅ <b>${api.playerName(ev.pid)}</b>: ${ev.word}`;
-      if (s.newMutator) el.innerHTML += h`<div class="mut-new">⚠️ Nueva regla: <b>${s.newMutator}</b></div>`;
+      const nm = s.mutators.find((m) => m.id === s.newMutator);
+      if (nm) el.innerHTML += h`<div class="mut-new">⚠️ Nueva regla: <b>${nm.text}</b></div>`;
       el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
       if (ev.fail && ev.pid === api.me()) navigator.vibrate?.(250);
     }
@@ -110,7 +174,10 @@ export default function createCadenaView(root, api) {
 
   return {
     update,
-    reply(r) { say(r.msg, r.ok ? 'good' : 'bad'); if (!r.ok) input.focus(); },
+    reply(r) {
+      say(r.msg, r.ok ? 'good' : 'bad');
+      if (!r.ok) { input.focus(); input.classList.remove('nope'); void input.offsetWidth; input.classList.add('nope'); }
+    },
     destroy() { cancelAnimationFrame(raf); clearTimeout(typingTimer); root.innerHTML = ''; },
   };
 }

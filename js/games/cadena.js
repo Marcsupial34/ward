@@ -58,14 +58,14 @@ export function lastSyllable(word) {
 
 /* ---------- Mutadores ---------- */
 const MUTATORS = [
-  { id: 'min6', text: 'Mínimo 6 letras', test: (w) => w.length >= 6, why: 'Mínimo 6 letras' },
-  { id: 'min8', text: 'Mínimo 8 letras', test: (w) => w.length >= 8, why: 'Mínimo 8 letras', after: 'min6' },
-  { id: 'noA', text: 'Sin la letra A', test: (w) => !w.includes('a'), why: 'No puede llevar la A' },
-  { id: 'noE', text: 'Sin la letra E', test: (w) => !w.includes('e'), why: 'No puede llevar la E' },
-  { id: 'hasR', text: 'Debe llevar la R', test: (w) => w.includes('r'), why: 'Tiene que llevar la R' },
-  { id: 'hasL', text: 'Debe llevar la L', test: (w) => w.includes('l'), why: 'Tiene que llevar la L' },
-  { id: 'hasN', text: 'Debe llevar la N', test: (w) => w.includes('n'), why: 'Tiene que llevar la N' },
-  { id: 'fast', text: 'Tiempo reducido a 5 s', time: 5 },
+  { id: 'min6', kind: 'min', v: 6, text: 'Mínimo 6 letras', test: (w) => w.length >= 6, why: 'Mínimo 6 letras' },
+  { id: 'min8', kind: 'min', v: 8, text: 'Mínimo 8 letras', test: (w) => w.length >= 8, why: 'Mínimo 8 letras', after: 'min6' },
+  { id: 'noA', kind: 'no', v: 'a', text: 'Sin la letra A', test: (w) => !w.includes('a'), why: 'No puede llevar la A' },
+  { id: 'noE', kind: 'no', v: 'e', text: 'Sin la letra E', test: (w) => !w.includes('e'), why: 'No puede llevar la E' },
+  { id: 'hasR', kind: 'has', v: 'r', text: 'Debe llevar la R', test: (w) => w.includes('r'), why: 'Tiene que llevar la R' },
+  { id: 'hasL', kind: 'has', v: 'l', text: 'Debe llevar la L', test: (w) => w.includes('l'), why: 'Tiene que llevar la L' },
+  { id: 'hasN', kind: 'has', v: 'n', text: 'Debe llevar la N', test: (w) => w.includes('n'), why: 'Tiene que llevar la N' },
+  { id: 'fast', kind: 'time', v: 5, text: 'Tiempo reducido a 5 s', time: 5 },
 ];
 
 class CadenaGame {
@@ -161,7 +161,7 @@ class CadenaGame {
     if (m.id === 'min8') this.mutators = this.mutators.filter((x) => x.id !== 'min6');
     this.mutators.push(m);
     if (this.mutators.length > MAX_MUTATORS) this.mutators.shift();
-    this.newMutator = m.text;
+    this.newMutator = m.id;
     this.setRequirement();
   }
 
@@ -228,7 +228,7 @@ class CadenaGame {
       current: this.current,
       need: this.need, needKind: this.needKind,
       chain: this.chain,
-      mutators: this.mutators.map((m) => m.text),
+      mutators: this.mutators.map(({ id, kind, v, text }) => ({ id, kind, v, text })),
       newMutator: this.newMutator,
       typing: this.typing,
       last: this.last,
