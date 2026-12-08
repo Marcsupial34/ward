@@ -6,6 +6,7 @@ import { VERSION } from './version.js';
 
 export const MAX_PLAYERS = 12;
 const EMOJIS = ['😂', '🔥', '😱', '👏', '🤯', '💀'];
+export const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐵', '🐧', '🐯', '🦉', '🐨', '🐲', '👽', '🤖', '👻', '🎃', '🦖', '🐝', '🦩', '🐢', '🍕', '🌵', '⚡', '🍄'];
 
 export class RoomHost {
   /** send(pid, msg): entrega un mensaje a un jugador */
@@ -27,11 +28,12 @@ export class RoomHost {
   now() { return Date.now(); }
 
   /** Devuelve el pid asignado o un error */
-  join(token, rawName) {
+  join(token, rawName, rawAvatar) {
     const name = cleanName(rawName);
+    const avatar = AVATARS.includes(rawAvatar) ? rawAvatar : null;
     for (const p of this.players.values()) {
       if (p.token === token) {
-        p.connected = true; p.name = name || p.name; p.away = false;
+        p.connected = true; p.name = name || p.name; p.away = false; p.avatar = avatar || p.avatar;
         this.game?.onJoin(p.pid);
         this.broadcast();
         return { pid: p.pid };
@@ -39,7 +41,7 @@ export class RoomHost {
     }
     if ([...this.players.values()].filter((p) => p.connected).length >= MAX_PLAYERS) return { error: 'La sala está llena (12 jugadores)' };
     const pid = 'p' + (++this.seq);
-    this.players.set(pid, { pid, name: uniqueName(name || 'Jugador', this.players), token, connected: true, away: false, joinedAt: this.now() });
+    this.players.set(pid, { pid, name: uniqueName(name || 'Jugador', this.players), avatar: avatar || AVATARS[this.seq % AVATARS.length], token, connected: true, away: false, joinedAt: this.now() });
     if (!this.hostId) this.hostId = pid;
     this.game?.onJoin(pid);
     this.broadcast();
@@ -155,7 +157,7 @@ export class RoomHost {
       gameId: this.gameId,
       matchId: this.matchId || 0,
       config: this.configs[this.gameId],
-      players: [...this.players.values()].map(({ pid, name, connected, away }) => ({ pid, name, connected, away })),
+      players: [...this.players.values()].map(({ pid, name, avatar, connected, away }) => ({ pid, name, avatar, connected, away })),
       results: this.results,
     };
   }

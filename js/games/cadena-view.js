@@ -1,6 +1,7 @@
 // Vista de Cadena Mortal (lado jugador): reglas como fichas que se iluminan mientras se escribe.
 import { normalize } from '../lexicon.js';
 import { h, esc } from '../ui.js';
+import { makeTicker } from './fx.js';
 
 /** Estado de una ficha para la palabra w (normalizada): null = aún sin decidir */
 function tileState(tile, w) {
@@ -50,6 +51,7 @@ export default function createCadenaView(root, api) {
   const form = $('.answer');
   const feedback = $('.feedback');
   let state = null;
+  const tick = makeTicker(api.sfx, 3);
   let lastTyping = 0, typingTimer = 0, lastTurnKey = '', lastEventKey = '', tilesKey = '', raf = 0;
 
   for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea, nada de pegar 😉', 'bad'); });
@@ -105,6 +107,7 @@ export default function createCadenaView(root, api) {
       bar.style.width = `${(left / (state.deadline - state.turnStart)) * 100}%`;
       bar.classList.toggle('urgent', left < 2500);
       $('.secs').textContent = `${(left / 1000).toFixed(1)} s`;
+      tick(left);
     } else { bar.style.width = state.phase === 'intro' ? '100%' : '0%'; $('.secs').textContent = ''; }
   }
   raf = requestAnimationFrame(loop);
@@ -143,7 +146,7 @@ export default function createCadenaView(root, api) {
       lastTurnKey = turnKey;
       input.value = '';
       paintTiles('');
-      if (s.phase === 'play' && mine) { input.disabled = false; input.focus(); say(''); }
+      if (s.phase === 'play' && mine) { input.disabled = false; input.focus(); say(''); api.sfx.play('turn'); }
     }
     input.disabled = !(s.phase === 'play' && mine);
     input.placeholder = mine ? `${s.need.toUpperCase()}…` : 'Espera tu turno';
@@ -161,14 +164,17 @@ export default function createCadenaView(root, api) {
       const nm = s.mutators.find((m) => m.id === s.newMutator);
       if (nm) el.innerHTML += h`<div class="mut-new">⚠️ Nueva regla: <b>${nm.text}</b></div>`;
       el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-      if (ev.fail && ev.pid === api.me()) navigator.vibrate?.(250);
+      if (ev.fail) api.sfx.play(ev.pid === api.me() ? 'boom' : 'clash');
+      else api.sfx.play(ev.pid === api.me() ? 'good' : 'pop');
+      if (nm) setTimeout(() => api.sfx.play('whoosh'), 250);
     }
 
-    $('.table').innerHTML = s.players.map((p) => h`
+    $('.table').innerHTML = s.players.map((p) => `
       <div class="seat ${p.pid === s.current && s.phase !== 'intro' ? 'current' : ''} ${p.lives <= 0 ? 'dead' : ''} ${p.pid === api.me() ? 'me' : ''}">
-        <span class="seat-name">${p.pid === s.current && p.lives > 0 ? '⛓️ ' : ''}${api.playerName(p.pid)}${api.isAway(p.pid) ? ' 👀' : ''}</span>
+        ${p.lives > 0 ? api.avatarHTML(p.pid) : '<span class="avatar dead-av">💀</span>'}
+        <span class="seat-name">${p.pid === s.current && p.lives > 0 ? '⛓️ ' : ''}${esc(api.playerName(p.pid))}${api.isAway(p.pid) ? ' 👀' : ''}</span>
         <span class="hearts">${p.lives > 0 ? '❤️'.repeat(p.lives) : '💀'}</span>
-        <span class="muted small">${String(p.words)} palabra${p.words === 1 ? '' : 's'}</span>
+        <span class="muted small">${Number(p.words) || 0} palabra${p.words === 1 ? '' : 's'}</span>
       </div>`).join('');
   }
 
@@ -176,7 +182,7 @@ export default function createCadenaView(root, api) {
     update,
     reply(r) {
       say(r.msg, r.ok ? 'good' : 'bad');
-      if (!r.ok) { input.focus(); input.classList.remove('nope'); void input.offsetWidth; input.classList.add('nope'); }
+      if (!r.ok) { api.sfx.play('bad'); input.focus(); input.classList.remove('nope'); void input.offsetWidth; input.classList.add('nope'); }
     },
     destroy() { cancelAnimationFrame(raf); clearTimeout(typingTimer); root.innerHTML = ''; },
   };

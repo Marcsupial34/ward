@@ -32,6 +32,8 @@ export default function createImpostorView(root, api) {
   let lastKey = '';
   let raf = 0;
   let phaseStart = { key: '', at: 0 };
+  let clueCount = 0;
+  let suspenseTimer = 0;
 
   card.addEventListener('click', () => card.classList.toggle('hidden-secret'));
   for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea, nada de pegar 😉', 'bad'); });
@@ -53,7 +55,13 @@ export default function createImpostorView(root, api) {
   mid.addEventListener('click', (e) => {
     const v = e.target.closest('[data-vote]');
     if (v && state?.phase === 'vote') api.send({ type: 'vote', target: v.dataset.vote });
-    if (e.target.closest('.ready-btn')) { api.send({ type: 'ready' }); e.target.closest('.ready-btn').disabled = true; }
+    if (e.target.closest('.ready-btn')) { api.send({ type: 'ready' }); e.target.closest('.ready-btn').disabled = true; api.sfx.play('click'); }
+    const flip = e.target.closest('.flip');
+    if (flip && !flip.classList.contains('open')) {
+      flip.classList.add('open'); api.sfx.play('flip');
+      setTimeout(() => api.sfx.play(state?.impostor ? 'clash' : 'reveal'), 350);
+      const rb = mid.querySelector('.ready-btn'); if (rb) rb.hidden = false;
+    }
   });
 
   function say(msg, kind = '') { feedback.textContent = msg; feedback.className = 'feedback ' + kind; }
@@ -95,6 +103,7 @@ export default function createImpostorView(root, api) {
     }
     card.classList.toggle('is-impostor', !!s.impostor);
     if (changed && s.phase === 'roles') card.classList.remove('hidden-secret');
+    card.hidden = s.phase === 'roles' && !s.spectator;
 
     // campo de texto
     const myClueTurn = s.phase === 'clues' && s.current === me;
@@ -103,30 +112,46 @@ export default function createImpostorView(root, api) {
     if (changed) {
       input.value = '';
       say('');
-      if (myClueTurn) { input.placeholder = 'Tu pista (una sola palabra)'; input.focus(); }
-      if (myShot) { input.placeholder = '¿Cuál era la palabra secreta?'; input.focus(); }
+      if (myClueTurn) { input.placeholder = 'Tu pista (una sola palabra)'; input.focus(); api.sfx.play('turn'); }
+      if (myShot) { input.placeholder = '¿Cuál era la palabra secreta?'; input.focus(); api.sfx.play('turn'); }
+      if (s.phase === 'vote' || (s.phase === 'shot' && !myShot)) api.sfx.play('whoosh');
       if (!form.hidden === false) input.blur();
     }
 
     if (s.phase === 'roles') {
       if (changed) mid.innerHTML = `
         <div class="intro">
+          ${s.spectator ? '' : flipCard(s)}
           <p>${s.impostor ? 'No sabes la palabra. Escucha las pistas y disimula.' : 'Memoriza tu palabra. Uno de vosotros no la tiene' + (s.mode === 'camaleon' ? '… o tiene otra parecida sin saberlo.' : '.')}</p>
           <p class="muted small">${s.nImpostors > 1 ? 'Hay 2 impostores.' : 'Hay 1 impostor.'} Cada uno dará ${s.laps} pistas de una palabra.</p>
-          ${s.spectator ? '' : '<button class="btn btn-primary ready-btn">¡Listo!</button>'}
+          ${s.spectator ? '' : '<button class="btn btn-primary ready-btn" hidden>¡Listo!</button>'}
         </div>`;
     } else if (s.phase === 'clues' || s.phase === 'vote' || s.phase === 'shot') {
       mid.innerHTML = renderTable(s, api) + renderPhase(s, api);
+      if (s.clues.length > clueCount && s.phase === 'clues' && !changed) api.sfx.play('pop');
     } else if (s.phase === 'result') {
-      if (changed) mid.innerHTML = renderResult(s, api) + renderTable(s, api, true);
+      if (changed) {
+        // suspense: redoble antes de destapar al impostor
+        mid.innerHTML = `<div class="suspense"><div class="s-title">El impostor era…</div><div class="s-dots">🥁</div></div>`;
+        api.sfx.play('drum');
+        clearTimeout(suspenseTimer);
+        suspenseTimer = setTimeout(() => {
+          if (!mid.isConnected || state?.phase !== 'result') return;
+          mid.innerHTML = renderResult(state, api) + renderTable(state, api, true);
+          const imp = state.reveal.impostors.includes(api.me());
+          const won = imp ? state.reveal.impWins : !state.reveal.impWins;
+          api.sfx.play(state.spectator ? 'reveal' : won ? 'win' : 'lose');
+        }, 2200);
+      }
     }
+    clueCount = s.clues.length;
     void name;
   }
 
   return {
     update,
-    reply(r) { say(r.msg, r.ok ? 'good' : 'bad'); if (!r.ok) input.focus(); },
-    destroy() { cancelAnimationFrame(raf); root.innerHTML = ''; },
+    reply(r) { say(r.msg, r.ok ? 'good' : 'bad'); api.sfx.play(r.ok ? 'good' : 'bad'); if (!r.ok) input.focus(); },
+    destroy() { cancelAnimationFrame(raf); clearTimeout(suspenseTimer); root.innerHTML = ''; },
   };
 }
 
@@ -147,7 +172,7 @@ function renderTable(s, api, revealed = false) {
     const votedMark = s.phase === 'vote' && s.voted.includes(pid) ? ' <span class="muted small">✓ votó</span>' : '';
     const votes = revealed ? `<span class="muted small">${s.reveal.tally[pid] || 0} 🗳️</span>` : '';
     return `<li class="clue-row ${s.current === pid ? 'current' : ''} ${imps.has(pid) ? 'imp' : ''} ${pid === me ? 'me' : ''}">
-      <span class="who">${imps.has(pid) ? '🕵️ ' : ''}${esc(api.playerName(pid))}${pid === me ? ' (tú)' : ''}${votedMark}</span>
+      <span class="who">${api.avatarHTML(pid)} ${imps.has(pid) ? '🕵️ ' : ''}${esc(api.playerName(pid))}${pid === me ? ' (tú)' : ''}${votedMark}</span>
       <span class="clues">${cells.join('')}</span>
       ${voteBtn}${votes}
     </li>`;
@@ -176,12 +201,22 @@ function renderResult(s, api) {
   if (!r.expelled) why = 'Empate en la votación: nadie fue expulsado.';
   else if (!r.caught) why = h`Expulsasteis a ${api.playerName(r.expelled)}, que era inocente.`;
   else if (r.guessed) why = h`Pillasteis a ${api.playerName(r.expelled)}, pero adivinó la palabra («${r.shot}»). ¡Remontada!`;
-  else why = h`Pillasteis a ${api.playerName(r.expelled)}${r.shot ? ` y falló con «${esc(r.shot)}»` : ' y no supo la palabra'}.`;
+  else why = `Pillasteis a ${esc(api.playerName(r.expelled))}${r.shot ? ` y falló con «${esc(r.shot)}»` : ' y no supo la palabra'}.`;
   return `
     <div class="outcome ${r.impWins ? 'imp-win' : 'cit-win'}">
+      <div class="reveal-name">${r.impostors.map((p) => api.avatarHTML(p)).join('')}<b>${esc(imps)}</b></div>
       <div class="outcome-title">${r.impWins ? '🕵️ ¡Ganan los impostores!' : '🎉 ¡Ganan los ciudadanos!'}</div>
       <p>${why}</p>
       <p>La palabra era <b>${esc(r.word)}</b>${s.mode === 'camaleon' ? ` · el impostor tenía <b>${esc(r.decoy)}</b>` : ''}.</p>
       <p>${r.impostors.length > 1 ? 'Impostores' : 'Impostor'}: <b>${esc(imps)}</b></p>
     </div>`;
+}
+
+function flipCard(s) {
+  const front = s.impostor
+    ? `<div class="flip-face flip-front impostor"><span style="font-size:40px">🕵️</span><b style="font-size:22px">ERES EL IMPOSTOR</b><span class="muted small">Temática: ${esc(s.emoji)} ${esc(s.category)}</span></div>`
+    : `<div class="flip-face flip-front citizen"><span class="muted small">Temática: ${esc(s.emoji)} ${esc(s.category)}</span><b style="font-size:30px">${esc(s.word)}</b><span class="muted small">tu palabra secreta</span></div>`;
+  return `<div class="flip" role="button" aria-label="Girar tu carta"><div class="flip-inner">
+    <div class="flip-face flip-back"><span class="big-q">❓</span><span>Toca para ver tu carta</span><span class="muted small">que nadie mire tu pantalla 👀</span></div>
+    ${front}</div></div>`;
 }

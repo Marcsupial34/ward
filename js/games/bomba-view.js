@@ -59,6 +59,7 @@ export default function createBombaView(root, api) {
   let lastTyping = 0, typingTimer = 0, raf = 0;
   let lastTurnKey = '', lastEventKey = '', seatsKey = '';
   let angle = 0; // rotación acumulada (siempre gira hacia delante)
+  let beat = 0;  // fase del latido para el tic-tac
 
   for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea, nada de pegar 😉', 'bad'); });
   input.addEventListener('input', () => {
@@ -86,7 +87,11 @@ export default function createBombaView(root, api) {
     if (!state || state.phase !== 'play') return;
     // late más rápido cuanto más dura el turno (sin revelar cuándo explota)
     const t = (api.hostNow() - state.turnStart) / 1000;
-    wobble.style.animationDuration = `${Math.max(0.22, 0.9 - t * 0.07)}s`;
+    const period = Math.max(0.22, 0.9 - t * 0.07);
+    wobble.style.animationDuration = `${period}s`;
+    // tic-tac al ritmo de la bomba: cada vez más rápido
+    const b = Math.floor(t / period);
+    if (b !== beat) { beat = b; api.sfx.play('tick'); }
   }
   raf = requestAnimationFrame(loop);
 
@@ -103,7 +108,7 @@ export default function createBombaView(root, api) {
       const name = api.playerName(p.pid);
       return `<div class="seat2 ${p.pid === s.current && s.phase !== 'intro' ? 'current' : ''} ${p.lives <= 0 ? 'dead' : ''} ${p.pid === api.me() ? 'me' : ''}"
           data-pid="${esc(p.pid)}" style="left:${x}%;top:${y}%">
-        <span class="avatar big" style="background:${color(name)}">${p.lives <= 0 ? '💀' : esc(initial(name))}</span>
+        ${p.lives <= 0 ? '<span class="avatar big dead-av">💀</span>' : api.avatarHTML(p.pid, 'big')}
         <span class="seat-name">${esc(name)}${p.pid === api.me() ? ' (tú)' : ''}${api.isAway(p.pid) ? ' 👀' : ''}</span>
         <span class="hearts">${p.lives > 0 ? '<i>❤️</i>'.repeat(p.lives) : ''}</span>
       </div>`;
@@ -168,7 +173,8 @@ export default function createBombaView(root, api) {
     if (turnKey !== lastTurnKey) {
       lastTurnKey = turnKey;
       input.value = '';
-      if (s.phase === 'play' && mine) { input.disabled = false; input.focus(); say(''); }
+      if (s.phase === 'play' && mine) { input.disabled = false; input.focus(); say(''); api.sfx.play('turn'); }
+      beat = 0;
     }
     input.disabled = !(s.phase === 'play' && mine);
     input.placeholder = mine ? `Palabra con ${s.syllable.toUpperCase()}…` : 'Espera a que te llegue la bomba';
@@ -181,13 +187,15 @@ export default function createBombaView(root, api) {
       lastEventKey = evKey;
       if (ev.boom) {
         burst();
+        api.sfx.play('boom');
         const seat = root.querySelector(`.seat2[data-pid="${CSS.escape(ev.pid)}"]`);
         seat?.classList.add('hit');
         if (ev.pid === api.me()) navigator.vibrate?.([80, 40, 200]);
         $('.turn-banner').innerHTML = h`💥 ¡A <b>${api.playerName(ev.pid)}</b> le explotó!${ev.out ? ' 💀 Eliminado' : ''}`;
       } else {
         wordPop(ev.pid, ev.word);
-        if (ev.bonus) wordPop(ev.pid, '+1 ❤️');
+        api.sfx.play(ev.pid === api.me() ? 'good' : 'pop');
+        if (ev.bonus) { wordPop(ev.pid, '+1 ❤️'); api.sfx.play('rare'); }
       }
     }
 
@@ -202,7 +210,7 @@ export default function createBombaView(root, api) {
 
   return {
     update,
-    reply(r) { say(r.msg, r.ok ? 'good' : 'bad'); if (!r.ok) { input.focus(); input.classList.remove('nope'); void input.offsetWidth; input.classList.add('nope'); } },
+    reply(r) { say(r.msg, r.ok ? 'good' : 'bad'); if (!r.ok) { api.sfx.play('bad'); input.focus(); input.classList.remove('nope'); void input.offsetWidth; input.classList.add('nope'); } },
     destroy() { cancelAnimationFrame(raf); clearTimeout(typingTimer); root.innerHTML = ''; },
   };
 }
@@ -214,6 +222,3 @@ function highlight(text, syl) {
   return `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + syl.length))}</mark>${esc(text.slice(i + syl.length))}`;
 }
 
-const PALETTE = ['#a78bfa', '#f87171', '#34d399', '#fbbf24', '#60a5fa', '#f472b6', '#22d3ee', '#fb923c'];
-function color(name) { let x = 0; for (const c of String(name)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[x % PALETTE.length]; }
-function initial(name) { return [...String(name).trim()][0]?.toUpperCase() || '?'; }

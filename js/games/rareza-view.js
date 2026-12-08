@@ -1,6 +1,7 @@
 // Vista de Rareza Extrema por temas (lado jugador).
 import { normalize } from '../lexicon.js';
 import { h, esc } from '../ui.js';
+import { entryRow, playReveal, makeTicker, standingsHTML, STEP } from './fx.js';
 
 export default function createRarezaView(root, api) {
   // api: { send(payload), me(), playerName(pid), isAway(pid), hostNow() }
@@ -31,6 +32,8 @@ export default function createRarezaView(root, api) {
   let lastKey = '';
   let raf = 0;
   let lastSent = '';
+  let stopReveal = null;
+  const tick = makeTicker(api.sfx);
 
   for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea, nada de pegar 😉', 'bad'); });
   input.addEventListener('input', () => { force.hidden = true; if (feedback.classList.contains('bad')) say(''); });
@@ -72,10 +75,10 @@ export default function createRarezaView(root, api) {
     if (state.phase === 'intro') {
       bar.style.width = '100%';
       secs.textContent = '';
-      const big = mid.querySelector('.countdown');
-      if (big) big.textContent = Math.ceil(Math.max(0, state.playStart - now) / 1000) || '¡Ya!';
     } else if (state.phase === 'play') {
-      secs.textContent = `${Math.ceil(phaseTimer(state.playStart, state.deadline) / 1000)} s`;
+      const left = phaseTimer(state.playStart, state.deadline);
+      secs.textContent = `${Math.ceil(left / 1000)} s`;
+      if (!state.mine) tick(left);
     } else if (state.phase === 'vote') {
       secs.textContent = `Votación · ${Math.ceil(phaseTimer(state.voteEnd - 12000, state.voteEnd) / 1000)} s`;
     } else if (state.phase === 'reveal') {
@@ -102,17 +105,17 @@ export default function createRarezaView(root, api) {
     if (s.phase !== 'play') force.hidden = true;
 
     if (s.phase === 'intro') {
-      if (phaseChanged) mid.innerHTML = `<div class="intro"><p>Prepárate…</p><div class="countdown">3</div></div>`;
+      if (phaseChanged) mid.innerHTML = `<div class="intro"><p>Ronda ${s.round} de ${s.rounds}</p><p class="muted">Piensa en la respuesta más rara que se te ocurra…</p></div>`;
     } else if (s.phase === 'play') {
       const ids = Object.keys(s.scores);
       mid.innerHTML = `
         <p class="muted center">${s.mine ? `Tu respuesta: <b>${esc(s.mine)}</b>. Esperando al resto…` : 'Cuanto más rara, más puntos. Si alguien dice la misma, ambos 0.'}</p>
-        <div class="chips">${ids.map((pid) => h`<span class="chip ${s.submitted.includes(pid) ? 'done' : ''}">${s.submitted.includes(pid) ? '✓ ' : ''}${api.playerName(pid)}${api.isAway(pid) ? ' 👀 se fue de la pestaña' : ''}</span>`).join('')}</div>`;
+        <div class="chips">${ids.map((pid) => `<span class="chip ${s.submitted.includes(pid) ? 'done' : ''}">${api.avatarHTML(pid)} ${s.submitted.includes(pid) ? '✓ ' : ''}${esc(api.playerName(pid))}${api.isAway(pid) ? ' 👀 se fue de la pestaña' : ''}</span>`).join('')}</div>`;
     } else if (s.phase === 'vote') {
-      if (phaseChanged) { input.blur(); say(''); }
+      if (phaseChanged) { input.blur(); say(''); api.sfx.play('whoosh'); }
       mid.innerHTML = renderVote(s, api);
     } else if (s.phase === 'reveal') {
-      if (phaseChanged) { input.blur(); say(''); mid.innerHTML = renderReveal(s, api); }
+      if (phaseChanged) { input.blur(); say(''); mid.innerHTML = renderReveal(s, api); stopReveal?.(); stopReveal = playReveal(mid, api); api.sfx.play('reveal'); }
     }
   }
 
@@ -120,10 +123,12 @@ export default function createRarezaView(root, api) {
     update,
     reply(r) {
       say(r.msg, r.ok ? 'good' : 'bad');
+      api.sfx.play(r.ok ? 'good' : 'bad');
+      if (r.ok) { input.classList.remove('ok'); void input.offsetWidth; input.classList.add('ok'); }
       force.hidden = !(r.code === 'unknown' && state?.phase === 'play');
       if (!r.ok) input.focus();
     },
-    destroy() { cancelAnimationFrame(raf); root.innerHTML = ''; },
+    destroy() { cancelAnimationFrame(raf); stopReveal?.(); root.innerHTML = ''; },
   };
 }
 
@@ -150,22 +155,10 @@ function renderVote(s, api) {
 function renderReveal(s, api) {
   const r = s.reveal;
   const best = r.entries.find((e) => e.pid === r.bestPid);
-  const tag = (e) => {
-    if (e.status === 'rejected') return '❌ 0';
-    if (e.collided) return '💥 0';
-    return `+${e.points}${e.bonus ? ' ⚡' : ''}`;
-  };
-  const note = (e) => (e.status === 'accepted' ? ' 🗳️' : '');
-  const rows = r.entries.map((e) => `
-    <li class="entry ${e.collided ? 'collided' : ''} ${e.status === 'rejected' ? 'collided' : ''} ${e.pid === r.bestPid ? 'best' : ''} ${e.pid === api.me() ? 'me' : ''}">
-      <span class="who">${esc(api.playerName(e.pid))}</span>
-      <span class="word">${esc(e.word)}${note(e)}</span>
-      <span class="rarity"><span class="rarity-bar" style="width:${Number(e.rarity) || 0}%"></span><span class="rarity-num">${Number(e.rarity) || 0}</span></span>
-      <span class="pts">${tag(e)}</span>
-    </li>`).join('');
-  const empty = r.empty.map((pid) => h`<li class="entry none"><span class="who">${api.playerName(pid)}</span><span class="word">—</span><span></span><span class="pts">0</span></li>`).join('');
-  const standings = Object.entries(s.scores).sort((a, b) => b[1] - a[1])
-    .map(([pid, sc], i) => h`<li><span>${String(i + 1)}. ${api.playerName(pid)}</span><b>${String(sc)}</b></li>`).join('');
+  const order = [...r.entries].reverse(); // de menos a más: la mejor sale la última
+  const rows = order.map((e, i) => entryRow(e, i, api, { best: e.pid === r.bestPid, note: e.status === 'accepted' ? ' 🗳️' : '' })).join('');
+  const after = (order.length * STEP + 0.2).toFixed(2);
+  const empty = r.empty.map((pid) => `<li class="entry none" style="animation-delay:${after}s"><span class="who">${api.avatarHTML(pid)} ${esc(api.playerName(pid))}</span><span class="word">—</span><span></span><span class="pts">0</span></li>`).join('');
   const legend = [
     r.entries.some((e) => e.collided) && '💥 = choque: misma respuesta que otro jugador, anulada.',
     r.entries.some((e) => e.status === 'accepted') && '🗳️ = no estaba en la lista, pero la aceptasteis por votación.',
@@ -173,10 +166,10 @@ function renderReveal(s, api) {
     r.entries.some((e) => e.bonus) && '⚡ = +5 por ser el más rápido con una respuesta de rareza > 50.',
   ].filter(Boolean).map((t) => `<p class="muted small">${esc(t)}</p>`).join('');
   return `
-    ${best ? h`<div class="highlight">💎 La más rara: <b>${best.word}</b> <span class="muted">(${String(best.rarity)}/100)</span></div>` : '<div class="highlight">Nadie puntuó esta ronda 😅</div>'}
     <ul class="entries">${rows}${empty}</ul>
-    ${legend}
+    ${best ? h`<div class="highlight late" style="animation-delay:${after}s">💎 La más rara: <b>${best.word}</b> <span class="muted">(${String(best.rarity)}/100)</span></div>` : `<div class="highlight late" style="animation-delay:${after}s">Nadie puntuó esta ronda 😅</div>`}
+    <div class="late" style="animation-delay:${after}s">${legend}
     ${r.ideas.length ? `<p class="ideas">💡 Nadie dijo: ${r.ideas.map((i) => h`<b>${i.word}</b> (${String(i.rarity)})`).join(', ')}</p>` : ''}
     <h3 class="sub">Clasificación</h3>
-    <ol class="standings">${standings}</ol>`;
+    <ol class="standings">${standingsHTML(s.scores, api)}</ol></div>`;
 }

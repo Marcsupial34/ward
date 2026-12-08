@@ -14,6 +14,12 @@ export default {
   emoji: '🔤',
   color: '#22d3ee',
   tagline: 'Una regla de letras («contiene BR», «acaba en O»…): la palabra más rara que la cumpla gana.',
+  howTo: [
+    "Sale una regla de letras: «contiene BR», «acaba en O», «sin la letra E»…",
+    "Escribe UNA palabra que la cumpla antes de que acabe el tiempo.",
+    "Cuanto más rara sea la palabra, más puntos: cuanto menos se usa, mejor.",
+    "Si otro jugador pone la misma, no vale para ninguno.",
+  ],
   players: '2–12',
   duration: '~4 min',
   available: true,
