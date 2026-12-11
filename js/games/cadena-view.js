@@ -12,6 +12,8 @@ function tileState(tile, w) {
     case 'min': return w.length >= tile.v ? true : null;
     case 'no': return !w.includes(tile.v);
     case 'has': return w.includes(tile.v) ? true : null;
+    case 'max': return w.length <= tile.v ? true : false;
+    case 'end': return w.endsWith(tile.v) ? true : null;
     default: return null;
   }
 }
@@ -24,6 +26,8 @@ function tileHTML(t, isNew) {
     no: `<span class="tile-big crossed">${esc(up)}</span><span class="tile-label">prohibida</span>`,
     has: `<span class="tile-big ringed">${esc(up)}</span><span class="tile-label">obligatoria</span>`,
     time: `<span class="tile-big">${esc(up)}<small>s</small></span><span class="tile-label">rápido</span>`,
+    max: `<span class="tile-big">${esc(up)}<small>−</small></span><span class="tile-label">máx. letras</span>`,
+    end: `<span class="tile-big"><span class="dots">…</span>${esc(up)}</span><span class="tile-label">acaba en</span>`,
   }[t.kind];
   return `<div class="tile tile-${t.kind} ${isNew ? 'is-new' : ''}" data-id="${esc(t.id)}">${body}<span class="tile-mark"></span></div>`;
 }

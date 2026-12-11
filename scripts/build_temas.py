@@ -53,7 +53,9 @@ def main(src, freq_path, out_path):
                 ov[key(w)] = int(r)
             continue
         if line.startswith("## "):
-            cid, name, emoji = [x.strip() for x in line[3:].split("|")]
+            parts = [x.strip() for x in line[3:].split("|")]
+            cid, name = parts[0], parts[1]
+            emoji = parts[2] if len(parts) > 2 else ""
             cur = {"id": cid, "name": name, "emoji": emoji, "raw": []}
             cats.append(cur)
             continue
@@ -70,6 +72,7 @@ def main(src, freq_path, out_path):
             keys = [k for k in dict.fromkeys(keys) if k not in seen]
             seen.update(keys)
             items.append({"d": forms[0], "k": keys, "c": max(count(f) for f in forms)})
+            c.setdefault("raw_order", {})[forms[0]] = len(items)
         # rango medio para empates
         items.sort(key=lambda it: -it["c"])
         n = len(items)
@@ -82,6 +85,14 @@ def main(src, freq_path, out_path):
             for it in items[i : j + 1]:
                 it["r"] = round(5 + 95 * pos)
             i = j + 1
+        # Temas nuevos (sin emoji): la lista se escribe de más común a más rara, así que la
+        # rareza mezcla frecuencia (40 %) y posición en la lista (60 %). Corrige nombres propios
+        # y palabras con doble sentido («Morgan», «secretario», «radio»).
+        if not c["emoji"]:
+            order = {id(it): k for k, it in enumerate(sorted(items, key=lambda it: c["raw_order"][it["d"]]))}
+            for it in items:
+                pos = order[id(it)] / max(n - 1, 1)
+                it["r"] = round(0.4 * it["r"] + 0.6 * (5 + 95 * pos))
         ov = overrides.get(c["id"], {})
         unused = set(ov) - {it["k"][0] for it in items}
         if unused:

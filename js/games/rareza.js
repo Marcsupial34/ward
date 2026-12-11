@@ -1,6 +1,7 @@
 // Cartucho "Rareza Extrema" por temas (lado servidor: corre en el navegador del anfitrión).
 // Sale un tema («Animales ovíparos») y gana más quien diga la respuesta válida más rara.
 // Las respuestas que no están en la lista se someten a votación del resto.
+import { freshOrder, markUsed } from './recent.js';
 import { normalize } from '../lexicon.js';
 
 const INTRO_MS = 3500;
@@ -88,7 +89,8 @@ class RarezaGame {
     this.history = [];
     this.round = 0;
     this.isOver = false;
-    this.order = shuffle(this.cats.map((_, i) => i));
+    // primero los temas que no han salido en partidas recientes de este anfitrión
+    this.order = freshOrder('rareza', this.cats.map((_, i) => i), (i) => this.cats[i].id);
     for (const id of ctx.activePlayerIds()) this.scores.set(id, 0);
     this.startRound(ctx.now);
   }
@@ -96,6 +98,7 @@ class RarezaGame {
   startRound(now) {
     this.round++;
     this.cat = this.cats[this.order[(this.round - 1) % this.order.length]];
+    markUsed('rareza', [this.cat.id], 80);
     this.rule = { text: this.cat.name, emoji: this.cat.emoji };
     this.phase = 'intro';
     this.playStart = now + INTRO_MS;

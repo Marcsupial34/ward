@@ -1,5 +1,6 @@
 // Cartucho "Regla Rara" (lado servidor: corre en el navegador del anfitrión).
 // Implementa la interfaz de cartucho de js/games/index.js.
+import { isRecent, markUsed } from './recent.js';
 import { normalize } from '../lexicon.js';
 import { generateRule, ruleTest } from './regla-rules.js';
 
@@ -49,7 +50,8 @@ class ReglaGame {
 
   startRound(now) {
     this.round++;
-    const rule = generateRule(this.lex.all, Math.random, this.usedTypes.slice(-3));
+    const rule = generateRule(this.lex.all, Math.random, this.usedTypes.slice(-3), (t) => isRecent('regla', t, 60));
+    markUsed('regla', [rule.text], 200);
     this.usedTypes.push(rule.type);
     this.rule = { type: rule.type, p: rule.p, text: rule.text };
     this.phase = 'intro';

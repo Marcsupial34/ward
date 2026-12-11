@@ -16,7 +16,7 @@ export default {
   howTo: [
     "Cada palabra tiene que empezar por la última letra (o sílaba) de la anterior.",
     "Tienes pocos segundos en tu turno: si fallas o se acaba el tiempo, pierdes una vida.",
-    "Cada vuelta aparece una regla nueva: mínimo de letras, letra prohibida, letra obligatoria…",
+    "Cada vuelta aparece una regla nueva: mínimo o máximo de letras, letra prohibida u obligatoria, cómo tiene que acabar…",
     "Las fichas se ponen en verde ✓ mientras escribes si cumples cada regla.",
     "No se pueden repetir palabras.",
     "Gana el último que quede con vida.",
@@ -65,16 +65,31 @@ export function lastSyllable(word) {
 }
 
 /* ---------- Mutadores ---------- */
+const L = (k, v) => ({
+  no: { id: `no${v.toUpperCase()}`, kind: 'no', v, text: `Sin la letra ${v.toUpperCase()}`, test: (w) => !w.includes(v), why: `No puede llevar la ${v.toUpperCase()}` },
+  has: { id: `has${v.toUpperCase()}`, kind: 'has', v, text: `Debe llevar la ${v.toUpperCase()}`, test: (w) => w.includes(v), why: `Tiene que llevar la ${v.toUpperCase()}` },
+  end: { id: `end${v.toUpperCase()}`, kind: 'end', v, text: `Acaba en ${v.toUpperCase()}`, test: (w) => w.endsWith(v), why: `Tiene que acabar en ${v.toUpperCase()}` },
+}[k]);
 const MUTATORS = [
   { id: 'min6', kind: 'min', v: 6, text: 'Mínimo 6 letras', test: (w) => w.length >= 6, why: 'Mínimo 6 letras' },
-  { id: 'min8', kind: 'min', v: 8, text: 'Mínimo 8 letras', test: (w) => w.length >= 8, why: 'Mínimo 8 letras', after: 'min6' },
-  { id: 'noA', kind: 'no', v: 'a', text: 'Sin la letra A', test: (w) => !w.includes('a'), why: 'No puede llevar la A' },
-  { id: 'noE', kind: 'no', v: 'e', text: 'Sin la letra E', test: (w) => !w.includes('e'), why: 'No puede llevar la E' },
-  { id: 'hasR', kind: 'has', v: 'r', text: 'Debe llevar la R', test: (w) => w.includes('r'), why: 'Tiene que llevar la R' },
-  { id: 'hasL', kind: 'has', v: 'l', text: 'Debe llevar la L', test: (w) => w.includes('l'), why: 'Tiene que llevar la L' },
-  { id: 'hasN', kind: 'has', v: 'n', text: 'Debe llevar la N', test: (w) => w.includes('n'), why: 'Tiene que llevar la N' },
+  { id: 'min7', kind: 'min', v: 7, text: 'Mínimo 7 letras', test: (w) => w.length >= 7, why: 'Mínimo 7 letras', after: 'min6' },
+  { id: 'min8', kind: 'min', v: 8, text: 'Mínimo 8 letras', test: (w) => w.length >= 8, why: 'Mínimo 8 letras', after: 'min7' },
+  { id: 'max5', kind: 'max', v: 5, text: 'Máximo 5 letras', test: (w) => w.length <= 5, why: 'Como mucho 5 letras' },
+  { id: 'max6', kind: 'max', v: 6, text: 'Máximo 6 letras', test: (w) => w.length <= 6, why: 'Como mucho 6 letras' },
+  ...['a', 'e', 'o', 'i', 'u', 's', 'r', 'n'].map((v) => L('no', v)),
+  ...['r', 'l', 'n', 's', 't', 'c', 'm', 'p', 'd', 'b', 'g', 'u', 'i'].map((v) => L('has', v)),
+  ...['a', 'o', 'e', 'r', 'n', 's'].map((v) => L('end', v)),
   { id: 'fast', kind: 'time', v: 5, text: 'Tiempo reducido a 5 s', time: 5 },
 ];
+/** Dos reglas chocan si se contradicen o se pisan (misma letra, mín. con máx., dos finales…) */
+function clash(a, b) {
+  if (a.v === b.v && ['no', 'has', 'end'].includes(a.kind) && ['no', 'has', 'end'].includes(b.kind)) return true;
+  const k = new Set([a.kind, b.kind]);
+  if (k.has('min') && k.has('max')) return true;
+  if (a.kind === b.kind && ['min', 'max', 'end', 'time'].includes(a.kind)) return true;
+  if (a.kind === 'no' && b.kind === 'no' && 'aeiou'.includes(a.v) && 'aeiou'.includes(b.v)) return true; // dos vocales prohibidas, demasiado
+  return false;
+}
 
 class CadenaGame {
   /** ctx: { config, lexicon, now, activePlayerIds() } */
@@ -163,10 +178,10 @@ class CadenaGame {
   addMutator() {
     const have = new Set(this.mutators.map((m) => m.id));
     const options = MUTATORS.filter((m) => !have.has(m.id) && (!m.after || have.has(m.after))
-      && !(m.id === 'noA' && have.has('noE')) && !(m.id === 'noE' && have.has('noA')));
+      && this.mutators.every((x) => !clash(x, m) || (m.after === x.id)));
     if (!options.length) return;
     const m = options[Math.floor(Math.random() * options.length)];
-    if (m.id === 'min8') this.mutators = this.mutators.filter((x) => x.id !== 'min6');
+    if (m.after) this.mutators = this.mutators.filter((x) => x.id !== m.after);
     this.mutators.push(m);
     if (this.mutators.length > MAX_MUTATORS) this.mutators.shift();
     this.newMutator = m.id;

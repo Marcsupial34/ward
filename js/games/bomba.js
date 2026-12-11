@@ -43,7 +43,7 @@ function syllablePool(lexicon) {
   for (const [w, rank] of lexicon.all) {
     if (rank === 0 || rank > 20000) continue;
     const seen = new Set();
-    for (const n of [2, 3]) for (let i = 0; i + n <= w.length; i++) seen.add(w.slice(i, i + n));
+    for (const n of [2, 3, 4]) for (let i = 0; i + n <= w.length; i++) seen.add(w.slice(i, i + n));
     for (const s of seen) counts.set(s, (counts.get(s) || 0) + 1);
   }
   const easy = [], medium = [], hard = [];
@@ -52,7 +52,8 @@ function syllablePool(lexicon) {
     else if (s.length === 3 && c >= 250) easy.push(s);
     else if (s.length === 2 && c >= 250) medium.push(s);
     else if (s.length === 3 && c >= 90) medium.push(s);
-    else if (c >= 40) hard.push(s);
+    else if (s.length === 4 && c >= 60) hard.push(s);
+    else if (s.length < 4 && c >= 40) hard.push(s);
   }
   lexicon._sylPool = { easy, medium, hard };
   return lexicon._sylPool;
@@ -87,8 +88,11 @@ class BombaGame {
     const t = this.turns;
     const bucket = t < 6 ? this.pool.easy : t < 18 ? (Math.random() < 0.6 ? this.pool.medium : this.pool.easy) : (Math.random() < 0.5 ? this.pool.hard : this.pool.medium);
     const list = bucket.length ? bucket : this.pool.easy;
+    // nunca la misma sílaba dos veces en una partida (mientras queden)
+    this.usedSyl ??= new Set();
     let s;
-    for (let i = 0; i < 10; i++) { s = list[Math.floor(Math.random() * list.length)]; if (s !== this.syllable) break; }
+    for (let i = 0; i < 40; i++) { s = list[Math.floor(Math.random() * list.length)]; if (!this.usedSyl.has(s)) break; }
+    this.usedSyl.add(s);
     return s;
   }
 

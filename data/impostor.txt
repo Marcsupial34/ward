@@ -1,9 +1,9 @@
 # Palabras de El Impostor. Formato:
-#   ## Temática | emoji
+#   ## Temática
 #   palabra secreta / palabra parecida (la que recibe el impostor en modo Camaleón)
 # El juego lee este archivo tal cual: no hay que regenerar nada.
 
-## Comida | 🍕
+## Comida
 pizza / hamburguesa
 paella / risotto
 tortilla de patatas / huevos rotos
@@ -30,8 +30,74 @@ gambas / langostinos
 yogur / natillas
 pan / tostada
 miel / mermelada
+lasaña / canelones
+pulpo a la gallega / calamares a la romana
+fabada / cocido
+patatas bravas / patatas alioli
+empanada / pastel de carne
+hummus / guacamole
+burrito / taco
+ramen / pho
+crepe / gofre
+cruasán / napolitana
+magdalena / bizcocho
+flan / natillas
+mermelada / miel
+ketchup / mostaza
+mayonesa / alioli
+aceite / vinagre
+sal / azúcar
+pimienta / pimentón
+arroz con leche / natillas
+tarta de queso / tiramisú
+donut / rosquilla
+bocadillo / sándwich
+perrito caliente / hamburguesa
+nachos / palomitas
+naranja / mandarina
+limón / lima
+plátano / mango
+piña / coco
+aguacate / pepino
+tomate / pimiento
+cebolla / ajo
+zanahoria / calabaza
+lechuga / espinacas
+champiñón / seta
+huevo frito / tortilla francesa
+salmón / atún
+gamba / langostino
+mejillón / almeja
+chorizo / salchichón
+jamón serrano / lomo embuchado
+morcilla / butifarra
+queso manchego / queso de cabra
+leche / batido
+zumo de naranja / limonada
+vino tinto / vino rosado
+cava / champán
+mojito / caipiriña
+gin tonic / cubata
+horchata / granizado
+chocolate caliente / colacao
+turrón / mazapán
+polvorón / mantecado
+roscón de Reyes / panettone
+churros con chocolate / porras
+tostada / biscote
+salmorejo / gazpacho
+ensaladilla rusa / ensalada de pasta
+pimientos de Padrón / pimientos del piquillo
+croquetas de jamón / croquetas de pollo
+alitas de pollo / pollo frito
+espaguetis a la carbonara / macarrones con tomate
+pizza margarita / pizza barbacoa
+sopa de fideos / consomé
+caldo / puré
+lentejas con chorizo / garbanzos con espinacas
+paella de marisco / arroz negro
 
-## Lugares | 🗺️
+## Lugares
 playa / piscina
 hospital / farmacia
 aeropuerto / estación de tren
@@ -58,8 +124,54 @@ parque de atracciones / feria
 estadio / pabellón
 ascensor / escalera mecánica
 submarino / crucero
+universidad / biblioteca
+estación de autobuses / parada de metro
+circo / teatro
+centro comercial / outlet
+farmacia / herboristería
+panadería / pastelería
+ayuntamiento / juzgado
+banco / cajero automático
+oficina de correos / papelería
+restaurante / bar
+cafetería / heladería
+camping / albergue
+casa rural / cabaña
+barco / ferry
+cueva / mina
+volcán / géiser
+cascada / río
+lago / embalse
+glaciar / iceberg
+granja / huerto
+laboratorio / quirófano
+fábrica / almacén
+gasolinera / taller
+parking / garaje
+azotea / terraza
+sótano / trastero
+cocina / comedor
+baño / ducha
+dormitorio / salón
+jardín / patio
+balcón / ventana
+estación espacial / submarino
+pirámide / templo
+Venecia / Ámsterdam
+París / Londres
+Nueva York / Las Vegas
+Roma / Atenas
+Tokio / Pekín
+Madrid / Barcelona
+Sevilla / Granada
+Mallorca / Ibiza
+Canarias / Baleares
+Galicia / Asturias
+Egipto / Marruecos
+México / Colombia
+Antártida / Polo Norte
 
-## Deportes | ⚽
+## Deportes
 fútbol / rugby
 baloncesto / balonmano
 tenis / pádel
@@ -78,8 +190,45 @@ fórmula 1 / motociclismo
 equitación / polo
 bolos / petanca
 esgrima / judo
+voleibol / vóley playa
+atletismo / maratón
+judo / taekwondo
+rugby / fútbol americano
+hockey sobre hielo / hockey sobre hierba
+skate / patinaje
+senderismo / trail running
+remo / piragüismo
+vela / kitesurf
+gimnasia rítmica / gimnasia artística
+yoga / pilates
+crossfit / spinning
+billar / dardos
+rally / karting
+buceo / snorkel
+paracaidismo / puenting
+pesca / caza
+tenis de mesa / bádminton
+lucha libre / sumo
+halterofilia / culturismo
+salto de longitud / salto de altura
+lanzamiento de jabalina / lanzamiento de disco
+carrera de relevos / vallas
+Juegos Olímpicos / Mundial
+Champions / Liga
+árbitro / entrenador
+portero / defensa
+gol / penalti
+canasta / triple
+tarjeta roja / tarjeta amarilla
+medalla de oro / trofeo
+Real Madrid / Barcelona
+Nadal / Federer
+Messi / Cristiano Ronaldo
+Michael Jordan / LeBron James
+Usain Bolt / Carl Lewis
+Fernando Alonso / Carlos Sainz
 
-## Objetos | 📦
+## Objetos
 paraguas / chubasquero
 móvil / tablet
 reloj / pulsera
@@ -106,8 +255,69 @@ cartera / monedero
 anillo / collar
 globo / pelota
 calcetín / guante
+ordenador / portátil
+mando a distancia / teclado
+auriculares / altavoz
+cargador / batería externa
+goma / sacapuntas
+cuaderno / agenda
+libro / revista
+periódico / folleto
+sobre / carta
+sello / pegatina
+bombilla / lámpara
+peine / cepillo
+champú / gel
+toalla / albornoz
+manta / edredón
+sábana / mantel
+cuchara / tenedor
+cuchillo / tijeras
+plato / cuenco
+vaso / taza
+botella / jarra
+sartén / olla
+cafetera / tetera
+tostadora / microondas
+aspiradora / escoba
+fregona / cubo
+martillo / mazo
+destornillador / llave inglesa
+clavo / tornillo
+escalera / taburete
+mesa / escritorio
+armario / cómoda
+estantería / librería
+alfombra / felpudo
+cortina / persiana
+reloj de arena / cronómetro
+brújula / mapa
+prismáticos / telescopio
+cámara de fotos / videocámara
+piano / teclado
+pelota / globo
+cometa / avión de papel
+dado / ficha
+naipe / cromo
+moneda / billete
+tarjeta de crédito / cheque
+collar / colgante
+pendientes / piercing
+sombrero / gorra
+bufanda / pañuelo
+guantes / manoplas
+calcetines / medias
+zapatillas / sandalias
+corbata / pajarita
+cinturón / tirantes
+vestido / falda
+pantalones / vaqueros
+camiseta / camisa
+chaqueta / abrigo
+pijama / bata
+bañador / bikini
 
-## Animales | 🐾
+## Animales
 perro / lobo
 gato / tigre
 león / leopardo
@@ -133,8 +343,37 @@ oso / panda
 canguro / koala
 pulpo / medusa
 loro / canario
+ardilla / castor
+delfín / ballena
+medusa / estrella de mar
+cangrejo / langosta
+tortuga / caracol
+rana / sapo
+gallina / pavo
+paloma / gaviota
+cisne / flamenco
+avestruz / emú
+murciélago / polilla
+abeja / avispa
+hormiga / termita
+mosca / mosquito
+lombriz / oruga
+caballito de mar / pez payaso
+foca / morsa
+pez espada / pez martillo
+dinosaurio / dragón
+unicornio / pegaso
+camaleón / iguana
+hipopótamo / rinoceronte
+zorro / mapache
+erizo / puercoespín
+ciervo / reno
+cebra / caballo
+mofeta / tejón
+perezoso / koala
+nutria / castor
 
-## Profesiones | 👷
+## Profesiones
 médico / enfermero
 profesor / director de colegio
 policía / guardia de seguridad
@@ -155,8 +394,40 @@ mago / payaso
 pirata / vikingo
 detective / espía
 taxista / camionero
+dentista / veterinario
+panadero / pastelero
+carnicero / pescadero
+albañil / arquitecto
+mecánico / ingeniero
+capitán de barco / marinero
+cartero / repartidor
+actor / cantante
+bailarín / coreógrafo
+pintor / escultor
+escritor / poeta
+fotógrafo / cámara
+músico / DJ
+programador / informático
+youtuber / influencer
+payaso / mago
+jardinero / florista
+soldado / marine
+rey / presidente
+cura / monja
+farmacéutico / químico
+psicólogo / psiquiatra
+banquero / contable
+vendedor / dependiente
+camionero / repartidor
+socorrista / salvavidas
+torero / domador
+cajero / reponedor
+barrendero / basurero
+niñera / canguro
+modelo / azafata de imagen
+árbitro / juez de línea
 
-## Cultura pop | 🎬
+## Cultura pop
 Harry Potter / El Señor de los Anillos
 Star Wars / Star Trek
 Spiderman / Batman
@@ -183,3 +454,171 @@ Rosalía / Shakira
 Michael Jackson / Elvis
 Papá Noel / Reyes Magos
 Halloween / Carnaval
+Spider-Man / Batman
+El Rey León / La Sirenita
+Super Mario / Sonic
+Fortnite / Call of Duty
+Tetris / Pac-Man
+Stranger Things / Dark
+Friends / Cómo conocí a vuestra madre
+Breaking Bad / Better Call Saul
+Jurassic Park / King Kong
+Indiana Jones / Piratas del Caribe
+Matrix / Origen
+Terminator / RoboCop
+Rocky / Karate Kid
+Tiburón / Pirañas
+Drácula / Frankenstein
+Barbie / Ken
+Shakira / Rosalía
+Bad Bunny / J Balvin
+Taylor Swift / Beyoncé
+The Beatles / The Rolling Stones
+Queen / ABBA
+MasterChef / Supervivientes
+Gran Hermano / La isla de las tentaciones
+Pasapalabra / Saber y ganar
+El Hormiguero / La Revuelta
+Mortadelo y Filemón / Astérix y Obélix
+Tintín / Spirou
+Mafalda / Calvin y Hobbes
+Don Quijote / Sancho Panza
+Sherlock Holmes / Hércules Poirot
+Los Vengadores / La Liga de la Justicia
+Dragon Ball / Naruto
+One Piece / Bleach
+Zelda / Final Fantasy
+GTA / Red Dead Redemption
+Spotify / YouTube
+TikTok / Instagram
+Google / Wikipedia
+Apple / Samsung
+
+## Navidad y fiestas
+Papá Noel / Reyes Magos
+árbol de Navidad / belén
+turrón / polvorones
+Nochevieja / Año Nuevo
+uvas / campanadas
+regalo / sorpresa
+villancico / zambomba
+cabalgata / desfile
+calendario de adviento / lotería de Navidad
+Halloween / Día de los Muertos
+calabaza / fantasma
+disfraz / máscara
+Carnaval / Halloween
+San Fermín / Tomatina
+Fallas / Hogueras de San Juan
+Feria de Abril / Rocío
+Semana Santa / Pascua
+procesión / romería
+cumpleaños / aniversario
+tarta / velas
+boda / comunión
+bautizo / bautismo
+San Valentín / aniversario
+fuegos artificiales / petardos
+confeti / serpentina
+piñata / globos
+Oktoberfest / San Patricio
+
+## Naturaleza
+sol / luna
+estrella / planeta
+nube / niebla
+lluvia / nieve
+tormenta / huracán
+rayo / trueno
+arcoíris / aurora boreal
+viento / brisa
+volcán / terremoto
+río / arroyo
+mar / océano
+ola / marea
+arena / tierra
+roca / piedra
+árbol / arbusto
+flor / planta
+rosa / tulipán
+girasol / margarita
+cactus / aloe vera
+hoja / pétalo
+raíz / tronco
+bosque / selva
+desierto / playa
+montaña / valle
+isla / arrecife
+primavera / verano
+otoño / invierno
+amanecer / atardecer
+fuego / hoguera
+hielo / escarcha
+
+## Cuerpo humano
+corazón / pulmón
+cerebro / cráneo
+ojo / oreja
+nariz / boca
+diente / muela
+lengua / labio
+mano / pie
+dedo / uña
+brazo / pierna
+rodilla / codo
+hombro / cadera
+espalda / pecho
+estómago / hígado
+hueso / músculo
+sangre / sudor
+pelo / barba
+ceja / pestaña
+cuello / garganta
+ombligo / barriga
+tobillo / muñeca
+
+## Transporte
+coche / moto
+bicicleta / patinete
+autobús / tranvía
+tren / metro
+avión / helicóptero
+barco / velero
+submarino / yate
+cohete / ovni
+taxi / Uber
+camión / furgoneta
+ambulancia / coche de bomberos
+globo aerostático / dirigible
+tractor / excavadora
+canoa / kayak
+teleférico / telesilla
+trineo / esquís
+caballo / camello
+monopatín / patines
+ferry / crucero
+avioneta / parapente
+
+## Música e instrumentos
+guitarra / bajo
+piano / órgano
+violín / violonchelo
+batería / tambor
+flauta / clarinete
+trompeta / trombón
+saxofón / armónica
+arpa / lira
+acordeón / gaita
+castañuelas / pandereta
+micrófono / altavoz
+concierto / festival
+disco / vinilo
+canción / himno
+rock / pop
+reguetón / trap
+flamenco / sevillanas
+ópera / zarzuela
+jazz / blues
+orquesta / banda
+director de orquesta / solista
+karaoke / playback

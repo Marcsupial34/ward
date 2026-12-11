@@ -1,6 +1,7 @@
 // Cartucho "El Impostor" (lado servidor: corre en el navegador del anfitrión).
 // Todos reciben la palabra secreta menos el impostor. Pistas de una palabra por turnos,
 // votación para expulsar y, si pillan al impostor, bala final: si adivina la palabra, gana.
+import { freshOrder, markUsed } from './recent.js';
 import { normalize } from '../lexicon.js';
 
 const ROLES_MS = 7000;
@@ -73,7 +74,16 @@ class ImpostorGame {
     this.history = [];
     this.round = 0;
     this.isOver = false;
-    this.deck = shuffle([...this.words.keys()]);
+    // palabras que no han salido hace poco y, dentro de la partida, temáticas alternas
+    const fresh = freshOrder('impostor', [...this.words.keys()], (i) => this.words[i].word);
+    this.deck = [];
+    const pool = fresh.slice(0, Math.max(40, this.rounds * 4));
+    while (pool.length && this.deck.length < this.rounds) {
+      const lastCat = this.deck.length ? this.words[this.deck[this.deck.length - 1]].cat : null;
+      const k = Math.max(0, pool.findIndex((i) => this.words[i].cat !== lastCat));
+      this.deck.push(pool.splice(k, 1)[0]);
+    }
+    if (!this.deck.length) this.deck = [0];
     this.startRound(ctx.now);
   }
 
@@ -83,6 +93,7 @@ class ImpostorGame {
     this.round++;
     const pick = this.words[this.deck[(this.round - 1) % this.deck.length]];
     this.secret = pick;
+    markUsed('impostor', [pick.word], 500);
     this.players = shuffle(this.ctx.activePlayerIds());
     for (const id of this.players) if (!this.scores.has(id)) this.scores.set(id, 0);
     const nImp = this.ctx.config.impostors === 2 && this.players.length >= 6 ? 2 : 1;
