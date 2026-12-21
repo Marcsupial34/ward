@@ -1,4 +1,4 @@
-# Ward · juegos de palabras con amigos
+# Aword · juegos de palabras con amigos
 
 Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas, y cinco juegos:
 

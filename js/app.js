@@ -203,8 +203,8 @@ function render() {
 function renderTopbar() {
   const mute = `<button class="icon-btn" id="mute" aria-label="${sfx.muted ? 'Activar sonido' : 'Silenciar'}">${icon(sfx.muted ? 'mute' : 'volume')}</button>`;
   topbar.innerHTML = S.room
-    ? h`<span class="logo">ward<i></i></span><span class="room-chip">Sala <b>${S.room.code}</b></span>` + mute + `<button class="btn-link" id="leave">Salir</button>`
-    : `<span class="logo">ward<i></i></span><span class="spacer"></span>${mute}`;
+    ? h`<span class="logo">aword<i></i></span><span class="room-chip">Sala <b>${S.room.code}</b></span>` + mute + `<button class="btn-link" id="leave">Salir</button>`
+    : `<span class="logo">aword<i></i></span><span class="spacer"></span>${mute}`;
   topbar.querySelector('#mute').onclick = () => { sfx.muted = !sfx.muted; renderTopbar(); if (!sfx.muted) sfx.play('pop'); };
   const btn = topbar.querySelector('#leave');
   if (btn) {
@@ -227,7 +227,7 @@ function renderHome(error) {
     <div class="home">
       <div class="hero">
         <div class="hero-badges">${playable.map((g, i) => `<span style="--i:${i};--accent:${g.color}">${icon(g.icon)}</span>`).join('')}</div>
-        <h1>ward<i></i></h1>
+        <h1>aword<i></i></h1>
         <p>Juegos de palabras para competir con amigos.<br>Sin cuentas, sin descargas: solo un enlace.</p>
       </div>
       ${error ? h`<div class="error">${error}</div>` : ''}
@@ -454,7 +454,7 @@ function renderResults() {
   screen.querySelector('#share-result').onclick = () => {
     const lines = res.ranking.map((e, i) => `${i + 1}. ${playerName(e.pid)} — ${e.score}`);
     const best = res.awards.find((a) => a.title === 'Diccionario viviente');
-    copyText(`${g.name} en Ward\n${lines.join('\n')}${best ? `\nPalabra más rara: ${best.detail}` : ''}\n${inviteUrl()}`, 'Resultado copiado');
+    copyText(`${g.name} en Aword\n${lines.join('\n')}${best ? `\nPalabra más rara: ${best.detail}` : ''}\n${inviteUrl()}`, 'Resultado copiado');
   };
   if (host) {
     screen.querySelector('#again').onclick = () => { sfx.play('go'); send({ t: 'start' }); };
@@ -481,7 +481,7 @@ function setUrl(code) {
 async function shareLink() {
   const url = inviteUrl();
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ title: 'Ward', text: `¡Únete a mi sala de Ward! Código ${S.code}`, url }); return; } catch { /* cancelado */ }
+    try { await navigator.share({ title: 'Aword', text: `¡Únete a mi sala de Aword! Código ${S.code}`, url }); return; } catch { /* cancelado */ }
   }
   copyText(url, 'Enlace copiado. ¡Pégalo en el grupo!');
 }
