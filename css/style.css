@@ -105,6 +105,11 @@ h1, h2, h3 { margin: 0; }
 .seg-btn { border: 0; background: none; padding: 8px 12px; border-radius: 9px; font-size: 14px; color: var(--muted); }
 .seg-btn.on { background: var(--panel-2); color: var(--text); font-weight: 700; }
 .seg-btn:disabled { cursor: default; }
+.topics { display: flex; flex-direction: column; gap: 10px; }
+.topic-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.topic-chip { padding: 7px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.topic-chip.on { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); border-color: var(--accent); color: var(--text); font-weight: 700; }
+.topic-chip:disabled { cursor: default; }
 .waiting { text-align: center; color: var(--muted); padding: 16px; animation: pulse 2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .5; } }
 

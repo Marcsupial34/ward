@@ -21,6 +21,13 @@ export class RoomHost {
     this.phase = 'lobby';
     this.gameId = GAMES[0].id;
     this.configs = Object.fromEntries(GAMES.map((g) => [g.id, defaultConfig(g)]));
+    // juegos con temas elegibles: lista de temas y, al principio, todos activos
+    this.topics = {};
+    for (const g of GAMES) {
+      if (!g.topics || !g.topicKey) continue;
+      try { this.topics[g.id] = g.topics(resources); } catch { continue; }
+      this.configs[g.id][g.topicKey] = [...this.topics[g.id]];
+    }
     this.game = null;
     this.results = null;
     this.rate = new Map();
@@ -103,6 +110,18 @@ export class RoomHost {
         }
         return;
       }
+      case 'topic': {
+        const g = gameById(this.gameId);
+        const list = this.topics[g?.id];
+        if (!list || this.phase === 'game') return;
+        const cur = this.configs[g.id][g.topicKey];
+        if (typeof msg.all === 'boolean') this.configs[g.id][g.topicKey] = msg.all ? [...list] : [];
+        else if (list.includes(msg.name)) {
+          const on = cur.includes(msg.name);
+          this.configs[g.id][g.topicKey] = list.filter((c) => (c === msg.name ? !on : cur.includes(c)));
+        } else return;
+        this.broadcast(); return;
+      }
       case 'start': return this.start(pid);
       case 'lobby':
         this.phase = 'lobby'; this.game = null; this.results = null;
@@ -117,6 +136,10 @@ export class RoomHost {
     const n = this.activePlayerIds().length;
     if (g.minPlayers && n < g.minPlayers) {
       if (pid) this.send(pid, { t: 'toast', msg: `${g.name} necesita al menos ${g.minPlayers} jugadores` });
+      return;
+    }
+    if (g.topicKey && this.topics[g.id] && !this.configs[g.id][g.topicKey].length) {
+      if (pid) this.send(pid, { t: 'toast', msg: 'Elige al menos un tema' });
       return;
     }
     this.results = null;
@@ -159,6 +182,7 @@ export class RoomHost {
       gameId: this.gameId,
       matchId: this.matchId || 0,
       config: this.configs[this.gameId],
+      topics: this.topics[this.gameId] || null,
       players: [...this.players.values()].map(({ pid, name, avatar, connected, away }) => ({ pid, name, avatar, connected, away })),
       results: this.results,
     };
