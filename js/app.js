@@ -347,6 +347,7 @@ function renderLobby() {
         ${game.configSchema.map((f) => `
           <div class="config-row"><span>${esc(f.label)}</span><div class="seg">${f.options.map((o) => `
             <button class="seg-btn ${r.config[f.key] === o.v ? 'on' : ''}" data-key="${f.key}" data-value="${o.v}" ${host ? '' : 'disabled'}>${esc(o.label)}</button>`).join('')}</div></div>`).join('')}
+        ${r.topics ? topicsHTML(r.topics, r.config[game.topicKey] || [], host) : ''}
       </div>
       ${host
         ? `<button class="btn btn-primary big start-btn" id="start">${icon('play')} Empezar ${esc(game.name)}</button>
@@ -360,10 +361,24 @@ function renderLobby() {
       b.onclick = () => { const g = gameById(b.dataset.game); if (g.available) { sfx.play('click'); send({ t: 'select', gameId: g.id }); } else toast(`${g.name} llega pronto`); };
     });
     screen.querySelectorAll('.seg-btn').forEach((b) => { b.onclick = () => { sfx.play('click'); send({ t: 'config', key: b.dataset.key, value: Number(b.dataset.value) }); }; });
+    screen.querySelectorAll('.topic-chip').forEach((b) => { b.onclick = () => { sfx.play('click'); send({ t: 'topic', name: b.dataset.topic }); }; });
+    screen.querySelectorAll('.topic-all').forEach((b) => { b.onclick = () => { sfx.play('click'); send({ t: 'topic', all: b.dataset.all === '1' }); }; });
     screen.querySelector('#start').onclick = () => { sfx.play('go'); send({ t: 'start' }); };
   }
   const sel = screen.querySelector('.game-card.selected');
   sel?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
+/** Temas elegibles: el anfitrión activa o desactiva cada uno; el resto lo ve sin poder tocarlo */
+function topicsHTML(topics, selected, host) {
+  const on = new Set(selected);
+  return `
+    <div class="topics">
+      <div class="config-row"><span>Temas <small class="muted">${on.size} de ${topics.length}</small></span>
+        ${host ? `<div class="seg"><button class="seg-btn topic-all ${on.size === topics.length ? 'on' : ''}" data-all="1">Todos</button><button class="seg-btn topic-all ${on.size === 0 ? 'on' : ''}" data-all="0">Ninguno</button></div>` : ''}
+      </div>
+      <div class="topic-chips">${topics.map((t) => `<button class="topic-chip ${on.has(t) ? 'on' : ''}" data-topic="${esc(t)}" aria-pressed="${on.has(t)}" ${host ? '' : 'disabled'}>${esc(t)}</button>`).join('')}</div>
+    </div>`;
 }
 
 let joinCount = null;

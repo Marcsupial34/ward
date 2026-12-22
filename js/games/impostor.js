@@ -33,6 +33,9 @@ export default {
     { key: 'rounds', label: 'Partidas', options: [{ v: 1, label: '1' }, { v: 3, label: '3' }, { v: 5, label: '5' }], default: 3 },
     { key: 'impostors', label: 'Impostores', options: [{ v: 1, label: '1' }, { v: 2, label: '2' }], default: 1 },
   ],
+  // El anfitrión elige qué temas pueden salir (config.cats = nombres de los temas activos)
+  topicKey: 'cats',
+  topics(res) { return [...new Set(parseWords(res.impostor).map((w) => w.cat))]; },
   create(ctx) { return new ImpostorGame(ctx); },
 };
 
@@ -66,7 +69,10 @@ class ImpostorGame {
   /** ctx: { config, impostor (texto), now, activePlayerIds() } */
   constructor(ctx) {
     this.ctx = ctx;
-    this.words = parseWords(ctx.impostor);
+    const all = parseWords(ctx.impostor);
+    const cats = ctx.config.cats;
+    this.words = Array.isArray(cats) && cats.length ? all.filter((w) => cats.includes(w.cat)) : all;
+    if (!this.words.length) this.words = all;
     this.mode = ctx.config.mode === 2 ? 'camaleon' : 'clasico';
     this.rounds = ctx.config.rounds;
     this.scores = new Map();
