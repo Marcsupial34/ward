@@ -1,6 +1,7 @@
 // Vista de El Impostor (lado jugador).
 import { h, esc } from '../ui.js';
 import { icon, hearts } from '../icons.js';
+import { topicIcon } from '../topic-icons.js';
 
 export default function createImpostorView(root, api) {
   // api: { send(payload), me(), playerName(pid), isAway(pid), hostNow() }
@@ -215,9 +216,15 @@ function renderResult(s, api) {
 
 function flipCard(s) {
   const front = s.impostor
-    ? `<div class="flip-face flip-front impostor">${icon('mask', 'card-ic')}<b style="font-size:22px">ERES EL IMPOSTOR</b><span class="muted small">Temática: ${esc(s.category)}</span></div>`
-    : `<div class="flip-face flip-front citizen"><span class="muted small">Temática: ${esc(s.category)}</span><b style="font-size:30px">${esc(s.word)}</b><span class="muted small">tu palabra secreta</span></div>`;
+    ? `<div class="flip-face flip-front impostor">${icon('mask', 'card-ic')}<b style="font-size:22px">ERES EL IMPOSTOR</b>${topicTag(s)}</div>`
+    : `<div class="flip-face flip-front citizen">${topicTag(s)}<b style="font-size:30px">${esc(s.word)}</b><span class="muted small">tu palabra secreta</span></div>`;
   return `<div class="flip" role="button" aria-label="Girar tu carta"><div class="flip-inner">
     <div class="flip-face flip-back"><span class="big-q">${icon('question')}</span><span>Toca para ver tu carta</span><span class="muted small">que nadie mire tu pantalla</span></div>
     ${front}</div></div>`;
+}
+
+/** Tema de la partida con su icono */
+function topicTag(s) {
+  const color = /^#[0-9a-f]{6}$/i.test(s.categoryColor) ? s.categoryColor : '#8b7cf6';
+  return `<span class="topic-tag" style="--tc:${color}">${topicIcon(s.categoryIcon)}${esc(s.category)}</span>`;
 }

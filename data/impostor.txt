@@ -1,234 +1,206 @@
 # Palabras de El Impostor. Formato:
-#   ## Temática
+#   ## Tema | icono | color      (iconos en js/topic-icons.js; los temas con +18 en el nombre salen desmarcados)
 #   palabra secreta / palabra parecida (la que recibe el impostor en modo Camaleón)
+#   La parecida es opcional: si falta, el juego usa otra palabra del mismo tema.
 # El juego lee este archivo tal cual: no hay que regenerar nada.
 
-## Comida
-pizza / hamburguesa
-paella / risotto
-tortilla de patatas / huevos rotos
-sushi / ceviche
-chocolate / caramelo
-helado / granizado
-croqueta / empanadilla
-churros / porras
-gazpacho / salmorejo
-jamón / chorizo
-queso / mantequilla
-lentejas / garbanzos
-macarrones / espaguetis
-palomitas / patatas fritas
-tarta / bizcocho
-cereales / galletas
-café / té
-cerveza / sidra
-kebab / burrito
-fresa / frambuesa
-sandía / melón
-pulpo / calamar
-gambas / langostinos
-yogur / natillas
-pan / tostada
-miel / mermelada
-lasaña / canelones
-pulpo a la gallega / calamares a la romana
-fabada / cocido
-patatas bravas / patatas alioli
-empanada / pastel de carne
-hummus / guacamole
-burrito / taco
-ramen / pho
-crepe / gofre
-cruasán / napolitana
-magdalena / bizcocho
-flan / natillas
-mermelada / miel
-ketchup / mostaza
-mayonesa / alioli
-aceite / vinagre
-sal / azúcar
-pimienta / pimentón
-arroz con leche / natillas
-tarta de queso / tiramisú
-donut / rosquilla
-bocadillo / sándwich
-perrito caliente / hamburguesa
-nachos / palomitas
-naranja / mandarina
-limón / lima
-plátano / mango
-piña / coco
-aguacate / pepino
-tomate / pimiento
-cebolla / ajo
-zanahoria / calabaza
-lechuga / espinacas
-champiñón / seta
-huevo frito / tortilla francesa
-salmón / atún
-gamba / langostino
-mejillón / almeja
-chorizo / salchichón
-jamón serrano / lomo embuchado
-morcilla / butifarra
-queso manchego / queso de cabra
-leche / batido
-zumo de naranja / limonada
-vino tinto / vino rosado
-cava / champán
-mojito / caipiriña
-gin tonic / cubata
-horchata / granizado
-chocolate caliente / colacao
+## Paquete Misterio | misterio | #a78bfa
+fantasma / zombi
+tesoro / botín
+laberinto / rompecabezas
+espejo / cristal
+sombra / reflejo
+eclipse / apagón
+máquina del tiempo / teletransporte
+caja fuerte / hucha
+huella dactilar / firma
+bola de cristal / carta del tarot
+varita mágica / escoba voladora
+pirámide / esfinge
+momia / vampiro
+extraterrestre / robot
+agujero negro / galaxia
+mapa del tesoro / brújula
+mensaje en una botella / carta anónima
+ascensor / montacargas
+escalera de caracol / tobogán
+paracaídas / ala delta
+reloj de bolsillo / reloj de arena
+lupa / microscopio
+candado / cadena
+trampilla / pasadizo secreto
+hipnosis / sonambulismo
+lotería / rasca y gana
+semáforo / paso de cebra
+buzón / paquete
+ventilador / aire acondicionado
+paraguas / sombrilla
+
+## Misterio Navidad | navidad | #34b27b
+Papá Noel / elfo
+Reyes Magos / paje
+reno / trineo
+árbol de Navidad / abeto
+belén / pesebre
+estrella de Belén / ángel
+espumillón / guirnalda
+bola de Navidad / campanilla
+calcetín navideño / bota de Navidad
+carta a los Reyes / lista de regalos
+carbón dulce / caramelo
+roscón de Reyes / panettone
 turrón / mazapán
 polvorón / mantecado
-roscón de Reyes / panettone
-churros con chocolate / porras
-tostada / biscote
-salmorejo / gazpacho
-ensaladilla rusa / ensalada de pasta
-pimientos de Padrón / pimientos del piquillo
-croquetas de jamón / croquetas de pollo
-alitas de pollo / pollo frito
-espaguetis a la carbonara / macarrones con tomate
-pizza margarita / pizza barbacoa
-sopa de fideos / consomé
-caldo / puré
-lentejas con chorizo / garbanzos con espinacas
-paella de marisco / arroz negro
+uvas de la suerte / campanadas
+Nochebuena / Nochevieja
+cena de empresa / comida familiar
+amigo invisible / sorteo
+villancico / coro
+zambomba / pandereta
+cabalgata / desfile
+muñeco de nieve / iglú
+bola de nieve / copo de nieve
+chimenea / estufa
+lotería de Navidad / El Gordo
+cava / sidra
+papel de regalo / lazo
+muérdago / acebo
+Grinch / Scrooge
+Solo en casa / Love Actually
+Nochevieja / Año Nuevo
+uvas / campanadas
+regalo / sorpresa
+calendario de adviento / lotería de Navidad
 
-## Lugares
-playa / piscina
-hospital / farmacia
-aeropuerto / estación de tren
-biblioteca / librería
-cine / teatro
-gimnasio / polideportivo
-discoteca / bar
-iglesia / catedral
-castillo / palacio
-museo / galería de arte
-zoo / acuario
-supermercado / mercado
-colegio / universidad
-cárcel / comisaría
-montaña / volcán
-desierto / sabana
-selva / bosque
-isla / península
-faro / puerto
-cementerio / tanatorio
-peluquería / barbería
-hotel / camping
-parque de atracciones / feria
-estadio / pabellón
-ascensor / escalera mecánica
-submarino / crucero
-universidad / biblioteca
-estación de autobuses / parada de metro
-circo / teatro
-centro comercial / outlet
-farmacia / herboristería
-panadería / pastelería
-ayuntamiento / juzgado
-banco / cajero automático
-oficina de correos / papelería
-restaurante / bar
-cafetería / heladería
-camping / albergue
-casa rural / cabaña
-barco / ferry
-cueva / mina
+## Animales y Naturaleza | huella | #6bbf59
+león / tigre
+lobo / zorro
+oso polar / pingüino
+delfín / tiburón
+águila / búho
+loro / tucán
+jirafa / cebra
+gorila / chimpancé
+koala / perezoso
+tortuga / caracol
+serpiente / lagartija
+abeja / mariquita
+hormiga / araña
+ballena / tiburón ballena
+medusa / pulpo
+flamenco / cigüeña
 volcán / géiser
 cascada / río
-lago / embalse
+tormenta / granizo
+arcoíris / aurora boreal
+desierto / sabana
+selva / manglar
 glaciar / iceberg
-granja / huerto
-laboratorio / quirófano
-fábrica / almacén
-gasolinera / taller
-parking / garaje
-azotea / terraza
-sótano / trastero
-cocina / comedor
-baño / ducha
-dormitorio / salón
-jardín / patio
-balcón / ventana
-estación espacial / submarino
-pirámide / templo
-Venecia / Ámsterdam
-París / Londres
-Nueva York / Las Vegas
-Roma / Atenas
-Tokio / Pekín
-Madrid / Barcelona
-Sevilla / Granada
-Mallorca / Ibiza
-Canarias / Baleares
-Galicia / Asturias
-Egipto / Marruecos
-México / Colombia
-Antártida / Polo Norte
+girasol / margarita
+cactus / palmera
+seta / musgo
+roble / pino
+luna llena / eclipse
+amanecer / atardecer
+huracán / tornado
+perro / lobo
+gato / tigre
+elefante / rinoceronte
+caballo / burro
+vaca / búfalo
+cerdo / jabalí
+oveja / cabra
+conejo / liebre
+ratón / hámster
+tiburón / delfín
+pingüino / pato
+búho / murciélago
+cocodrilo / tortuga
+mariposa / abeja
+araña / escorpión
+mono / gorila
+oso / panda
+canguro / koala
+pulpo / medusa
+ardilla / castor
+cangrejo / langosta
+rana / sapo
+gallina / pavo
+paloma / gaviota
+cisne / flamenco
+avestruz / emú
+murciélago / polilla
+mosca / mosquito
+lombriz / oruga
+caballito de mar / pez payaso
+foca / morsa
+pez espada / pez martillo
+dinosaurio / dragón
+unicornio / pegaso
+camaleón / iguana
+hipopótamo / rinoceronte
+zorro / mapache
+erizo / puercoespín
+ciervo / reno
+cebra / caballo
+mofeta / tejón
+perezoso / koala
+nutria / castor
+sol / luna
+estrella / planeta
+nube / niebla
+lluvia / nieve
+rayo / trueno
+viento / brisa
+río / arroyo
+mar / océano
+ola / marea
+arena / tierra
+roca / piedra
+árbol / arbusto
+flor / planta
+rosa / tulipán
+hoja / pétalo
+raíz / tronco
+bosque / selva
+montaña / valle
+isla / arrecife
+primavera / verano
+otoño / invierno
+fuego / hoguera
+hielo / escarcha
 
-## Deportes
-fútbol / rugby
-baloncesto / balonmano
-tenis / pádel
-natación / waterpolo
-esquí / snowboard
-boxeo / kárate
-ciclismo / atletismo
-golf / minigolf
-surf / windsurf
-ajedrez / damas
-escalada / senderismo
-béisbol / críquet
-patinaje / skate
-vóley / bádminton
-fórmula 1 / motociclismo
-equitación / polo
-bolos / petanca
-esgrima / judo
-voleibol / vóley playa
-atletismo / maratón
-judo / taekwondo
-rugby / fútbol americano
-hockey sobre hielo / hockey sobre hierba
-skate / patinaje
-senderismo / trail running
-remo / piragüismo
-vela / kitesurf
-gimnasia rítmica / gimnasia artística
-yoga / pilates
-crossfit / spinning
-billar / dardos
-rally / karting
-buceo / snorkel
-paracaidismo / puenting
-pesca / caza
-tenis de mesa / bádminton
-lucha libre / sumo
-halterofilia / culturismo
-salto de longitud / salto de altura
-lanzamiento de jabalina / lanzamiento de disco
-carrera de relevos / vallas
-Juegos Olímpicos / Mundial
-Champions / Liga
-árbitro / entrenador
-portero / defensa
-gol / penalti
-canasta / triple
-tarjeta roja / tarjeta amarilla
-medalla de oro / trofeo
-Real Madrid / Barcelona
-Nadal / Federer
-Messi / Cristiano Ronaldo
-Michael Jordan / LeBron James
-Usain Bolt / Carl Lewis
-Fernando Alonso / Carlos Sainz
-
-## Objetos
+## Vida Cotidiana | despertador | #f0a04b
+despertador / alarma del móvil
+ducha / bañera
+cepillarse los dientes / usar hilo dental
+desayuno / merienda
+siesta / dormir la mona
+hacer la compra / pedir a domicilio
+poner la lavadora / tender la ropa
+planchar / doblar la ropa
+fregar los platos / poner el lavavajillas
+sacar la basura / reciclar
+pasear al perro / sacar al gato
+atasco / caravana
+metro en hora punta / autobús lleno
+cola del supermercado / cola del médico
+cita con el dentista / revisión médica
+pagar el alquiler / pagar la hipoteca
+factura de la luz / factura del agua
+mando de la tele / mando del aire
+sofá / sillón
+zapatillas de casa / chanclas
+pijama / chándal
+café de la mañana / té de la tarde
+tupper / fiambrera
+llaves de casa / llaves del coche
+cargador del móvil / enchufe
+vecino ruidoso / portero
+ascensor estropeado / escaleras
+hacer la cama / cambiar las sábanas
+quedarse sin batería / quedarse sin datos
+lunes / domingo por la tarde
 paraguas / chubasquero
 móvil / tablet
 reloj / pulsera
@@ -249,7 +221,6 @@ barco / velero
 televisión / ordenador
 nevera / congelador
 lavadora / lavavajillas
-sofá / cama
 silla / taburete
 cartera / monedero
 anillo / collar
@@ -314,112 +285,1097 @@ vestido / falda
 pantalones / vaqueros
 camiseta / camisa
 chaqueta / abrigo
-pijama / bata
 bañador / bikini
 
-## Animales
-perro / lobo
-gato / tigre
-león / leopardo
-elefante / rinoceronte
-jirafa / camello
-caballo / burro
-vaca / búfalo
-cerdo / jabalí
-oveja / cabra
-conejo / liebre
-ratón / hámster
-tiburón / delfín
-ballena / orca
-pingüino / pato
-águila / halcón
-búho / murciélago
-serpiente / lagarto
-cocodrilo / tortuga
-mariposa / abeja
-araña / escorpión
-mono / gorila
-oso / panda
-canguro / koala
-pulpo / medusa
-loro / canario
-ardilla / castor
-delfín / ballena
-medusa / estrella de mar
-cangrejo / langosta
-tortuga / caracol
-rana / sapo
-gallina / pavo
-paloma / gaviota
-cisne / flamenco
-avestruz / emú
-murciélago / polilla
-abeja / avispa
-hormiga / termita
-mosca / mosquito
-lombriz / oruga
-caballito de mar / pez payaso
-foca / morsa
-pez espada / pez martillo
-dinosaurio / dragón
-unicornio / pegaso
-camaleón / iguana
-hipopótamo / rinoceronte
-zorro / mapache
-erizo / puercoespín
-ciervo / reno
-cebra / caballo
-mofeta / tejón
-perezoso / koala
-nutria / castor
+## ¡A Cocinar! | cocina | #ef7d57
+sartén / wok
+olla exprés / cazuela
+horno / microondas
+freidora de aire / freidora
+batidora / licuadora
+rodillo / molde
+espátula / cucharón
+colador / escurridor
+tabla de cortar / mortero
+rallador / pelador
+delantal / gorro de chef
+receta / menú
+hervir / cocer al vapor
+freír / rebozar
+asar / gratinar
+marinar / adobar
+sofrito / caldo
+masa de pizza / masa de pan
+harina / levadura
+sal / pimienta
+aceite de oliva / mantequilla
+ajo / cebolla
+perejil / cilantro
+orégano / albahaca
+huevo / clara
+nata / leche condensada
+tortilla de patatas / tortilla francesa
+paella / fideuá
+barbacoa / plancha
+MasterChef / Top Chef
+pizza / hamburguesa
+sushi / ceviche
+chocolate / caramelo
+helado / granizado
+croqueta / empanadilla
+churros / porras
+gazpacho / salmorejo
+jamón / chorizo
+queso / mantequilla
+lentejas / garbanzos
+macarrones / espaguetis
+palomitas / patatas fritas
+tarta / bizcocho
+cereales / galletas
+café / té
+cerveza / sidra
+kebab / burrito
+fresa / frambuesa
+sandía / melón
+pulpo / calamar
+gambas / langostinos
+yogur / natillas
+pan / tostada
+miel / mermelada
+lasaña / canelones
+pulpo a la gallega / calamares a la romana
+fabada / cocido
+patatas bravas / patatas alioli
+empanada / pastel de carne
+hummus / guacamole
+burrito / taco
+ramen / pho
+crepe / gofre
+cruasán / napolitana
+magdalena / bizcocho
+flan / natillas
+mermelada / miel
+ketchup / mostaza
+mayonesa / alioli
+aceite / vinagre
+pimienta / pimentón
+arroz con leche / natillas
+tarta de queso / tiramisú
+donut / rosquilla
+bocadillo / sándwich
+perrito caliente / hamburguesa
+nachos / palomitas
+naranja / mandarina
+limón / lima
+plátano / mango
+piña / coco
+aguacate / pepino
+tomate / pimiento
+cebolla / ajo
+zanahoria / calabaza
+lechuga / espinacas
+champiñón / seta
+huevo frito / tortilla francesa
+salmón / atún
+gamba / langostino
+mejillón / almeja
+chorizo / salchichón
+jamón serrano / lomo embuchado
+morcilla / butifarra
+queso manchego / queso de cabra
+leche / batido
+zumo de naranja / limonada
+vino tinto / vino rosado
+cava / champán
+mojito / caipiriña
+gin tonic / cubata
+horchata / granizado
+chocolate caliente / colacao
+turrón / mazapán
+polvorón / mantecado
+roscón de Reyes / panettone
+churros con chocolate / porras
+tostada / biscote
+salmorejo / gazpacho
+ensaladilla rusa / ensalada de pasta
+pimientos de Padrón / pimientos del piquillo
+croquetas de jamón / croquetas de pollo
+alitas de pollo / pollo frito
+espaguetis a la carbonara / macarrones con tomate
+pizza margarita / pizza barbacoa
+sopa de fideos / consomé
+caldo / puré
+lentejas con chorizo / garbanzos con espinacas
+paella de marisco / arroz negro
 
-## Profesiones
-médico / enfermero
-profesor / director de colegio
-policía / guardia de seguridad
-bombero / socorrista
-cocinero / camarero
-piloto / azafato
-abogado / juez
-astronauta / científico
-peluquero / maquillador
-fontanero / electricista
+## Anime | shuriken | #e0659c
+Dragon Ball / One Piece
+Naruto / Bleach
+Goku / Vegeta
+Luffy / Zoro
+Pikachu / Charmander
+Ash Ketchum / Misty
+Shin Chan / Doraemon
+Doraemon / Nobita
+Oliver y Benji / Inazuma Eleven
+Attack on Titan / Demon Slayer
+Death Note / Code Geass
+Light Yagami / L
+Sailor Moon / Sakura, cazadora de cartas
+Mi vecino Totoro / El viaje de Chihiro
+Studio Ghibli / Toei Animation
+Jujutsu Kaisen / Chainsaw Man
+My Hero Academia / One Punch Man
+Saint Seiya / Captain Harlock
+Detective Conan / Lupin III
+Heidi / Marco
+Haikyuu / Slam Dunk
+Hunter x Hunter / Fullmetal Alchemist
+Spy x Family / Kaguya-sama
+Evangelion / Gundam
+Kamehameha / Rasengan
+Bola de Dragón / Fruta del Diablo
+Super Saiyan / Modo Sabio
+manga / cómic
+cosplay / disfraz
+otaku / friki
+
+## Cine y televisión | claqueta | #5b9bf3
+Titanic / Pearl Harbor
+El Padrino / Scarface
+Star Wars / Star Trek
+Harry Potter / Las Crónicas de Narnia
+El Señor de los Anillos / El Hobbit
+Jurassic Park / Godzilla
+Toy Story / Cars
+Shrek / Madagascar
+Frozen / Enredados
+El Rey León / Tarzán
+Los Vengadores / X-Men
+Regreso al futuro / Interstellar
+Piratas del Caribe / Indiana Jones
+Rápidos y furiosos / Transformers
+Barbie / Oppenheimer
+Joker / Batman
+La Casa de Papel / Vis a vis
+Juego de Tronos / La Casa del Dragón
+Stranger Things / Dark
+El juego del calamar / Alice in Borderland
+Friends / The Big Bang Theory
+Breaking Bad / Narcos
+Aquí no hay quien viva / La que se avecina
+Los Serrano / Médico de familia
+Cuéntame / Amar es para siempre
+Los Simpson / Futurama
+Netflix / HBO
+palomitas de cine / nachos
+Óscar / Goya
+tráiler / spoiler
+
+## Cita Picante (+18) | guindilla | #ef5b5b
+primera cita / cita a ciegas
+Tinder / Bumble
+match / superlike
+cena romántica / cena con velas
+vino tinto / champán
+beso / mordisco
+chupetón / arañazo
+lencería / pijama sexy
+tanga / bóxer
+liguero / medias de rejilla
+esposas / antifaz
+masaje / baño de espuma
+jacuzzi / sauna
+motel / hotel de lujo
+despedida de soltero / despedida de soltera
+striptease / baile sensual
+aceite de masaje / vela aromática
+preservativo / lubricante
+sexting / nudes
+ligar en el bar / ligar en la discoteca
+rollo de una noche / amigos con derecho
+ex / lío de verano
+fresas con nata / chocolate fundido
+ducha juntos / baño juntos
+fetiche / fantasía
+cama redonda / cama de agua
+desayuno en la cama / cena en la cama
+juego de rol / disfraz de enfermera
+coqueteo / indirecta
+walk of shame / resaca
+
+## Crush Secreto | carta | #f27eb0
+crush / amor platónico
+mariposas en el estómago / nervios
+carta de amor / nota secreta
+declaración / confesión
+visto / doble check
+stalkear / mirar historias
+like / comentario
+mensaje directo / WhatsApp
+ponerse rojo / tartamudear
+friendzone / ghosting
+celos / envidia
+primer beso / primera cita
+cogerse de la mano / abrazo
+canción dedicada / playlist compartida
+San Valentín / aniversario
+ramo de rosas / caja de bombones
+anillo de compromiso / pulsera de pareja
+flechazo / amor a primera vista
+Cupido / ángel
+pareja / novio
+media naranja / alma gemela
+corazón roto / desamor
+mejor amigo / compañero de clase
+quedada / plan
+apodo cariñoso / mote
+emoji de corazón / emoji de beso
+tonteo / coqueteo
+reconciliación / ruptura
+foto juntos / selfie
+boda / compromiso
+
+## Cuerpo y Salud | pulso | #ef6b7a
+corazón / pulmón
+cerebro / médula
+riñón / hígado
+estómago / intestino
+hueso / cartílago
+músculo / tendón
+rodilla / codo
+tobillo / muñeca
+diente / muela
+ojo / ceja
+oreja / nariz
+uña / dedo
+resfriado / gripe
+fiebre / escalofríos
+tos / estornudo
+dolor de cabeza / migraña
+alergia / asma
+esguince / fractura
+escayola / muletas
+tirita / venda
+jarabe / pastilla
+ibuprofeno / paracetamol
+vacuna / análisis de sangre
+radiografía / ecografía
+termómetro / tensiómetro
+urgencias / ambulatorio
+médico de cabecera / pediatra
+dieta / ayuno
+gimnasio / yoga
+dormir ocho horas / siesta
+nariz / boca
+lengua / labio
+mano / pie
+dedo / uña
+brazo / pierna
+hombro / cadera
+espalda / pecho
+sangre / sudor
+pelo / barba
+ceja / pestaña
+cuello / garganta
+ombligo / barriga
+
+## Deportes | baloncesto | #f08a3e
+fútbol / fútbol sala
+baloncesto / balonmano
+tenis / pádel
+natación / waterpolo
+ciclismo / spinning
+atletismo / triatlón
+maratón / media maratón
+boxeo / kickboxing
+MMA / lucha libre
+esquí / snowboard
+surf / bodyboard
+golf / minigolf
+béisbol / críquet
+rugby / fútbol americano
+voleibol / vóley playa
+hockey / patinaje
+escalada / rocódromo
+gimnasia artística / gimnasia rítmica
+tiro con arco / dardos
+esgrima / kendo
+ping-pong / bádminton
+remo / piragüismo
+Juegos Olímpicos / Paralímpicos
+Tour de Francia / Vuelta a España
+Roland Garros / Wimbledon
+NBA / Euroliga
+Super Bowl / final de Champions
+medalla de oro / medalla de plata
+récord mundial / récord olímpico
+Rafa Nadal / Carlos Alcaraz
+ajedrez / damas
+patinaje / skate
+vóley / bádminton
+fórmula 1 / motociclismo
+equitación / polo
+bolos / petanca
+judo / taekwondo
+hockey sobre hielo / hockey sobre hierba
+skate / patinaje
+senderismo / trail running
+vela / kitesurf
+gimnasia rítmica / gimnasia artística
+yoga / pilates
+crossfit / spinning
+billar / dardos
+rally / karting
+buceo / snorkel
+paracaidismo / puenting
+pesca / caza
+tenis de mesa / bádminton
+lucha libre / sumo
+halterofilia / culturismo
+salto de longitud / salto de altura
+lanzamiento de jabalina / lanzamiento de disco
+carrera de relevos / vallas
+Champions / Liga
+árbitro / entrenador
+portero / defensa
+gol / penalti
+canasta / triple
+tarjeta roja / tarjeta amarilla
+Real Madrid / Barcelona
+Nadal / Federer
+Messi / Cristiano Ronaldo
+Michael Jordan / LeBron James
+Usain Bolt / Carl Lewis
+Fernando Alonso / Carlos Sainz
+
+## Edición Familiar | familia | #e9b23f
+abuela / tía
+primo / hermano
+suegra / cuñada
+bebé / sobrino
+comida del domingo / cena de Navidad
+sobremesa / siesta
+álbum de fotos / vídeo casero
+vacaciones en familia / escapada de fin de semana
+caravana / autocaravana
+parque infantil / columpio
+tobogán / balancín
+castillo hinchable / piscina de bolas
+juego de mesa / puzle
+parchís / oca
+Monopoly / Trivial
+cuento antes de dormir / nana
+peluche / muñeca
+mascota / hámster
+cumpleaños infantil / piñata
+tarta con velas / globos
+paga semanal / hucha
+deberes / castigo
+reunión familiar / boda
+árbol genealógico / apellido
+tupper de la abuela / croquetas de la madre
+zoo / acuario
+parque de atracciones / parque acuático
+cine en familia / noche de pelis
+pijamada / acampada
+coche familiar / monovolumen
+
+## Escuela | mochila | #4fa3e0
+pizarra / proyector
+tiza / rotulador
+mochila / estuche
+cuaderno / libreta
+lápiz / bolígrafo
+goma de borrar / típex
+regla / escuadra
+compás / transportador
+calculadora / ábaco
+examen / control
+chuleta / copiar
+deberes / trabajo en grupo
+boletín de notas / agenda escolar
+suspenso / aprobado
+recreo / comedor
+bocadillo / zumo
+profesor / tutor
+director / jefe de estudios
+conserje / bedel
+matemáticas / física
+historia / geografía
+lengua / literatura
+educación física / patio
+excursión / viaje de fin de curso
+graduación / orla
+expulsión / castigo
+uniforme / chándal del colegio
+taquilla / pupitre
+selectividad / EBAU
+universidad / instituto
+
+## Fantasía | sombrero | #9b7bf0
+dragón / grifo
+unicornio / pegaso
+hada / duende
+elfo / enano
+orco / trol
+mago / hechicero
+bruja / hechicera
+vampiro / hombre lobo
+sirena / tritón
+fénix / ave de fuego
+gigante / cíclope
+minotauro / centauro
+kraken / serpiente marina
+gnomo / hobbit
+varita / bastón mágico
+poción / hechizo
+libro de hechizos / pergamino
+caldero / escoba
+castillo encantado / torre
+bosque encantado / reino perdido
+espada mágica / escudo
+anillo mágico / amuleto
+maldición / profecía
+princesa / reina
+caballero / escudero
+genio de la lámpara / alfombra voladora
+Hogwarts / Narnia
+Gandalf / Dumbledore
+Tierra Media / Poniente
+capa de invisibilidad / anillo de invisibilidad
+
+## Fórmula 1 | bandera | #e5534b
+Fernando Alonso / Carlos Sainz
+Lewis Hamilton / Max Verstappen
+Michael Schumacher / Ayrton Senna
+Charles Leclerc / Lando Norris
+Ferrari / Red Bull
+McLaren / Mercedes
+Aston Martin / Williams
+Mónaco / Montmeló
+Silverstone / Monza
+Spa / Suzuka
+Gran Premio / carrera sprint
+pole position / parrilla de salida
+vuelta rápida / récord de pista
+pit stop / cambio de ruedas
+boxes / paddock
+neumático blando / neumático duro
+DRS / rebufo
+safety car / coche médico
+bandera roja / bandera amarilla
+bandera a cuadros / podio
+campeonato de pilotos / campeonato de constructores
+casco / mono ignífugo
+volante / pedal de freno
+alerón / difusor
+motor / caja de cambios
+jefe de equipo / ingeniero de pista
+piloto reserva / piloto de pruebas
+adelantamiento / trompo
+abandono / sanción
+champán en el podio / trofeo
+
+## Fútbol | futbol | #3fbf83
+Real Madrid / Atlético de Madrid
+Barça / Espanyol
+Sevilla / Betis
+Athletic / Real Sociedad
+Valencia / Villarreal
+Manchester United / Manchester City
+Liverpool / Chelsea
+Bayern de Múnich / Borussia Dortmund
+PSG / Juventus
+Messi / Maradona
+Cristiano Ronaldo / Mbappé
+Lamine Yamal / Nico Williams
+Iniesta / Xavi
+Casillas / Courtois
+Sergio Ramos / Piqué
+Haaland / Lewandowski
+Bernabéu / Camp Nou
+Champions League / Europa League
+Mundial / Eurocopa
+Balón de Oro / Bota de Oro
+Copa del Rey / Supercopa
+derbi / clásico
+penalti / falta directa
+fuera de juego / VAR
+chilena / tijera
+hat-trick / doblete
+tarjeta roja / expulsión
+portero / líbero
+entrenador / presidente del club
+fichaje / cesión
+
+## Gente Famosa | famosa | #f2c14e
+Rosalía / Aitana
+Shakira / Jennifer López
+Bad Bunny / Quevedo
+Taylor Swift / Ariana Grande
+Beyoncé / Rihanna
+Elon Musk / Jeff Bezos
+Mark Zuckerberg / Bill Gates
+Steve Jobs / Walt Disney
+Ibai / TheGrefg
+ElRubius / AuronPlay
+Kim Kardashian / Paris Hilton
+Georgina Rodríguez / Pilar Rubio
+Penélope Cruz / Antonio Banderas
+Leonardo DiCaprio / Brad Pitt
+Tom Cruise / Johnny Depp
+Will Smith / Dwayne Johnson
+Zendaya / Tom Holland
+David Broncano / Pablo Motos
+Jordi Évole / Risto Mejide
+Isabel Pantoja / Rocío Jurado
+Julio Iglesias / Enrique Iglesias
+Alejandro Sanz / David Bisbal
+Dani Martín / Pablo Alborán
+la reina Letizia / la reina Isabel II
+el papa / Dalai Lama
+Einstein / Stephen Hawking
+Picasso / Dalí
+Cervantes / Shakespeare
+Michael Jackson / Freddie Mercury
+Marilyn Monroe / Audrey Hepburn
+
+## Héroes vs Villanos | escudo | #5b8def
+Batman / Joker
+Superman / Lex Luthor
+Spider-Man / Duende Verde
+Iron Man / Capitán América
+Thor / Loki
+Hulk / La Cosa
+Wonder Woman / Catwoman
+Lobezno / Magneto
+Thanos / Darkseid
+Darth Vader / Kylo Ren
+Luke Skywalker / Han Solo
+Harry Potter / Voldemort
+Frodo / Gollum
+Sauron / Saruman
+Simba / Scar
+Blancanieves / la Madrastra
+Cenicienta / Rapunzel
+Úrsula / Maléfica
+Capitán Garfio / Peter Pan
+Mario / Bowser
+Sonic / Doctor Eggman
+Shrek / Lord Farquaad
+Hannibal Lecter / Freddy Krueger
+Chucky / Annabelle
+Pennywise / Jason
+Deadpool / Venom
+Robin Hood / el Zorro
+Sherlock Holmes / Moriarty
+James Bond / villano de Bond
+Gru / Minion
+
+## Juegos | mando | #8b7cf6
+Minecraft / Roblox
+Fortnite / Apex Legends
+FIFA / PES
+Call of Duty / Battlefield
+GTA / Watch Dogs
+Mario Kart / Crash Team Racing
+Pokémon / Digimon
+Zelda / Elden Ring
+Among Us / Fall Guys
+League of Legends / Dota
+Clash Royale / Clash of Clans
+Candy Crush / Tetris
+Los Sims / Animal Crossing
+PlayStation / Xbox
+Nintendo Switch / Game Boy
+mando / joystick
+parchís / oca
+ajedrez / damas
+Monopoly / Catan
+Uno / Virus
+Trivial / Pictionary
+Jenga / dominó
+cartas / póker
+mus / chinchón
+escondite / pillapilla
+tres en raya / hundir la flota
+cubo de Rubik / puzle
+escape room / gymkana
+futbolín / billar
+bingo / lotería
+
+## Marcas | bolsa | #25b5c9
+Coca-Cola / Pepsi
+Fanta / Aquarius
+Red Bull / Monster
+McDonald’s / Burger King
+KFC / Telepizza
+Starbucks / Tim Hortons
+Nike / Adidas
+Puma / Reebok
+Zara / H&M
+Primark / Shein
+Apple / Samsung
+Xiaomi / Huawei
+Google / Bing
+Amazon / AliExpress
+Mercadona / Lidl
+Carrefour / Dia
+IKEA / Leroy Merlin
+El Corte Inglés / MediaMarkt
+Netflix / Disney+
+Spotify / Apple Music
+Lego / Playmobil
+Barbie / Nancy
+Nutella / Nocilla
+Colacao / Nesquik
+Ferrari / Lamborghini
+Seat / Renault
+Tesla / BMW
+Rolex / Casio
+Ray-Ban / Hawkers
+Gucci / Louis Vuitton
+
+## Moda y Ropa | percha | #d977c8
+vaqueros / chinos
+camiseta / top
+camisa / blusa
+sudadera / jersey
+chaqueta de cuero / cazadora vaquera
+abrigo / plumífero
+traje / esmoquin
+vestido / mono
+falda / short
+leggings / chándal
+zapatillas / deportivas
+tacones / sandalias
+botas / botines
+chanclas / alpargatas
+gorra / sombrero
+gorro de lana / boina
+bufanda / pañuelo
+corbata / pajarita
+cinturón / tirantes
+bolso / mochila
+riñonera / bandolera
+gafas de sol / gafas graduadas
+reloj / pulsera
+collar / gargantilla
+pendientes / aros
+maquillaje / pintalabios
+perfume / colonia
+desfile / pasarela
+rebajas / Black Friday
+probador / escaparate
+
+## Mundo y Lugares | globo | #37b3c4
+París / Roma
+Londres / Dublín
+Nueva York / Los Ángeles
+Tokio / Seúl
+Dubái / Las Vegas
+Madrid / Lisboa
+Barcelona / Valencia
+Ámsterdam / Venecia
+Torre Eiffel / Big Ben
+Estatua de la Libertad / Cristo Redentor
+Coliseo / Partenón
+Sagrada Familia / Alhambra
+Gran Muralla China / Machu Picchu
+pirámides de Egipto / Taj Mahal
+Monte Everest / Kilimanjaro
+Amazonas / Nilo
+Sahara / Atacama
+Antártida / Groenlandia
+Hawái / Maldivas
+Caribe / Mediterráneo
+Australia / Nueva Zelanda
+Brasil / Argentina
+México / Cuba
+Japón / China
+India / Tailandia
+Italia / Grecia
+Alemania / Suiza
+Noruega / Islandia
+Canarias / Baleares
+aeropuerto / estación de tren
+playa / piscina
+hospital / farmacia
+biblioteca / librería
+cine / teatro
+gimnasio / polideportivo
+discoteca / bar
+iglesia / catedral
+castillo / palacio
+museo / galería de arte
+zoo / acuario
+supermercado / mercado
+colegio / universidad
+cárcel / comisaría
+montaña / volcán
+desierto / sabana
+selva / bosque
+isla / península
+faro / puerto
+cementerio / tanatorio
+peluquería / barbería
+hotel / camping
+parque de atracciones / feria
+estadio / pabellón
+ascensor / escalera mecánica
+submarino / crucero
+universidad / biblioteca
+estación de autobuses / parada de metro
+circo / teatro
+centro comercial / outlet
+farmacia / herboristería
+panadería / pastelería
+ayuntamiento / juzgado
+banco / cajero automático
+oficina de correos / papelería
+restaurante / bar
+cafetería / heladería
+camping / albergue
+casa rural / cabaña
+barco / ferry
+cueva / mina
+volcán / géiser
+cascada / río
+lago / embalse
+glaciar / iceberg
+granja / huerto
+laboratorio / quirófano
+fábrica / almacén
+gasolinera / taller
+parking / garaje
+azotea / terraza
+sótano / trastero
+cocina / comedor
+baño / ducha
+dormitorio / salón
+jardín / patio
+balcón / ventana
+estación espacial / submarino
+pirámide / templo
+Venecia / Ámsterdam
+Roma / Atenas
+Sevilla / Granada
+Mallorca / Ibiza
+Galicia / Asturias
+Egipto / Marruecos
+
+## Música | cascos | #b06ad9
+guitarra eléctrica / guitarra española
+piano / sintetizador
+batería / cajón flamenco
+violín / viola
+saxofón / trompeta
+micrófono / megáfono
+auriculares / cascos
+vinilo / casete
+concierto / festival
+Primavera Sound / Mad Cool
+Coachella / Tomorrowland
+Eurovisión / Benidorm Fest
+Operación Triunfo / La Voz
+reguetón / dembow
+trap / rap
+rock / metal
+pop / indie
+flamenco / rumba
+techno / house
+salsa / bachata
+jazz / blues
+ópera / musical
+karaoke / playback
+DJ / productor
+letra / estribillo
+álbum / single
+gira / concierto acústico
+Grammy / Premios Goya
+The Beatles / Queen
+Spotify Wrapped / lista de reproducción
+guitarra / bajo
+flauta / clarinete
+trompeta / trombón
+arpa / lira
+acordeón / gaita
+castañuelas / pandereta
+disco / vinilo
+canción / himno
+orquesta / banda
+director de orquesta / solista
+
+## Para Adultos (+18) | copa | #e05a7d
+resaca
+chupito
+botellón
+discoteca
+after
+despedida de soltero
+despedida de soltera
+stripper
+club de striptease
+casino
+ruleta
+póker
+apuesta
+tequila
+sangría
+kalimotxo
+gin tonic
+beer pong
+yo nunca
+verdad o reto
+juego de la botella
+lencería
+tanga
+sex shop
+esposas
+preservativo
+prueba de embarazo
+motel
+rollo de una noche
+amante
+infidelidad
+divorcio
+tatuaje
+piercing
+hipoteca
+Hacienda
+declaración de la renta
+multa
+control de alcoholemia
+crisis de los 40
+
+## Personajes | robot | #4fc1b0
+Mickey Mouse
+Bob Esponja
+Homer Simpson
+Bart Simpson
+Peppa Pig
+Shrek
+Buzz Lightyear
+Woody
+Nemo
+Dory
+Olaf
+Elsa
+Stitch
+Pikachu
+Mario
+Luigi
+Sonic
+Pac-Man
+Garfield
+Snoopy
+Scooby-Doo
+Tom y Jerry
+Bugs Bunny
+Piolín
+Popeye
+Pantera Rosa
+los Pitufos
+Mortadelo
+Astérix
+Tintín
+Pinocho
+Caperucita Roja
+Peter Pan
+Campanilla
+Aladdín
+Mulán
+Hércules
+Minion
+Yoda
+Chewbacca
+
+## Pura Nostalgia | casete | #d9a05a
+Tamagotchi
+Game Boy
+Nokia 3310
+Snake
+Messenger
+zumbido
+Tuenti
+Fotolog
+MySpace
+CD
+discman
+walkman
+cinta de casete
+bolígrafo para rebobinar
+VHS
+videoclub
+Blockbuster
+disquete
+módem
+Windows XP
+Paint
+Buscaminas
+Club Super 3
+Los Lunnis
+Barrio Sésamo
+Doraemon
+Oliver y Benji
+Pokémon cartas
+tazos
+canicas
+peonza
+yoyó
+Furby
+Polly Pocket
+chicle Boomer
+Phoskitos
+Bollycao
+Tulipán
+Crash Bandicoot
+PlayStation 2
+
+## Redes y Memes | bocadillo | #4f8ff0
+Instagram
+TikTok
+X (Twitter)
+YouTube
+Twitch
+WhatsApp
+Telegram
+Facebook
+BeReal
+Snapchat
+Pinterest
+LinkedIn
+reel
+story
+directo
+hashtag
+trending topic
+viral
+influencer
+streamer
+seguidores
+like
+filtro
+selfie
+emoji
+sticker
+GIF
+meme
+challenge
+bailecito de TikTok
+unboxing
+clickbait
+hater
+troll
+bot
+fake news
+captura de pantalla
+audio de WhatsApp
+grupo de la familia
+buenos días con flores
+
+## Tecnología | chip | #5fb0d9
+móvil
+tablet
+portátil
+ordenador de sobremesa
+teclado
+ratón
+pantalla
+impresora
+router
+wifi
+Bluetooth
+cargador
+powerbank
+auriculares inalámbricos
+smartwatch
+gafas de realidad virtual
+dron
+robot aspirador
+altavoz inteligente
+Alexa
+Siri
+inteligencia artificial
+ChatGPT
+contraseña
+hacker
+virus informático
+nube
+pendrive
+disco duro
+USB
+app
+actualización
+código QR
+criptomoneda
+bitcoin
+impresora 3D
+coche eléctrico
+GPS
+videollamada
+modo avión
+
+## Trabajos | maletin | #c08a5a
+médico
+enfermera
+bombero
+policía
+profesor
+cocinero
+camarero
+piloto
+azafata
+abogado
+juez
+arquitecto
+albañil
+fontanero
+electricista
+mecánico
+peluquero
+dentista
+veterinario
+farmacéutico
+cartero
+repartidor
+taxista
+camionero
+agricultor
+pescador
+panadero
+carnicero
+socorrista
+entrenador personal
+programador
+diseñador
+periodista
+fotógrafo
+youtuber
+actor
+astronauta
+científico
+detective
+payaso
 granjero / pastor
 cantante / actor
 futbolista / entrenador
-periodista / escritor
-veterinario / dentista
 carpintero / albañil
 mago / payaso
 pirata / vikingo
-detective / espía
-taxista / camionero
-dentista / veterinario
-panadero / pastelero
-carnicero / pescadero
-albañil / arquitecto
-mecánico / ingeniero
 capitán de barco / marinero
-cartero / repartidor
-actor / cantante
 bailarín / coreógrafo
 pintor / escultor
 escritor / poeta
-fotógrafo / cámara
 músico / DJ
-programador / informático
-youtuber / influencer
-payaso / mago
 jardinero / florista
 soldado / marine
 rey / presidente
 cura / monja
-farmacéutico / químico
 psicólogo / psiquiatra
 banquero / contable
 vendedor / dependiente
-camionero / repartidor
-socorrista / salvavidas
 torero / domador
 cajero / reponedor
 barrendero / basurero
@@ -427,7 +1383,92 @@ niñera / canguro
 modelo / azafata de imagen
 árbitro / juez de línea
 
-## Cultura pop
+## Transportes | autobus | #f0b03e
+coche
+moto
+bicicleta
+patinete eléctrico
+monopatín
+autobús
+autobús de dos pisos
+tranvía
+metro
+tren
+AVE
+tren de mercancías
+taxi
+limusina
+caravana
+camión
+furgoneta
+tractor
+grúa
+ambulancia
+coche de policía
+camión de bomberos
+avión
+avioneta
+helicóptero
+jet privado
+globo aerostático
+cohete
+barco
+velero
+yate
+crucero
+ferry
+lancha
+moto de agua
+submarino
+canoa
+teleférico
+trineo
+carruaje
+caballo / camello
+
+## Verano | sombrilla | #ffb84d
+playa
+piscina
+sombrilla
+toalla
+crema solar
+bronceado
+quemadura
+bañador
+bikini
+chanclas
+gafas de sol
+flotador
+colchoneta
+castillo de arena
+cubo y pala
+palas de playa
+vóley playa
+socorrista
+medusa
+chiringuito
+helado
+granizado
+horchata
+tinto de verano
+sandía
+barbacoa
+camping
+tienda de campaña
+campamento
+festival
+verbena
+fiestas del pueblo
+ventilador
+aire acondicionado
+ola de calor
+mosquito
+siesta
+vacaciones
+maleta
+postal
+
+## Cultura pop | palomitas | #f0705a
 Harry Potter / El Señor de los Anillos
 Star Wars / Star Trek
 Spiderman / Batman
@@ -454,7 +1495,6 @@ Rosalía / Shakira
 Michael Jackson / Elvis
 Papá Noel / Reyes Magos
 Halloween / Carnaval
-Spider-Man / Batman
 El Rey León / La Sirenita
 Super Mario / Sonic
 Fortnite / Call of Duty
@@ -494,16 +1534,7 @@ TikTok / Instagram
 Google / Wikipedia
 Apple / Samsung
 
-## Navidad y fiestas
-Papá Noel / Reyes Magos
-árbol de Navidad / belén
-turrón / polvorones
-Nochevieja / Año Nuevo
-uvas / campanadas
-regalo / sorpresa
-villancico / zambomba
-cabalgata / desfile
-calendario de adviento / lotería de Navidad
+## Fiestas | globos | #ef6fa0
 Halloween / Día de los Muertos
 calabaza / fantasma
 disfraz / máscara
@@ -522,103 +1553,3 @@ fuegos artificiales / petardos
 confeti / serpentina
 piñata / globos
 Oktoberfest / San Patricio
-
-## Naturaleza
-sol / luna
-estrella / planeta
-nube / niebla
-lluvia / nieve
-tormenta / huracán
-rayo / trueno
-arcoíris / aurora boreal
-viento / brisa
-volcán / terremoto
-río / arroyo
-mar / océano
-ola / marea
-arena / tierra
-roca / piedra
-árbol / arbusto
-flor / planta
-rosa / tulipán
-girasol / margarita
-cactus / aloe vera
-hoja / pétalo
-raíz / tronco
-bosque / selva
-desierto / playa
-montaña / valle
-isla / arrecife
-primavera / verano
-otoño / invierno
-amanecer / atardecer
-fuego / hoguera
-hielo / escarcha
-
-## Cuerpo humano
-corazón / pulmón
-cerebro / cráneo
-ojo / oreja
-nariz / boca
-diente / muela
-lengua / labio
-mano / pie
-dedo / uña
-brazo / pierna
-rodilla / codo
-hombro / cadera
-espalda / pecho
-estómago / hígado
-hueso / músculo
-sangre / sudor
-pelo / barba
-ceja / pestaña
-cuello / garganta
-ombligo / barriga
-tobillo / muñeca
-
-## Transporte
-coche / moto
-bicicleta / patinete
-autobús / tranvía
-tren / metro
-avión / helicóptero
-barco / velero
-submarino / yate
-cohete / ovni
-taxi / Uber
-camión / furgoneta
-ambulancia / coche de bomberos
-globo aerostático / dirigible
-tractor / excavadora
-canoa / kayak
-teleférico / telesilla
-trineo / esquís
-caballo / camello
-monopatín / patines
-ferry / crucero
-avioneta / parapente
-
-## Música e instrumentos
-guitarra / bajo
-piano / órgano
-violín / violonchelo
-batería / tambor
-flauta / clarinete
-trompeta / trombón
-saxofón / armónica
-arpa / lira
-acordeón / gaita
-castañuelas / pandereta
-micrófono / altavoz
-concierto / festival
-disco / vinilo
-canción / himno
-rock / pop
-reguetón / trap
-flamenco / sevillanas
-ópera / zarzuela
-jazz / blues
-orquesta / banda
-director de orquesta / solista
-karaoke / playback

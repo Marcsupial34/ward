@@ -664,3 +664,44 @@ h1, h2, h3, .game-name, .rule, .code { letter-spacing: -0.02em; }
 .card-ic { width: 38px; height: 38px; color: var(--bad); }
 .suspense .s-dots .ic { width: 44px; height: 44px; color: var(--muted); }
 .clue-row .who .ic.mk { vertical-align: -0.12em; }
+
+/* Sala: desplegable de temas */
+.settings { scroll-margin-top: calc(66px + env(safe-area-inset-top)); }
+.lobby.still, .lobby.still .code span, .lobby.still .players li { animation: none; }
+.topics { border-top: 1px solid var(--line); margin: 4px -14px -14px; }
+.topics-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 10px 14px; border: 0; background: none; text-align: left; }
+.topics-title { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.topics-title .none { color: var(--bad); }
+.topics-peek { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+.topics-peek i { display: grid; color: var(--tc); }
+.topics-peek .tic { width: 21px; height: 21px; }
+.topics.open .topics-peek { display: none; }
+.topics-toggle .chev { width: 20px; height: 20px; color: var(--muted); transition: transform .2s; }
+.topics.open .chev { transform: rotate(180deg); }
+.topics-panel { padding: 0 14px 14px; }
+.topics-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.topics-tools button { flex: 1; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); font-size: 14px; font-weight: 600; }
+.topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.topic { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 104px; padding: 14px 6px 10px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--panel); color: var(--muted); transition: border-color .15s, background .15s; }
+.topic:active:not(:disabled) { transform: scale(.97); }
+.topic:disabled { cursor: default; }
+.tic { flex: none; }
+.tic .t { fill: currentColor; fill-opacity: .22; stroke: none; }
+.topic .tic { width: 38px; height: 38px; display: block; }
+.topic-name { font-size: 13px; line-height: 1.2; font-weight: 600; text-align: center; margin: auto 0; overflow-wrap: anywhere; }
+.topic-name em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--bad); white-space: nowrap; }
+.topic.on { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 13%, var(--panel)); }
+.topic.on .topic-ico { color: var(--tc); }
+.topic.on .topic-name { color: var(--text); }
+.topic-check { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; }
+.topic-check .ic { width: 11px; height: 11px; stroke-width: 3.5; display: none; }
+.topic.on .topic-check { background: var(--tc); border-color: var(--tc); color: #0d0e12; }
+.topic.on .topic-check .ic { display: block; }
+.topics-toggle:focus-visible, .topics-tools button:focus-visible, .topic:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.start-btn { position: sticky; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 4; box-shadow: 0 0 0 6px var(--bg), 0 64px 0 6px var(--bg); }
+.host-note { position: relative; z-index: 5; }
+.games { scroll-padding-left: 16px; }
+@media (min-width: 560px) { .topic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.topic-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--tc); font-size: 14px; font-weight: 600; }
+.topic-tag .tic { width: 24px; height: 24px; }
+.flip-front b { color: var(--text); }
