@@ -21,12 +21,14 @@ export class RoomHost {
     this.phase = 'lobby';
     this.gameId = GAMES[0].id;
     this.configs = Object.fromEntries(GAMES.map((g) => [g.id, defaultConfig(g)]));
-    // juegos con temas elegibles: lista de temas y, al principio, todos activos
+    // juegos con temas elegibles: [{ name, icon, color, adult }]. Se recuerda la última elección
+    // del anfitrión; la primera vez salen todos activos menos los +18.
     this.topics = {};
     for (const g of GAMES) {
       if (!g.topics || !g.topicKey) continue;
       try { this.topics[g.id] = g.topics(resources); } catch { continue; }
-      this.configs[g.id][g.topicKey] = [...this.topics[g.id]];
+      const off = loadTopicsOff(g.id);
+      this.configs[g.id][g.topicKey] = this.topics[g.id].filter((t) => (off ? !off.includes(t.name) : !t.adult)).map((t) => t.name);
     }
     this.game = null;
     this.results = null;
@@ -112,14 +114,15 @@ export class RoomHost {
       }
       case 'topic': {
         const g = gameById(this.gameId);
-        const list = this.topics[g?.id];
-        if (!list || this.phase === 'game') return;
+        if (!this.topics[g?.id] || this.phase === 'game') return;
+        const list = this.topics[g.id].map((t) => t.name);
         const cur = this.configs[g.id][g.topicKey];
         if (typeof msg.all === 'boolean') this.configs[g.id][g.topicKey] = msg.all ? [...list] : [];
         else if (list.includes(msg.name)) {
           const on = cur.includes(msg.name);
           this.configs[g.id][g.topicKey] = list.filter((c) => (c === msg.name ? !on : cur.includes(c)));
         } else return;
+        saveTopicsOff(g.id, list.filter((n) => !this.configs[g.id][g.topicKey].includes(n)));
         this.broadcast(); return;
       }
       case 'start': return this.start(pid);
@@ -182,7 +185,7 @@ export class RoomHost {
       gameId: this.gameId,
       matchId: this.matchId || 0,
       config: this.configs[this.gameId],
-      topics: this.topics[this.gameId] || null,
+      topics: (this.phase !== 'game' && this.topics[this.gameId]) || null,
       players: [...this.players.values()].map(({ pid, name, avatar, connected, away }) => ({ pid, name, avatar, connected, away })),
       results: this.results,
     };
@@ -201,6 +204,15 @@ export class RoomHost {
   broadcastRaw(msg) {
     for (const p of this.players.values()) if (p.connected) this.send(p.pid, msg);
   }
+}
+
+// Se guardan los temas desmarcados (no los marcados) para que los temas nuevos salgan activos
+const TOPICS_OFF = 'ward-temas-off-';
+function loadTopicsOff(gameId) {
+  try { const v = JSON.parse(localStorage.getItem(TOPICS_OFF + gameId)); return Array.isArray(v) ? v : null; } catch { return null; }
+}
+function saveTopicsOff(gameId, names) {
+  try { localStorage.setItem(TOPICS_OFF + gameId, JSON.stringify(names)); } catch { /* sin almacenamiento: no pasa nada */ }
 }
 
 function cleanName(n) {

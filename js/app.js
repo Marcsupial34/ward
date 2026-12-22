@@ -8,6 +8,7 @@ import { VIEWS } from './views.js';
 import { h, esc, toast } from './ui.js';
 import { VERSION } from './version.js';
 import { icon, REACTIONS, AVATAR_COLORS } from './icons.js';
+import { topicIcon } from './topic-icons.js';
 const screen = document.getElementById('screen');
 const topbar = document.getElementById('topbar');
 
@@ -26,6 +27,8 @@ const S = {
   view: null,
   viewKey: null,
   retries: 0,
+  topicsOpen: null, // desplegable de temas de la sala (null = valor por defecto)
+  lobbyGame: null,
 };
 sessionStorage.setItem('ward-token', S.token);
 
@@ -324,8 +327,12 @@ function renderLobby() {
   const host = isHost();
   const players = r.players;
   const online = players.filter((p) => p.connected).length;
+  // la sala se repinta entera con cada cambio: se conservan foco y desplazamiento, sin repetir la animación
+  const again = !!screen.querySelector('.lobby');
+  const gamesX = again ? screen.querySelector('.games').scrollLeft : 0;
+  const focused = screen.contains(document.activeElement) ? focusSelector(document.activeElement) : null;
   screen.innerHTML = `
-    <div class="lobby" style="--accent:${game.color}">
+    <div class="lobby ${again ? 'still' : ''}" style="--accent:${game.color}">
       <div class="code-card">
         <div class="muted small">Código de sala</div>
         <div class="code">${[...r.code].map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join('')}</div>
@@ -358,28 +365,68 @@ function renderLobby() {
   screen.querySelector('#howto').onclick = () => howToSheet(game);
   if (host) {
     screen.querySelectorAll('.game-card').forEach((b) => {
-      b.onclick = () => { const g = gameById(b.dataset.game); if (g.available) { sfx.play('click'); send({ t: 'select', gameId: g.id }); } else toast(`${g.name} llega pronto`); };
+      b.onclick = () => { const g = gameById(b.dataset.game); if (g.available) { sfx.play('click'); if (g.id !== r.gameId) S.topicsOpen = null; send({ t: 'select', gameId: g.id }); } else toast(`${g.name} llega pronto`); };
     });
     screen.querySelectorAll('.seg-btn').forEach((b) => { b.onclick = () => { sfx.play('click'); send({ t: 'config', key: b.dataset.key, value: Number(b.dataset.value) }); }; });
-    screen.querySelectorAll('.topic-chip').forEach((b) => { b.onclick = () => { sfx.play('click'); send({ t: 'topic', name: b.dataset.topic }); }; });
-    screen.querySelectorAll('.topic-all').forEach((b) => { b.onclick = () => { sfx.play('click'); send({ t: 'topic', all: b.dataset.all === '1' }); }; });
+    screen.querySelectorAll('.topic').forEach((b) => { b.onclick = () => { sfx.play('click'); send({ t: 'topic', name: b.dataset.topic }); }; });
+    screen.querySelectorAll('.topics-tools button').forEach((b) => { b.onclick = () => { sfx.play('click'); send({ t: 'topic', all: b.dataset.all === '1' }); }; });
     screen.querySelector('#start').onclick = () => { sfx.play('go'); send({ t: 'start' }); };
   }
-  const sel = screen.querySelector('.game-card.selected');
-  sel?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const toggle = screen.querySelector('.topics-toggle');
+  if (toggle) toggle.onclick = () => {
+    S.topicsOpen = !topicsOpen();
+    sfx.play('click');
+    toggle.setAttribute('aria-expanded', S.topicsOpen);
+    toggle.parentElement.classList.toggle('open', S.topicsOpen);
+    screen.querySelector('.topics-panel').hidden = !S.topicsOpen;
+  };
+  const strip = screen.querySelector('.games');
+  const newGame = S.lobbyGame !== r.gameId;
+  S.lobbyGame = r.gameId;
+  if (again && !newGame) strip.scrollLeft = gamesX;
+  else {
+    const sel = strip.querySelector('.game-card.selected');
+    strip.scrollLeft = sel.offsetLeft - strip.offsetLeft - 16;
+    if (again && host && toggle) screen.querySelector('.settings').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  if (focused) screen.querySelector(focused)?.focus({ preventScroll: true });
 }
 
-/** Temas elegibles: el anfitrión activa o desactiva cada uno; el resto lo ve sin poder tocarlo */
+/** Selector para volver a encontrar un botón de la sala tras repintarla */
+function focusSelector(el) {
+  if (el.id) return `#${el.id}`;
+  const attrs = [...el.attributes].filter((a) => a.name.startsWith('data-'));
+  if (attrs.length) return attrs.map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+  return el.classList.contains('topics-toggle') ? '.topics-toggle' : null;
+}
+
+/** Desplegable de temas: el anfitrión marca los que quiera; el resto lo abre solo para mirar */
 function topicsHTML(topics, selected, host) {
   const on = new Set(selected);
+  const chosen = topics.filter((t) => on.has(t.name));
+  const count = !on.size ? 'Ninguno elegido' : on.size === topics.length ? `Todos (${topics.length})` : `${on.size} de ${topics.length} elegidos`;
+  const open = topicsOpen();
   return `
-    <div class="topics">
-      <div class="config-row"><span>Temas <small class="muted">${on.size} de ${topics.length}</small></span>
-        ${host ? `<div class="seg"><button class="seg-btn topic-all ${on.size === topics.length ? 'on' : ''}" data-all="1">Todos</button><button class="seg-btn topic-all ${on.size === 0 ? 'on' : ''}" data-all="0">Ninguno</button></div>` : ''}
+    <section class="topics ${open ? 'open' : ''}">
+      <button class="topics-toggle" type="button" aria-expanded="${open}" aria-controls="topics-panel">
+        <span class="topics-title"><b>Temas</b><small class="${on.size ? 'muted' : 'none'}">${count}</small></span>
+        <span class="topics-peek">${chosen.slice(0, 4).map((t) => `<i style="--tc:${topicColor(t)}">${topicIcon(t.icon)}</i>`).join('')}${chosen.length > 4 ? `<small>+${chosen.length - 4}</small>` : ''}</span>
+        ${icon('chevron', 'chev')}
+      </button>
+      <div class="topics-panel" id="topics-panel" ${open ? '' : 'hidden'}>
+        ${host ? '<div class="topics-tools"><button type="button" data-all="1">Marcar todos</button><button type="button" data-all="0">Quitar todos</button></div>' : ''}
+        <div class="topic-grid">${topics.map((t) => `
+          <button type="button" class="topic ${on.has(t.name) ? 'on' : ''}" data-topic="${esc(t.name)}" aria-pressed="${on.has(t.name)}" style="--tc:${topicColor(t)}" ${host ? '' : 'disabled'}>
+            <span class="topic-check">${icon('check')}</span>
+            <span class="topic-ico">${topicIcon(t.icon)}</span>
+            <span class="topic-name">${esc(t.name.replace(/\s*\(\+18\)/, ''))}${t.adult ? ' <em>+18</em>' : ''}</span>
+          </button>`).join('')}</div>
       </div>
-      <div class="topic-chips">${topics.map((t) => `<button class="topic-chip ${on.has(t) ? 'on' : ''}" data-topic="${esc(t)}" aria-pressed="${on.has(t)}" ${host ? '' : 'disabled'}>${esc(t)}</button>`).join('')}</div>
-    </div>`;
+    </section>`;
 }
+const topicColor = (t) => (/^#[0-9a-f]{6}$/i.test(t.color) ? t.color : '#8b7cf6');
+/** Abierto de entrada para el anfitrión, cerrado para los invitados, hasta que cada uno lo cambie */
+const topicsOpen = () => S.topicsOpen ?? isHost();
 
 let joinCount = null;
 function notifyJoins() {
