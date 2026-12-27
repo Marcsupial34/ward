@@ -205,6 +205,7 @@ function render() {
   else if (phase === 'results') swap(key, renderResults);
   countdownWatch();
   notifyJoins();
+  keepAwake();
 }
 
 function renderTopbar() {
@@ -372,7 +373,7 @@ function renderLobby() {
         <div class="settings-head"><b>${esc(game.name)}</b><button class="btn-link" id="howto">¿Cómo se juega?</button></div>
         ${game.configSchema.map((f) => `
           <div class="config-row"><span>${esc(f.label)}</span><div class="seg">${f.options.map((o) => `
-            <button class="seg-btn ${r.config[f.key] === o.v ? 'on' : ''}" data-key="${f.key}" data-value="${o.v}" ${host ? '' : 'disabled'}>${esc(o.label)}</button>`).join('')}</div></div>`).join('')}
+            <button class="seg-btn ${r.config[f.key] === o.v ? 'on' : ''}" data-key="${f.key}" data-value="${o.v}" ${host ? '' : 'disabled'}>${esc(o.label)}</button>`).join('')}</div></div>${hintHTML(f, r.config[f.key])}`).join('')}
         ${r.topics ? topicsHTML(r.topics, r.config[game.topicKey] || [], host) : ''}
       </div>
       ${host
@@ -411,6 +412,12 @@ function renderLobby() {
     if (again && host && toggle) screen.querySelector('.settings').scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   if (focused) screen.querySelector(focused)?.focus({ preventScroll: true });
+}
+
+/** Explicación de la opción elegida, si la tiene */
+function hintHTML(field, value) {
+  const hint = field.options.find((o) => o.v === value)?.hint;
+  return hint ? `<p class="config-hint">${esc(hint)}</p>` : '';
 }
 
 /** Selector para volver a encontrar un botón de la sala tras repintarla */
@@ -456,6 +463,19 @@ function notifyJoins() {
   if (joinCount !== null && n > joinCount) sfx.play('join');
   joinCount = n;
 }
+
+/** Durante la partida la pantalla no se apaga sola: si se bloquea el móvil, se corta la conexión */
+let awake = null;
+async function keepAwake() {
+  const want = S.room?.phase === 'game' && document.visibilityState === 'visible';
+  if (!want) { awake?.then((l) => l?.release()).catch(() => {}); awake = null; return; }
+  if (awake) return;
+  awake = navigator.wakeLock?.request('screen').catch(() => null) ?? null;
+  const lock = await awake;
+  if (!lock) awake = null;
+  else lock.addEventListener('release', () => { awake = null; });
+}
+document.addEventListener('visibilitychange', keepAwake);
 
 function renderGame() {
   const key = `${S.room.gameId}:${S.room.matchId}`;
