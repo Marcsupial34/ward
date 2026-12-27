@@ -4,5 +4,6 @@ import regla from './games/regla-view.js';
 import bomba from './games/bomba-view.js';
 import impostor from './games/impostor-view.js';
 import cadena from './games/cadena-view.js';
+import manos from './games/manos-view.js';
 
-export const VIEWS = { rareza, regla, bomba, impostor, cadena };
+export const VIEWS = { rareza, regla, bomba, impostor, cadena, manos };

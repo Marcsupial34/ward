@@ -1,0 +1,240 @@
+# Situaciones de Manos Vacías: una por línea. Se lee tal cual, sin regenerar nada.
+# Conviene que sean amplias: tiene que haber respuesta con casi cualquier letra.
+Algo que hay en un baño
+Algo que llevarías a la playa
+Una excusa para llegar tarde
+Un motivo para salir corriendo
+Algo que se rompe con facilidad
+Algo que huele fatal
+Algo que huele de maravilla
+Un animal con el que no dormirías
+Un animal que cabe en un bolsillo
+Algo que se compra y no se usa
+Un regalo que no quieres recibir
+Un regalo para quedar bien
+Algo que encuentras debajo del sofá
+Algo que nunca falta en la nevera
+Algo que no meterías en el microondas
+Un ingrediente de bocadillo
+Algo que se come con las manos
+Algo que se come con cuchara
+Una comida de domingo
+Un plato que pedirías por no cocinar
+Algo que da mucha sed
+Algo que manchas al comer
+Algo que está frío
+Algo que quema
+Algo que pesa más que tú
+Algo que cabe en una mano
+Algo redondo
+Algo de color verde
+Algo de color rojo
+Algo de color amarillo
+Algo blanco
+Algo que brilla
+Algo que pincha
+Algo pegajoso
+Algo que hace mucho ruido
+Algo que se hace en silencio
+Algo que da vueltas
+Algo que flota
+Algo que vuela
+Algo con ruedas
+Algo con botones
+Algo que tiene tapa
+Algo que se dobla
+Algo que se infla
+Algo que se enchufa
+Algo que siempre se queda sin batería
+Algo que se pierde constantemente
+Algo que guardas por si acaso
+Algo que hay en un cajón de la cocina
+Algo que hay en un garaje
+Algo que hay en un trastero
+Algo que hay en una mochila
+Algo que hay en un hospital
+Algo que hay en un colegio
+Algo que hay en una oficina
+Algo que hay en un aeropuerto
+Algo que hay en un parque
+Algo que hay en una granja
+Algo que hay en un bar
+Algo que hay en un castillo
+Algo que hay en un barco
+Algo que hay en un gimnasio
+Algo que hay en una boda
+Algo que hay en un hotel
+Algo que hay en el espacio
+Algo que hay en el fondo del mar
+Algo que verías en un desierto
+Algo que verías en la selva
+Algo que verías en un circo
+Algo que verías en un museo
+Algo que verías desde un avión
+Algo que verías en una película de miedo
+Algo que verías en una película del oeste
+Una película
+Una serie de televisión
+Un personaje de dibujos animados
+Un personaje de cuento
+Un villano
+Un superhéroe o superheroína
+Un actor o una actriz
+Un cantante, una cantante o un grupo
+Una canción
+Un libro
+Un deportista famoso
+Una persona que sale en los libros de historia
+Alguien con quien cenarías
+Alguien a quien no abrirías la puerta
+Un videojuego
+Un juego de mesa o de cartas
+Un juguete
+Un deporte
+Algo que necesita un futbolista
+Un equipo deportivo
+Una marca de ropa
+Una marca de coches
+Una marca de comida
+Una marca que está en todas partes
+Una aplicación del móvil
+Algo que buscarías en internet
+Algo que se hace con el móvil
+Un país
+Una ciudad del mundo
+Un pueblo o ciudad de España
+Un lugar para una primera cita
+Un lugar donde no puedes gritar
+Un lugar donde siempre hay cola
+Un lugar para esconderse
+Un sitio donde te perderías
+Un destino de vacaciones
+Un río, un mar o un lago
+Un idioma
+Un medio de transporte
+Una profesión
+Una profesión peligrosa
+Una profesión que no harías ni loco
+Una profesión con uniforme
+Lo que querías ser de pequeño
+Una asignatura o algo que se estudia
+Algo que dice un profesor
+Algo que dice una madre
+Algo que dice un abuelo
+Algo que gritas en un estadio
+Algo que gritas en una montaña rusa
+Algo que dices al dejarlo con tu pareja
+Algo que no se dice en una entrevista de trabajo
+Algo que dices al despertarte
+Una palabra cariñosa
+Un insulto que se puede decir delante de tu abuela
+Un piropo
+Un defecto
+Una virtud
+Algo que te hace llorar
+Algo que te da vergüenza
+Algo que te pone de los nervios
+Algo que da miedo
+Algo que da asco
+Algo que da suerte
+Algo que relaja
+Algo que da sueño
+Algo que da risa
+Algo que engancha
+Algo que se hace en la ducha
+Algo que se hace en la cama
+Algo que se hace a escondidas
+Algo que se hace en pareja
+Algo que se hace en grupo
+Algo que se hace cuando te aburres
+Algo que se hace un viernes por la noche
+Algo que se hace un lunes por la mañana
+Algo que se hace mejor sin mirar
+Algo que se hace con los ojos cerrados
+Algo que se hace con los pies
+Algo que se hace una vez en la vida
+Algo que se hace antes de un examen
+Algo prohibido en un avión
+Algo que no se puede comprar con dinero
+Algo en lo que gastarías un millón
+Algo carísimo
+Algo que cuesta menos de un euro
+Algo que se vende en un bazar
+Algo que se vende en una farmacia
+Algo que se vende en una gasolinera
+Algo que se vende en una papelería
+Algo que se vende en un mercado
+Algo que se roba en los hoteles
+Algo que se presta y no vuelve
+Algo que salvarías de un incendio
+Algo que llevarías a una isla desierta
+Algo que llevarías de acampada
+Algo que llevarías a una fiesta
+Algo que no llevarías a una boda
+Una prenda de ropa
+Un complemento
+Un disfraz
+Algo que se pone en la cabeza
+Una parte del cuerpo
+Algo que se hace con la boca
+Algo que duele
+Algo que pica
+Una enfermedad o un achaque
+Un superpoder
+Un invento
+Un invento que hace falta
+Una herramienta
+Un mueble
+Un electrodoméstico
+Un instrumento musical
+Un material
+Un utensilio de cocina
+Una fruta o verdura
+Una bebida
+Un postre
+Un dulce o una chuchería
+Un sabor de helado
+Una especia, salsa o condimento
+Un pescado o marisco
+Un ingrediente de ensalada
+Una tapa
+Un desayuno
+Un animal con patas largas
+Un animal de granja
+Un animal salvaje
+Un animal marino
+Un insecto o bicho
+Un nombre para un perro
+Un nombre para un barco
+Un nombre de mujer
+Un nombre de hombre
+Un apellido
+Un nombre para un grupo de música
+Una planta, árbol o flor
+Algo típico de Navidad
+Algo típico del verano
+Algo típico del invierno
+Algo típico de España
+Algo típico de Italia
+Algo típico de un pueblo
+Algo típico de los turistas
+Algo típico de los años noventa
+Algo que ya no se usa
+Algo que tendrán las casas del futuro
+Algo que dura muy poco
+Algo que tarda muchísimo
+Algo que solo pasa en las películas
+Algo que hace un gato
+Algo que hace un bebé
+Algo que hace un famoso
+Algo que hace un ladrón
+Algo que hacen los vecinos
+Algo que se hace por amor
+Algo que se colecciona
+Algo que se tira a la basura
+Algo que se corta
+Algo que se abre
+Algo que se pinta
+Algo que se envuelve
+Algo que se lava
+Algo que se cuelga

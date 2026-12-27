@@ -201,6 +201,20 @@ def regla():
     with group((.62, -.25, .3), (0, 13, 14), .84): ficha('?', LACRE, MARFIL, 1.05)
     shoot('regla', 840, scale=3.0, yaw=-6, pitch=12, size=640)
 
+def manos():
+    """Tres cartas de letras en abanico, la de en medio soltándose"""
+    reset()
+    AZUL = dict(color='#22388f', rough=.3, coat=.6)
+    for l, x, z, y, giro, c, ink in (('r', -.74, -.2, .2, -24, AZUL, MARFIL), ('h', .74, -.2, .1, 24, AZUL, MARFIL), ('a', 0, .3, -.3, -5, MARFIL, TINTA)):
+        with group((x, y, z), (0, giro, -8)):
+            box((1.12, .16, 1.62), c, r=.075)
+            box((.98, .02, 1.48), ORO, (0, -.075, 0), r=.009); box((.93, .03, 1.43), c, (0, -.078, 0), r=.009)
+            text(l.upper(), 1.02, .05, ink, (0, -.1, .1), b=.008, font=FONT)
+            n = {'a': 1, 'r': 2, 'h': 3}[l]  # los mismos rayos que en el juego
+            for i in range(n):
+                with group(((i - (n-1)/2)*.2, -.1, -.52), (0, 0, 0), .085): shape([(.25,1),(-.8,-.2),(-.1,-.2),(-.3,-1),(.8,.25),(.1,.25)], .35, ORO if c is AZUL else LACRE, b=.08)
+    shoot('manos', 840, scale=3.25, yaw=-8, pitch=10, size=640)
+
 def trofeo():
     reset()
     lathe([(0,-1.2),(.62,-1.2),(.66,-1.16),(.66,-.84),(.6,-.78),(0,-.78)], dict(color='#18224d', rough=.25, coat=.8))
@@ -232,6 +246,6 @@ def derivados():
         t = ab('logo-' + l).resize((230, 230), Image.LANCZOS); s.alpha_composite(t, (x - (28 if l == 'punto' else 0), 200)); x += 170
     s.convert('RGB').save(os.path.join(IMG, 'compartir.png'))
 
-ALL = 'logo icono bomba mecha mascara rareza cadena regla trofeo derivados'.split()
+ALL = 'logo icono bomba mecha mascara rareza cadena regla manos trofeo derivados'.split()
 if __name__ == '__main__':
     for nm in sys.argv[1].split(',') if len(sys.argv) > 1 else ALL: globals()[nm]()
