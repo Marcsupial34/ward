@@ -209,11 +209,7 @@ class RarezaGame {
     for (const e of entries) this.scores.set(e.pid, (this.scores.get(e.pid) || 0) + e.points);
     entries.sort((a, b) => b.points - a.points || a.at - b.at);
     const best = entries.filter((e) => e.points > 0)[0] || null;
-    // ideas raras que nadie dijo
-    const said = new Set([...this.subs.values()].map((s) => s.key));
-    const ideas = shuffle(this.cat.items.map((it, i) => ({ ...it, i })).filter((it) => it.r >= 80 && !said.has('i' + it.i)))
-      .slice(0, 3).map((it) => ({ word: it.d, rarity: it.r }));
-    this.reveal = { entries, bestPid: best?.pid ?? null, empty: [...this.scores.keys()].filter((id) => !this.subs.has(id)), ideas };
+    this.reveal = { entries, bestPid: best?.pid ?? null, empty: [...this.scores.keys()].filter((id) => !this.subs.has(id)) };
     this.history.push({ round: this.round, rule: this.cat.name, entries });
     this.phase = 'reveal';
     this.revealEnd = now + REVEAL_MS;
@@ -255,9 +251,4 @@ class RarezaGame {
     if (topClash) awards.push({ pid: topClash[0], title: 'Mente colmena', detail: `${topClash[1]} choque${topClash[1] > 1 ? 's' : ''}` });
     return { ranking, awards };
   }
-}
-
-function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
 }

@@ -320,7 +320,7 @@ body:has(#topbar .room-chip) #reactions { display: flex; }
 .entries, .votes, .standings { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .entry { display: grid; grid-template-columns: minmax(0, 1fr) 72px 58px; align-items: center; gap: 1px 12px; min-height: 62px; padding: 9px 13px; border-radius: 16px; background: var(--noche-2); animation: volteo .55s var(--salida) backwards; }
 @keyframes volteo { from { transform: perspective(700px) rotateX(-85deg); opacity: 0; } }
-.entry .who { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: var(--apagado); overflow: hidden; white-space: nowrap; }
+.entry .who { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: var(--apagado); overflow: hidden; padding-bottom: 6px; margin-bottom: -6px; white-space: nowrap; }
 .entry .who .avatar { width: 28px; height: 28px; font-size: 12px; }
 .entry .wordcell, .entry > .word { grid-row: 2; padding-left: 35px; }
 .entry .wordcell { display: grid; min-width: 0; }
@@ -340,7 +340,6 @@ body:has(#topbar .room-chip) #reactions { display: flex; }
 .pts { text-align: right; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
 .late { animation: ver .4s backwards; }
 .legend-line { display: flex; gap: 7px; margin-top: 8px; }
-.ideas { margin-top: 12px; color: var(--apagado); font-size: 15px; } .ideas b { color: var(--texto); } .ideas .ic { color: var(--oro); }
 .late .sub { margin: 20px 0 10px; }
 .vote-row { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr) auto auto; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: var(--noche-2); }
 .vote-row .word { font-weight: 800; font-size: 17px; overflow-wrap: anywhere; } .vote-row .who { font-size: 14px; color: var(--apagado); overflow: hidden; text-overflow: ellipsis; }
