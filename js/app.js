@@ -331,6 +331,8 @@ function renderLobby() {
   const again = !!screen.querySelector('.lobby');
   const gamesX = again ? screen.querySelector('.games').scrollLeft : 0;
   const focused = screen.contains(document.activeElement) ? focusSelector(document.activeElement) : null;
+  // las ilustraciones ya cargadas se reutilizan para que no parpadeen al marcar temas
+  const loaded = new Map([...screen.querySelectorAll('.topic .tic')].map((im) => [im.getAttribute('src'), im]));
   screen.innerHTML = `
     <div class="lobby ${again ? 'still' : ''}" style="--accent:${game.color}">
       <div class="code-card">
@@ -357,10 +359,11 @@ function renderLobby() {
         ${r.topics ? topicsHTML(r.topics, r.config[game.topicKey] || [], host) : ''}
       </div>
       ${host
-        ? `<button class="btn btn-primary big start-btn" id="start">${icon('play')} Empezar ${esc(game.name)}</button>
-           <p class="muted small center host-note">${icon('info')} Eres el anfitrión: la sala vive en este navegador. No cierres esta pestaña ni la dejes mucho rato en segundo plano.</p>`
+        ? `<p class="muted small center host-note">${icon('info')} Eres el anfitrión: la sala vive en este navegador. No cierres esta pestaña ni la dejes mucho rato en segundo plano.</p>
+           <div class="start-dock"><button class="btn btn-primary big start-btn" id="start">${icon('play')} Empezar ${esc(game.name)}</button></div>`
         : `<p class="waiting"><span class="dots"><i></i><i></i><i></i></span> Esperando a que el anfitrión empiece</p>`}
     </div>`;
+  screen.querySelectorAll('.topic .tic').forEach((im) => { const old = loaded.get(im.getAttribute('src')); if (old) im.replaceWith(old); });
   screen.querySelector('#share').onclick = shareLink;
   screen.querySelector('#howto').onclick = () => howToSheet(game);
   if (host) {
@@ -409,17 +412,18 @@ function topicsHTML(topics, selected, host) {
   return `
     <section class="topics ${open ? 'open' : ''}">
       <button class="topics-toggle" type="button" aria-expanded="${open}" aria-controls="topics-panel">
-        <span class="topics-title"><b>Temas</b><small class="${on.size ? 'muted' : 'none'}">${count}</small></span>
-        <span class="topics-peek">${chosen.slice(0, 4).map((t) => `<i style="--tc:${topicColor(t)}">${topicIcon(t.icon)}</i>`).join('')}${chosen.length > 4 ? `<small>+${chosen.length - 4}</small>` : ''}</span>
+        <span class="topics-title"><b>Elige los temas</b><small class="${on.size ? 'muted' : 'none'}">${count}</small></span>
+        <span class="topics-peek">${chosen.slice(0, 3).map((t) => `<i>${topicIcon(t.icon)}</i>`).join('')}${chosen.length > 3 ? `<small>+${chosen.length - 3}</small>` : ''}</span>
         ${icon('chevron', 'chev')}
       </button>
       <div class="topics-panel" id="topics-panel" ${open ? '' : 'hidden'}>
         ${host ? '<div class="topics-tools"><button type="button" data-all="1">Marcar todos</button><button type="button" data-all="0">Quitar todos</button></div>' : ''}
         <div class="topic-grid">${topics.map((t) => `
           <button type="button" class="topic ${on.has(t.name) ? 'on' : ''}" data-topic="${esc(t.name)}" aria-pressed="${on.has(t.name)}" style="--tc:${topicColor(t)}" ${host ? '' : 'disabled'}>
+            ${t.adult ? '<span class="topic-age">+18</span>' : ''}
             <span class="topic-check">${icon('check')}</span>
             <span class="topic-ico">${topicIcon(t.icon)}</span>
-            <span class="topic-name">${esc(t.name.replace(/\s*\(\+18\)/, ''))}${t.adult ? ' <em>+18</em>' : ''}</span>
+            <span class="topic-name">${esc(t.name.replace(/\s*\(\+18\)/, ''))}</span>
           </button>`).join('')}</div>
       </div>
     </section>`;

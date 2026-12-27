@@ -223,8 +223,7 @@ function flipCard(s) {
     ${front}</div></div>`;
 }
 
-/** Tema de la partida con su icono */
+/** Tema de la partida con su ilustración */
 function topicTag(s) {
-  const color = /^#[0-9a-f]{6}$/i.test(s.categoryColor) ? s.categoryColor : '#8b7cf6';
-  return `<span class="topic-tag" style="--tc:${color}">${topicIcon(s.categoryIcon)}${esc(s.category)}</span>`;
+  return `<span class="topic-tag">${topicIcon(s.categoryIcon)}${esc(s.category)}</span>`;
 }

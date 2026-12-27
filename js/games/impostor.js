@@ -261,7 +261,7 @@ class ImpostorGame {
       lap: Math.min(this.lap, this.laps), laps: this.laps,
       clues: this.clues.map((c) => ({ pid: c.pid, text: c.text, lap: c.lap })),
       scores: Object.fromEntries(this.scores),
-      category: this.secret.cat, categoryIcon: this.secret.icon, categoryColor: this.secret.color,
+      category: this.secret.cat, categoryIcon: this.secret.icon,
       nImpostors: this.impostors.size,
       spectator: !playing,
     };

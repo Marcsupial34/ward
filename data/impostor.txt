@@ -1,5 +1,5 @@
 # Palabras de El Impostor. Formato:
-#   ## Tema | icono | color      (iconos en js/topic-icons.js; los temas con +18 en el nombre salen desmarcados)
+#   ## Tema | icono | color      (icono = img/temas/<icono>.webp; los temas con +18 en el nombre salen desmarcados)
 #   palabra secreta / palabra parecida (la que recibe el impostor en modo Camaleón)
 #   La parecida es opcional: si falta, el juego usa otra palabra del mismo tema.
 # El juego lee este archivo tal cual: no hay que regenerar nada.
@@ -408,7 +408,7 @@ caldo / puré
 lentejas con chorizo / garbanzos con espinacas
 paella de marisco / arroz negro
 
-## Anime | shuriken | #e0659c
+## Anime | anime | #e0659c
 Dragon Ball / One Piece
 Naruto / Bleach
 Goku / Vegeta
