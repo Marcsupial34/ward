@@ -1,23 +1,28 @@
 // Cartucho "Cadena Mortal" (lado servidor: corre en el navegador del anfitrión).
-// Cada palabra empieza por la última letra (o sílaba) de la anterior. Cada vuelta a la mesa
-// se añade un mutador. Quien se queda sin tiempo pierde una vida; gana el último en pie.
+// Cada palabra empieza por la última letra (o sílaba) de la anterior, y la propia palabra
+// fastidia al siguiente: si es larga le quita tiempo y si repite mucho una letra se la prohíbe.
+// Quien se queda sin tiempo pierde una vida; gana el último en pie.
 import { normalize } from '../lexicon.js';
 
 const INTRO_MS = 3000;
 const FAIL_MS = 1800;
-const MAX_MUTATORS = 3;
+const SHOW_MS = 900; // la palabra se luce en pantalla antes de que corra el reloj del siguiente
+const MIN_SECONDS = 3;
+const FREE_LETTERS = 6; // a partir de aquí, cada letra quita medio segundo al siguiente
+const MAX_STEAL = 3;
+const BAN_REPEATS = 3;
 
 export default {
   id: 'cadena',
   name: 'Cadena Mortal',
   icon: 'link',
   color: '#0b7d8f',
-  tagline: 'Encadena palabras por la última letra o sílaba. Cada vuelta, una regla más.',
+  tagline: 'Encadena palabras por la última letra y fastidia al siguiente con la tuya.',
   howTo: [
     "Cada palabra tiene que empezar por la última letra (o sílaba) de la anterior.",
-    "Tienes pocos segundos en tu turno: si fallas o se acaba el tiempo, pierdes una vida.",
-    "Cada vuelta aparece una regla nueva: mínimo o máximo de letras, letra prohibida u obligatoria, cómo tiene que acabar…",
-    "Las fichas se ponen en verde ✓ mientras escribes si cumples cada regla.",
+    "Tu palabra fastidia al siguiente: desde la séptima letra, cada letra le quita medio segundo (3 como mucho).",
+    "Si repites una letra tres veces o más, se la prohíbes. Con «civilización», el siguiente no puede usar la I.",
+    "Si se te acaba el tiempo, pierdes una vida. A medida que avanza la partida hay un poco menos de tiempo.",
     "No se pueden repetir palabras.",
     "Gana el último que quede con vida.",
   ],
@@ -64,32 +69,25 @@ export function lastSyllable(word) {
   return onset + w.slice(start, end);
 }
 
-/* ---------- Mutadores ---------- */
-const L = (k, v) => ({
-  no: { id: `no${v.toUpperCase()}`, kind: 'no', v, text: `Sin la letra ${v.toUpperCase()}`, test: (w) => !w.includes(v), why: `No puede llevar la ${v.toUpperCase()}` },
-  has: { id: `has${v.toUpperCase()}`, kind: 'has', v, text: `Debe llevar la ${v.toUpperCase()}`, test: (w) => w.includes(v), why: `Tiene que llevar la ${v.toUpperCase()}` },
-  end: { id: `end${v.toUpperCase()}`, kind: 'end', v, text: `Acaba en ${v.toUpperCase()}`, test: (w) => w.endsWith(v), why: `Tiene que acabar en ${v.toUpperCase()}` },
-}[k]);
-const MUTATORS = [
-  { id: 'min6', kind: 'min', v: 6, text: 'Mínimo 6 letras', test: (w) => w.length >= 6, why: 'Mínimo 6 letras' },
-  { id: 'min7', kind: 'min', v: 7, text: 'Mínimo 7 letras', test: (w) => w.length >= 7, why: 'Mínimo 7 letras', after: 'min6' },
-  { id: 'min8', kind: 'min', v: 8, text: 'Mínimo 8 letras', test: (w) => w.length >= 8, why: 'Mínimo 8 letras', after: 'min7' },
-  { id: 'max5', kind: 'max', v: 5, text: 'Máximo 5 letras', test: (w) => w.length <= 5, why: 'Como mucho 5 letras' },
-  { id: 'max6', kind: 'max', v: 6, text: 'Máximo 6 letras', test: (w) => w.length <= 6, why: 'Como mucho 6 letras' },
-  ...['a', 'e', 'o', 'i', 'u', 's', 'r', 'n'].map((v) => L('no', v)),
-  ...['r', 'l', 'n', 's', 't', 'c', 'm', 'p', 'd', 'b', 'g', 'u', 'i'].map((v) => L('has', v)),
-  ...['a', 'o', 'e', 'r', 'n', 's'].map((v) => L('end', v)),
-  { id: 'fast', kind: 'time', v: 5, text: 'Tiempo reducido a 5 s', time: 5 },
-];
-/** Dos reglas chocan si se contradicen o se pisan (misma letra, mín. con máx., dos finales…) */
-function clash(a, b) {
-  if (a.v === b.v && ['no', 'has', 'end'].includes(a.kind) && ['no', 'has', 'end'].includes(b.kind)) return true;
-  const k = new Set([a.kind, b.kind]);
-  if (k.has('min') && k.has('max')) return true;
-  if (a.kind === b.kind && ['min', 'max', 'end', 'time'].includes(a.kind)) return true;
-  if (a.kind === 'no' && b.kind === 'no' && 'aeiou'.includes(a.v) && 'aeiou'.includes(b.v)) return true; // dos vocales prohibidas, demasiado
-  return false;
+/* ---------- Fastidiar al siguiente ---------- */
+/**
+ * Lo que una palabra le hace al siguiente: { steal: segundos que le quita, ban: letra que le prohíbe o null }.
+ * La vista también la usa para enseñar el efecto mientras se escribe.
+ */
+export function attack(word, syllableMode = false) {
+  const w = normalize(word);
+  const steal = Math.min(MAX_STEAL, Math.max(0, w.length - FREE_LETTERS) * 0.5);
+  // nunca se prohíbe el final de la palabra: es justo por donde tiene que empezar el siguiente
+  const tail = syllableMode ? normalize(lastSyllable(w)) : w.slice(-1);
+  let ban = null, most = BAN_REPEATS - 1;
+  for (const l of new Set(w)) {
+    const n = w.split(l).length - 1;
+    if (n > most && !tail.includes(l)) { ban = l; most = n; }
+  }
+  return { steal, ban };
 }
+
+const NO_TRAP = { by: null, steal: 0, ban: null };
 
 class CadenaGame {
   /** ctx: { config, lexicon, now, activePlayerIds() } */
@@ -103,14 +101,16 @@ class CadenaGame {
     this.words = new Map(this.order.map((id) => [id, []]));
     this.used = new Set();
     this.eliminated = [];
-    this.mutators = [];
+    this.trap = NO_TRAP; // con qué ha fastidiado la última palabra: { by, steal, ban }
+    this.victims = new Map(); // pid -> a cuántos ha hecho fallar
     this.lapTurns = 0;
     this.laps = 0;
-    this.chain = []; // últimas palabras de la cadena actual
+    this.prev = null; // última palabra de la cadena: { pid, word }
+    this.wordNo = 0;
     this.isOver = false;
     this.phase = 'intro';
     this.typing = '';
-    this.last = null;
+    this.fail = null;
     this.current = this.order[0];
     this.newSeed();
     this.playStart = ctx.now + INTRO_MS;
@@ -128,36 +128,53 @@ class CadenaGame {
     }
     w = w || 'palabra';
     this.used.add(w);
-    this.chain = [{ pid: null, word: this.lex.pretty(w, w) }];
-    this.setRequirement();
+    this.link(null, this.lex.pretty(w, w));
   }
 
-  setRequirement() {
-    const prev = this.chain[this.chain.length - 1].word;
-    const norm = normalize(prev);
-    let need = norm.slice(-1);
-    let kind = 'letra';
+  /** Engancha una palabra a la cadena: decide por dónde empieza la siguiente y cómo la fastidia */
+  link(pid, word) {
+    this.prev = { pid, word };
+    this.wordNo++;
+    this.trap = NO_TRAP;
+    const norm = normalize(word);
+    this.need = null;
     if (this.syllableMode) {
-      const syl = normalize(lastSyllable(prev));
-      if (syl && this.solutions(syl, 5) >= 5) { need = syl; kind = 'sílaba'; }
+      const syl = normalize(lastSyllable(word));
+      if (syl && this.solutions(syl, 5) >= 5) { this.need = syl; this.needAt = norm.length - syl.length; }
     }
-    if (this.solutions(need, 1) === 0) { this.mutators = []; } // si los mutadores lo hacen imposible, se limpian
-    this.need = need;
-    this.needKind = kind;
+    // la última letra; si casi nada empieza por ella (tórax), la anterior que sirva
+    for (let i = norm.length - 1; !this.need && i >= 0; i--) {
+      if (i === 0 || this.solutions(norm[i], 10) >= 10) { this.need = norm[i]; this.needAt = i; }
+    }
+    if (!pid) return;
+    const { steal, ban } = attack(word, this.syllableMode);
+    const fair = ban && !this.need.includes(ban) && this.solutions(this.need, 20, ban) >= 20;
+    if (steal || fair) this.trap = { by: pid, steal, ban: fair ? ban : null };
   }
 
-  solutions(prefix, limit) {
+  /** Cuántas palabras conocidas quedan que empiecen así (y sin la letra prohibida), hasta `limit` */
+  solutions(prefix, limit, ban = null) {
     let n = 0;
     for (const [w, r] of this.lex.all) {
       if (r === 0 || r > 30000) continue;
-      if (w.startsWith(prefix) && !this.used.has(w) && this.mutators.every((m) => !m.test || m.test(w))) { if (++n >= limit) return n; }
+      if (w.length > prefix.length && w.startsWith(prefix) && !this.used.has(w) && !(ban && w.includes(ban)) && ++n >= limit) return n;
     }
     return n;
   }
 
-  seconds() { return this.mutators.some((m) => m.time) ? Math.min(this.baseSeconds, 5) : this.baseSeconds; }
+  /** Segundos del turno: baja un poco con las vueltas y con lo que quite la palabra anterior */
+  seconds() { return MIN_SECONDS + this.maxSteal() - this.trap.steal; }
 
-  arm(now) { this.turnStart = now; this.deadline = now + this.seconds() * 1000; this.typing = ''; }
+  /** Lo máximo que se puede quitar ahora mismo sin bajar de MIN_SECONDS */
+  maxSteal() { return this.baseSeconds - Math.min(1, Math.floor(this.laps / 2) * 0.5) - MIN_SECONDS; }
+
+  /** El turno se abre ya, pero el reloj espera `delay` ms mientras se ve la palabra anterior */
+  arm(now, delay = 0) {
+    this.openAt = now;
+    this.turnStart = now + delay;
+    this.deadline = this.turnStart + this.seconds() * 1000;
+    this.typing = '';
+  }
 
   nextAlive(after) {
     const i = this.order.indexOf(after);
@@ -170,22 +187,10 @@ class CadenaGame {
 
   advance(now, pid) {
     this.lapTurns++;
-    if (this.lapTurns >= this.alive().length) { this.lapTurns = 0; this.laps++; this.addMutator(); }
+    if (this.lapTurns >= this.alive().length) { this.lapTurns = 0; this.laps++; }
     this.current = this.nextAlive(pid) ?? pid;
-    this.arm(now);
-  }
-
-  addMutator() {
-    const have = new Set(this.mutators.map((m) => m.id));
-    const options = MUTATORS.filter((m) => !have.has(m.id) && (!m.after || have.has(m.after))
-      && this.mutators.every((x) => !clash(x, m) || (m.after === x.id)));
-    if (!options.length) return;
-    const m = options[Math.floor(Math.random() * options.length)];
-    if (m.after) this.mutators = this.mutators.filter((x) => x.id !== m.after);
-    this.mutators.push(m);
-    if (this.mutators.length > MAX_MUTATORS) this.mutators.shift();
-    this.newMutator = m.id;
-    this.setRequirement();
+    if (this.trap.steal > this.maxSteal()) this.trap = { ...this.trap, steal: this.maxSteal() };
+    this.arm(now, SHOW_MS);
   }
 
   onJoin() { return true; }
@@ -200,20 +205,16 @@ class CadenaGame {
     this.typing = typed;
     if (w.length < 2) return reply(false, 'Demasiado corta');
     if (!w.startsWith(this.need)) return reply(false, `Tiene que empezar por ${this.need.toUpperCase()}`);
-    if (w === this.need && this.needKind === 'sílaba') return reply(false, 'Tiene que ser más larga que la sílaba');
-    for (const m of this.mutators) if (m.test && !m.test(w)) return reply(false, m.why);
+    if (w === this.need && this.need.length > 1) return reply(false, 'Tiene que ser más larga que la sílaba');
+    if (this.trap.ban && w.includes(this.trap.ban)) return reply(false, `No puede llevar la ${this.trap.ban.toUpperCase()}`);
     if (this.used.has(w)) return reply(false, 'Ya usada en esta partida');
     if (!this.lex.has(w)) return reply(false, 'No está en el diccionario');
-    if (w.length >= 10 && now - this.turnStart < 500) return reply(false, 'Demasiado rápido: ¿eres un bot?');
+    if (w.length >= 10 && now - this.openAt < 500) return reply(false, 'Demasiado rápido: ¿eres un bot?');
     this.used.add(w);
     const word = this.lex.pretty(w, typed);
     this.words.get(pid).push(word);
-    this.chain.push({ pid, word });
-    if (this.chain.length > 8) this.chain.shift();
-    this.last = { pid, word, ok: true };
-    this.newMutator = null;
+    this.link(pid, word);
     this.advance(now, pid);
-    this.setRequirement();
     return reply(true, '¡Bien!');
   }
 
@@ -225,7 +226,9 @@ class CadenaGame {
       this.lives.set(pid, this.lives.get(pid) - 1);
       const out = this.lives.get(pid) <= 0;
       if (out) this.eliminated.push(pid);
-      this.last = { pid, fail: true, need: this.need, out };
+      const by = this.trap.by !== pid ? this.trap.by : null;
+      if (by) this.victims.set(by, (this.victims.get(by) || 0) + 1);
+      this.fail = { pid, need: this.need, out, by };
       const alive = this.alive();
       this.finishing = alive.length === 0 || (this.order.length > 1 && alive.length <= 1);
       this.phase = 'fail';
@@ -235,7 +238,7 @@ class CadenaGame {
     if (this.phase === 'fail' && now >= this.failEnd) {
       if (this.finishing) { this.isOver = true; this.phase = 'over'; return true; }
       this.phase = 'play';
-      this.newMutator = null;
+      this.fail = null;
       const pid = this.current;
       this.newSeed(); // la cadena se rompe: palabra nueva para seguir
       this.advance(now, pid);
@@ -249,14 +252,15 @@ class CadenaGame {
       phase: this.phase,
       playStart: this.playStart, turnStart: this.turnStart, deadline: this.deadline,
       current: this.current,
-      need: this.need, needKind: this.needKind,
-      chain: this.chain,
-      mutators: this.mutators.map(({ id, kind, v, text }) => ({ id, kind, v, text })),
-      newMutator: this.newMutator,
+      base: this.baseSeconds, maxSteal: this.maxSteal(),
+      syllableMode: this.syllableMode,
+      need: this.need, needAt: this.needAt,
+      prev: this.prev, wordNo: this.wordNo,
+      trap: this.trap,
       typing: this.typing,
-      last: this.last,
+      fail: this.fail,
       laps: this.laps,
-      players: this.order.map((id) => ({ pid: id, lives: this.lives.get(id), words: this.words.get(id).length })),
+      players: this.order.map((id) => ({ pid: id, lives: this.lives.get(id) })),
       playing: true,
     };
   }
@@ -269,6 +273,8 @@ class CadenaGame {
     const awards = [];
     if (placing[0]) awards.push({ pid: placing[0], title: 'Último eslabón', detail: `sobrevivió ${this.laps} vuelta${this.laps === 1 ? '' : 's'}` });
     if (longest) awards.push({ pid: longest.pid, title: 'Palabra más larga', detail: `«${longest.w}»` });
+    const [meanest, n] = [...this.victims.entries()].sort((a, b) => b[1] - a[1])[0] || [];
+    if (meanest) awards.push({ pid: meanest, title: 'Mala leche', detail: `hizo fallar ${n} ${n === 1 ? 'vez' : 'veces'} a los demás` });
     return { ranking, awards, scoreLabel: 'palabras' };
   }
 }

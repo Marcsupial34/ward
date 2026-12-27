@@ -485,31 +485,28 @@ canvas.fx.full { position: fixed; inset: 0; translate: none; z-index: 60; width:
 .outcome .fichas { margin: 4px 0; }
 
 /* ===== Cadena Mortal ===== */
-.chain { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-bottom: 14px; }
-.link { color: var(--apagado); font-weight: 600; }
-.link.last { padding: 5px 16px 8px; border-radius: 14px; background: var(--marfil); color: var(--tinta); font-size: 27px; font-weight: 850; font-stretch: 106%; line-height: 1.15; box-shadow: 0 4px 0 var(--marfil-3); animation: sello .45s var(--salida); }
-.link .tail { color: #b3200c; }
-.arrow .ic { width: 17px; height: 17px; color: var(--oro); }
-.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 4px 0 6px; }
-.tile { position: relative; width: 78px; height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 17px; background: var(--noche-3); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.14), 0 5px 0 #111a40; transition: background .2s, box-shadow .2s; }
-.tile-start { width: 98px; }
-.tile-big { position: relative; font-size: 31px; font-weight: 850; font-stretch: 108%; line-height: 1; } .tile-start .tile-big { font-size: 35px; color: var(--oro); }
-.tile-big small { font-size: 17px; } .tile-big .dots { color: var(--apagado); font-size: 22px; }
-.tile-label { font-size: 12.5px; font-weight: 600; color: var(--apagado); }
-.tile-big.crossed::after { content: ''; position: absolute; left: -7px; right: -7px; top: 50%; height: 5px; margin-top: -2px; border-radius: 3px; background: var(--lacre); rotate: -32deg; }
-.tile-big.ringed { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; font-size: 24px; background: var(--marfil); color: var(--tinta); }
-.tile-mark { position: absolute; top: -8px; right: -8px; width: 25px; height: 25px; border-radius: 50%; display: none; place-items: center; font-size: 14px; font-weight: 900; }
-.tile.ok { background: var(--menta-2); box-shadow: inset 0 1.5px 0 rgba(200,255,226,.4), 0 5px 0 #064d2d; } .tile.bad { background: var(--lacre-2); box-shadow: inset 0 1.5px 0 rgba(255,210,200,.4), 0 5px 0 #64140a; }
-.tile.ok .tile-label, .tile.bad .tile-label { color: #fff; }
-.tile.ok .tile-mark, .tile.bad .tile-mark { display: grid; background: var(--marfil); color: var(--menta-2); animation: ponficha .3s var(--muelle); } .tile.bad .tile-mark { color: var(--lacre-2); }
-.tile.ok .tile-mark::after { content: '✓'; } .tile.bad .tile-mark::after { content: '✕'; }
-.tile.is-new { animation: sello .7s var(--salida); } .tile.shake { animation: nope .38s; }
-.live-typing { min-height: 36px; margin: 6px 0 8px; text-align: center; font-size: 25px; font-weight: 800; }
+.cadena .arena-meta { min-height: 26px; align-items: center; }
+.eslabon { position: relative; display: grid; place-items: center; height: 158px; }
+.eslabon > * { grid-area: 1 / 1; }
+.pide { display: flex; justify-content: center; gap: 26px; }
+.pide-caja { display: grid; justify-items: center; gap: 15px; font-size: 15px; font-weight: 650; color: var(--apagado); }
+.pide-caja .ficha { width: auto; min-width: 1.45em; height: 1.5em; padding: 0 .28em; font-size: 62px; text-transform: uppercase; }
+.pide-caja.sin .ficha { position: relative; background: linear-gradient(170deg, #ff7a62, #d93a20); color: #fff; box-shadow: inset 0 .05em 0 #ffb3a4, 0 .13em 0 var(--lacre-2), 0 .3em .5em rgba(4,8,28,.4); }
+.pide-caja.sin .ficha::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: .1em; margin-top: -.05em; border-radius: .05em; background: var(--marfil); rotate: -38deg; }
+.pide-caja.sin { color: #ff9a85; }
+.grito { max-width: 100%; text-align: center; pointer-events: none; }
+.grito-quien { display: block; min-height: 22px; font-size: 15px; font-weight: 650; color: var(--apagado); }
+.grito-palabra { display: inline-block; white-space: nowrap; font-weight: 850; font-stretch: 100%; letter-spacing: -.02em; line-height: 1.2; }
+.grito-palabra span, .grito-palabra b { display: inline-block; font-weight: inherit; }
+.grito-palabra b { color: var(--oro); }
+.robo { min-height: 26px; text-align: center; font-size: 15px; font-weight: 700; color: #ff9a85; }
+.cadena .timer { position: relative; }
+.cadena .robado { position: absolute; inset: 0 0 0 auto; background: repeating-linear-gradient(-45deg, var(--lacre-2) 0 5px, #5c1a16 5px 10px); }
+.escribe { min-height: 92px; }
+.live-typing { min-height: 54px; line-height: 54px; text-align: center; font-size: 25px; font-weight: 800; overflow-wrap: anywhere; }
+.live-typing .muted { font-size: 16px; font-weight: 500; }
+.feedback.ataque { color: var(--oro); }
 .turn-line b { color: var(--marfil); font-weight: 800; } .turn-line .you { color: var(--oro); font-size: 18px; }
-.last-event { margin-top: 12px; text-align: center; padding: 12px 14px; border-radius: 16px; background: var(--noche-2); } .last-event:empty { display: none; }
-.last-event.flash { animation: volteo .5s var(--salida); }
-.mut-new { margin-top: 6px; color: var(--oro); }
-.exploded .arena-top { animation: nope .38s; }
 .table { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-top: 14px; }
 .seat { display: grid; justify-items: center; gap: 4px; padding: 13px 6px; border-radius: 18px; background: var(--noche-1); text-align: center; transition: background .3s, transform .35s var(--muelle); }
 .seat .avatar { width: 44px; height: 44px; font-size: 18px; } .seat .seat-name { background: none; }
