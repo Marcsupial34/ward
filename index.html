@@ -3,21 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-  <title>Aword · Juegos de palabras con amigos</title>
+  <title>Aword, juegos de palabras con amigos</title>
   <meta name="description" content="Juegos de palabras para competir con amigos desde un enlace. Sin cuentas." />
-  <meta name="theme-color" content="#0d0e12" />
+  <meta name="theme-color" content="#111b41" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="icon" href="img/icono-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="img/icono-180.png" />
+  <meta name="apple-mobile-web-app-title" content="Aword" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:title" content="Aword, juegos de palabras con amigos" />
+  <meta property="og:description" content="Entra en la sala con un enlace y a jugar. Sin cuentas." />
+  <meta property="og:image" content="https://marcsupial34.github.io/ward/img/compartir.png" />
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/style.css" />
   <script src="js/vendor/peerjs.min.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <header id="topbar"></header>
-  <main id="screen"><div class="loading"><div class="spinner"></div></div></main>
+  <main id="screen"></main>
   <nav id="reactions" aria-label="Reacciones"></nav>
   <noscript>Aword necesita JavaScript para funcionar.</noscript>
 </body>

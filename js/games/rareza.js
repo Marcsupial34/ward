@@ -14,7 +14,7 @@ export default {
   id: 'rareza',
   name: 'Rareza Extrema',
   icon: 'gem',
-  color: '#8b7cf6',
+  color: '#2a5cf0',
   tagline: 'Sale un tema: di la respuesta más rara. Si alguien dice la misma, ambas valen 0.',
   howTo: [
     "Sale un tema, por ejemplo «animales ovíparos» o «nombres de mujer».",

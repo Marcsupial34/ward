@@ -8,6 +8,11 @@ import { VIEWS } from './views.js';
 import { h, esc, toast } from './ui.js';
 import { VERSION } from './version.js';
 import { icon, REACTIONS, AVATAR_COLORS } from './icons.js';
+import { topicIcon } from './topic-icons.js';
+import { art, gameArt } from './art.js';
+import { Particles } from './particles.js';
+import { anim, SPRING } from './motion.js';
+import { canInstall, install, onInstallChange } from './pwa.js';
 const screen = document.getElementById('screen');
 const topbar = document.getElementById('topbar');
 
@@ -26,6 +31,8 @@ const S = {
   view: null,
   viewKey: null,
   retries: 0,
+  topicsOpen: null, // desplegable de temas de la sala (null = valor por defecto)
+  lobbyGame: null,
 };
 sessionStorage.setItem('ward-token', S.token);
 
@@ -204,7 +211,7 @@ function renderTopbar() {
   const mute = `<button class="icon-btn" id="mute" aria-label="${sfx.muted ? 'Activar sonido' : 'Silenciar'}">${icon(sfx.muted ? 'mute' : 'volume')}</button>`;
   topbar.innerHTML = S.room
     ? h`<span class="logo">aword<i></i></span><span class="room-chip">Sala <b>${S.room.code}</b></span>` + mute + `<button class="btn-link" id="leave">Salir</button>`
-    : `<span class="logo">aword<i></i></span><span class="spacer"></span>${mute}`;
+    : `<span class="spacer"></span>${mute}`;
   topbar.querySelector('#mute').onclick = () => { sfx.muted = !sfx.muted; renderTopbar(); if (!sfx.muted) sfx.play('pop'); };
   const btn = topbar.querySelector('#leave');
   if (btn) {
@@ -225,38 +232,39 @@ function renderHome(error) {
   const playable = GAMES.filter((g) => g.available);
   screen.innerHTML = `
     <div class="home">
-      <div class="hero">
-        <div class="hero-badges">${playable.map((g, i) => `<span style="--i:${i};--accent:${g.color}">${icon(g.icon)}</span>`).join('')}</div>
-        <h1>aword<i></i></h1>
-        <p>Juegos de palabras para competir con amigos.<br>Sin cuentas, sin descargas: solo un enlace.</p>
+      <div class="entrada">
+        <div class="hero">
+          <h1 aria-label="Aword">${LOGO.map((l, i) => `<button type="button" tabindex="-1" aria-hidden="true" style="--i:${i};--g:${[-24, 16, -12, 26, -18, 40][i]}deg">${art(`logo-${l}`)}</button>`).join('')}</h1>
+          <p>Juegos de palabras para picarte con tus amigos. Entran con un enlace, sin cuenta.</p>
+        </div>
+        ${error ? h`<div class="error" role="alert">${error}</div>` : ''}
+        ${invite ? `<div class="invite">${icon('ticket')}<span>Te han invitado a la sala <b>${esc(invite)}</b></span></div>` : ''}
+        <div class="profile">
+          <button class="avatar-pick" id="avatar-btn" aria-label="Cambiar color">${monogram(S.name || '?', S.avatar, 'xl')}<span class="edit">${icon('edit')}</span></button>
+          <label class="field grow"><span>Tu apodo</span>
+            <input id="name" maxlength="16" autocomplete="nickname" placeholder="Ej. Marta" value="${esc(S.name)}" /></label>
+        </div>
+        <div class="avatar-grid" id="avatar-grid" hidden>${AVATARS.map((a) => `<button class="${a === S.avatar ? 'on' : ''}" data-a="${a}" aria-label="Color ${a + 1}">${monogram('?', a)}</button>`).join('')}</div>
+        ${invite ? `<button class="btn btn-primary big" id="join-invite">Entrar en la sala</button>` : ''}
+        <button class="btn ${invite ? '' : 'btn-primary'} big" id="create">Crear sala</button>
+        <p class="join-t">¿Ya tienes el código de una sala?</p>
+        <div class="join-row">
+          <label class="code-in"><input id="code" maxlength="4" aria-label="Código de sala" autocapitalize="characters" autocomplete="off" spellcheck="false" />${'<span class="hueco" aria-hidden="true"></span>'.repeat(4)}</label>
+          <button class="btn" id="join">Unirse</button>
+        </div>
       </div>
-      ${error ? h`<div class="error">${error}</div>` : ''}
-      ${invite ? `<div class="invite">${icon('ticket')} Te han invitado a la sala <b>${esc(invite)}</b></div>` : ''}
-      <div class="profile card">
-        <button class="avatar-pick" id="avatar-btn" aria-label="Cambiar avatar">${monogram(S.name || '?', S.avatar, 'xl')}<span class="edit">${icon('edit')}</span></button>
-        <label class="field grow"><span>Tu apodo</span>
-          <input id="name" maxlength="16" autocomplete="nickname" placeholder="Ej. Marta" value="${esc(S.name)}" /></label>
+      <div>
+        <h2 class="sub">Los juegos</h2>
+        <div class="home-games">${playable.map((g) => `
+          <button class="portada" data-game="${g.id}" style="--accent:${g.color}">${gameArt(g)}<b>${esc(g.name)}</b><small>${esc(g.tagline)}</small></button>`).join('')}</div>
+        <div id="install"></div>
       </div>
-      <div class="avatar-grid" id="avatar-grid" hidden>${AVATARS.map((a) => `<button class="${a === S.avatar ? 'on' : ''}" data-a="${a}" style="--av:${AVATAR_COLORS[a]}" aria-label="Color ${a + 1}"></button>`).join('')}</div>
-      ${invite ? `<button class="btn btn-primary big" id="join-invite">Entrar en la sala ${esc(invite)} ${icon('arrow')}</button>` : ''}
-      <button class="btn ${invite ? '' : 'btn-primary'} big" id="create">${icon('plus')} Crear sala</button>
-      <div class="join-row">
-        <input id="code" maxlength="4" placeholder="CÓDIGO" autocapitalize="characters" autocomplete="off" spellcheck="false" />
-        <button class="btn" id="join">Unirse</button>
-      </div>
-      <h3 class="sub">Juegos</h3>
-      <div class="home-games">${playable.map((g) => `
-        <button class="home-game" data-game="${g.id}" style="--accent:${g.color}">
-          <span class="game-ico">${icon(g.icon)}</span>
-          <span><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small></span>
-        </button>`).join('')}</div>
-      <div class="steps">
-        <div><b>1</b><span>Crea una sala</span></div>
-        <div><b>2</b><span>Pasa el enlace al grupo</span></div>
-        <div><b>3</b><span>¡A jugar!</span></div>
-      </div>
-      <div class="card soon-card"><b>${icon('calendar')} Reto Diario</b><span class="muted">Próximamente: un reto al día igual para todos.</span></div>
     </div>`;
+  renderInstall();
+  screen.querySelectorAll('.hero h1 button').forEach((b) => b.addEventListener('pointerdown', () => {
+    sfx.play('pop');
+    anim(b, [{ transform: 'none' }, { transform: `translateY(-38%) rotate(${Math.random() < 0.5 ? -16 : 16}deg)`, easing: 'ease-in', offset: 0.35 }, { transform: 'none' }], { duration: 700, easing: SPRING });
+  }));
   const nameEl = screen.querySelector('#name');
   const codeEl = screen.querySelector('#code');
   const grid = screen.querySelector('#avatar-grid');
@@ -268,10 +276,13 @@ function renderHome(error) {
     screen.querySelector('#avatar-btn .avatar').style.setProperty('--av', AVATAR_COLORS[S.avatar]);
     grid.hidden = true; sfx.play('pop');
   };
-  const paintInitials = () => { const t = initial(nameEl.value || '?'); screen.querySelector('#avatar-btn .avatar').textContent = t; grid.querySelectorAll('button').forEach((x) => { x.textContent = t; }); };
+  const paintInitials = () => { const t = initial(nameEl.value || '?'); screen.querySelectorAll('.entrada .avatar').forEach((x) => { x.textContent = t; }); };
   paintInitials();
   nameEl.addEventListener('input', paintInitials);
-  codeEl.addEventListener('input', () => { codeEl.value = cleanCode(codeEl.value); });
+  const slots = [...screen.querySelectorAll('.hueco')];
+  const paintCode = () => slots.forEach((x, i) => { const c = codeEl.value[i] || ''; if (x.textContent !== c) x.textContent = c; x.classList.toggle('lleno', !!c); x.classList.toggle('sig', i === codeEl.value.length); });
+  paintCode();
+  codeEl.addEventListener('input', () => { const n = slots.filter((x) => x.textContent).length; codeEl.value = cleanCode(codeEl.value); if (codeEl.value.length > n) sfx.play('tile'); paintCode(); });
   screen.querySelector('#create').onclick = () => { sfx.play('click'); createRoom(); };
   screen.querySelector('#join').onclick = () => {
     const c = cleanCode(codeEl.value);
@@ -279,13 +290,26 @@ function renderHome(error) {
     sfx.play('click');
     joinRoom(c);
   };
-  screen.querySelectorAll('.home-game').forEach((b) => { b.onclick = () => howToSheet(gameById(b.dataset.game)); });
+  screen.querySelectorAll('.home-games .portada').forEach((b) => { b.onclick = () => howToSheet(gameById(b.dataset.game)); });
   codeEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') screen.querySelector('#join').click(); });
   const ji = screen.querySelector('#join-invite');
   if (ji) ji.onclick = () => { sfx.play('click'); joinRoom(invite); };
   nameEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') (ji || screen.querySelector('#create')).click(); });
-  if (!S.name) nameEl.focus();
+  if (!S.name && matchMedia('(pointer: fine)').matches) nameEl.focus();
 }
+
+const LOGO = ['a', 'w', 'o', 'r', 'd', 'punto'];
+
+/** Invitación a instalar la app (solo donde se puede y si aún no está instalada) */
+function renderInstall() {
+  const box = document.getElementById('install');
+  if (!box) return;
+  const how = canInstall();
+  box.innerHTML = how ? `<div class="card install"><img src="img/icono-192.png" alt=""><div class="grow"><b>Aword en tu móvil</b><span class="muted small">${how === 'ios' ? 'En Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».' : 'A pantalla completa y con su icono.'}</span></div>${how === 'ios' ? '' : '<button class="btn">Instalar</button>'}</div>` : '';
+  const b = box.querySelector('.btn');
+  if (b) b.onclick = () => { sfx.play('click'); install(); };
+}
+onInstallChange(renderInstall);
 
 function readName() {
   const el = screen.querySelector('#name');
@@ -297,7 +321,7 @@ function readName() {
 }
 
 function loading(text) {
-  screen.innerHTML = h`<div class="loading"><div class="loader"><span></span><span></span><span></span></div><p>${text}</p></div>`;
+  screen.innerHTML = h`<div class="loading"><div class="loader" aria-hidden="true"><span class="ficha" style="--i:0">a</span><span class="ficha" style="--i:1">w</span><span class="ficha" style="--i:2">o</span><span class="ficha" style="--i:3">r</span><span class="ficha" style="--i:4">d</span></div><p>${text}</p></div>`;
 }
 
 /** Hoja inferior con las reglas de un juego */
@@ -307,10 +331,9 @@ function howToSheet(g) {
   wrap.className = 'sheet-wrap';
   wrap.innerHTML = `
     <div class="sheet" role="dialog" aria-label="Cómo se juega ${esc(g.name)}" style="--accent:${g.color}">
-      <div class="sheet-grip"></div>
-      <div class="sheet-head"><span class="game-ico">${icon(g.icon)}</span><div><h2>${esc(g.name)}</h2><span class="muted small">${esc(g.players)} jugadores · ${esc(g.duration)}</span></div></div>
+      <div class="sheet-head">${gameArt(g)}<div><h2>${esc(g.name)}</h2><span>De ${esc(g.players.replace('–', ' a '))} jugadores, unos ${esc(g.duration.replace('~', ''))}</span></div></div>
       <ol class="howto">${(g.howTo || [g.tagline]).map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-      <button class="btn btn-primary">¡Entendido!</button>
+      <button class="btn btn-primary">Entendido</button>
     </div>`;
   document.body.appendChild(wrap);
   sfx.play('whoosh');
@@ -324,47 +347,108 @@ function renderLobby() {
   const host = isHost();
   const players = r.players;
   const online = players.filter((p) => p.connected).length;
+  // la sala se repinta entera con cada cambio: se conservan foco y desplazamiento, sin repetir la animación
+  const again = !!screen.querySelector('.lobby');
+  const gamesX = again ? screen.querySelector('.games').scrollLeft : 0;
+  const focused = screen.contains(document.activeElement) ? focusSelector(document.activeElement) : null;
+  // las ilustraciones ya cargadas se reutilizan para que no parpadeen al marcar temas
+  const loaded = new Map([...screen.querySelectorAll('.topic .tic')].map((im) => [im.getAttribute('src'), im]));
   screen.innerHTML = `
-    <div class="lobby" style="--accent:${game.color}">
+    <div class="lobby ${again ? 'still' : ''}" style="--accent:${game.color}">
+      <div class="lado">
       <div class="code-card">
-        <div class="muted small">Código de sala</div>
-        <div class="code">${[...r.code].map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join('')}</div>
-        <button class="btn btn-primary" id="share">${icon('share')} Invitar amigos</button>
+        <div class="code" role="img" aria-label="Código de sala ${esc(r.code)}">${[...r.code].map((c, i) => `<span class="ficha" style="--i:${i};--g:${[-20, 14, -10, 22][i]}deg">${esc(c)}</span>`).join('')}</div>
+        <button class="btn ${online > 1 ? '' : 'btn-primary'}" id="share">${icon('share')} Invitar amigos</button>
       </div>
-      <h3 class="sub">Jugadores <span class="count-pill">${online}/${MAX_PLAYERS}</span></h3>
-      <ul class="players">${players.map((p) => `<li class="${p.connected ? '' : 'off'} ${p.pid === S.you ? 'me' : ''}">${avatarHTML(p.pid)}<span>${esc(p.name)}${p.pid === r.hostId ? ` <span class="host-mark" title="Anfitrión">${icon('crown')}</span>` : ''}${p.pid === S.you ? ' <small>(tú)</small>' : ''}</span></li>`).join('')}
-        ${online < 3 ? `<li class="ghost"><span class="avatar">${icon('plus')}</span><span>Esperando amigos…</span></li>` : ''}</ul>
-      <h3 class="sub">Juego</h3>
-      <div class="games">${GAMES.map((g) => `
-        <button class="game-card ${g.id === r.gameId ? 'selected' : ''} ${g.available ? '' : 'disabled'}" data-game="${g.id}" style="--accent:${g.color}" ${host && g.available ? '' : 'tabindex="-1"'}>
-          <span class="game-ico">${icon(g.icon)}</span>
-          <span class="game-name">${esc(g.name)}</span>
-          <span class="game-tag">${esc(g.tagline)}</span>
-          <span class="game-meta">${g.available ? `${esc(g.players)} jugadores · ${esc(g.duration)}` : 'Próximamente'}</span>
-        </button>`).join('')}</div>
+      <h2 class="sub">En la sala<span class="count-pill">${online} de ${MAX_PLAYERS}</span></h2>
+      <ul class="players">${players.map((p) => `<li class="${p.connected ? '' : 'off'}"><span class="cara">${avatarHTML(p.pid)}${p.pid === r.hostId ? `<span class="host-mark" title="Anfitrión">${icon('crown')}</span>` : ''}</span><span>${p.pid === S.you ? 'Tú' : esc(p.name)}</span></li>`).join('')}
+        ${Array.from({ length: Math.max(0, 4 - players.length) }, () => `<li class="ghost"><span class="avatar"></span><span>Libre</span></li>`).join('')}</ul>
+      </div>
+      <div>
+      <h2 class="sub">Elige el juego</h2>
+      <div class="games">${GAMES.filter((g) => g.available).map((g) => `
+        <button class="portada ${g.id === r.gameId ? 'selected' : ''}" data-game="${g.id}" style="--accent:${g.color}" ${host ? '' : 'tabindex="-1"'} aria-pressed="${g.id === r.gameId}">${gameArt(g)}<b>${esc(g.name)}</b><small>De ${esc(g.players.replace('–', ' a '))} jugadores</small></button>`).join('')}</div>
       <div class="settings card">
         <div class="settings-head"><b>${esc(game.name)}</b><button class="btn-link" id="howto">¿Cómo se juega?</button></div>
         ${game.configSchema.map((f) => `
           <div class="config-row"><span>${esc(f.label)}</span><div class="seg">${f.options.map((o) => `
             <button class="seg-btn ${r.config[f.key] === o.v ? 'on' : ''}" data-key="${f.key}" data-value="${o.v}" ${host ? '' : 'disabled'}>${esc(o.label)}</button>`).join('')}</div></div>`).join('')}
+        ${r.topics ? topicsHTML(r.topics, r.config[game.topicKey] || [], host) : ''}
       </div>
       ${host
-        ? `<button class="btn btn-primary big start-btn" id="start">${icon('play')} Empezar ${esc(game.name)}</button>
-           <p class="muted small center host-note">${icon('info')} Eres el anfitrión: la sala vive en este navegador. No cierres esta pestaña ni la dejes mucho rato en segundo plano.</p>`
-        : `<p class="waiting"><span class="dots"><i></i><i></i><i></i></span> Esperando a que el anfitrión empiece</p>`}
+        ? `<p class="muted small center host-note">${icon('info')} La sala vive en tu navegador: no cierres esta pestaña mientras jugáis.</p>
+           <div class="start-dock"><button class="btn btn-primary big start-btn" id="start">Empezar ${esc(game.name)}</button></div>`
+        : `<p class="waiting"><span class="dots"><i></i><i></i><i></i></span> Esperando a que ${esc(playerName(r.hostId))} empiece</p>`}
+      </div>
     </div>`;
+  screen.querySelectorAll('.topic .tic').forEach((im) => { const old = loaded.get(im.getAttribute('src')); if (old) im.replaceWith(old); });
   screen.querySelector('#share').onclick = shareLink;
   screen.querySelector('#howto').onclick = () => howToSheet(game);
   if (host) {
-    screen.querySelectorAll('.game-card').forEach((b) => {
-      b.onclick = () => { const g = gameById(b.dataset.game); if (g.available) { sfx.play('click'); send({ t: 'select', gameId: g.id }); } else toast(`${g.name} llega pronto`); };
+    screen.querySelectorAll('.games .portada').forEach((b) => {
+      b.onclick = () => { const g = gameById(b.dataset.game); sfx.play('click'); if (g.id !== r.gameId) { S.topicsOpen = null; send({ t: 'select', gameId: g.id }); } };
     });
     screen.querySelectorAll('.seg-btn').forEach((b) => { b.onclick = () => { sfx.play('click'); send({ t: 'config', key: b.dataset.key, value: Number(b.dataset.value) }); }; });
+    screen.querySelectorAll('.topic').forEach((b) => { b.onclick = () => { sfx.play('tile'); send({ t: 'topic', name: b.dataset.topic }); }; });
+    screen.querySelectorAll('.topics-tools button').forEach((b) => { b.onclick = () => { sfx.play('click'); send({ t: 'topic', all: b.dataset.all === '1' }); }; });
     screen.querySelector('#start').onclick = () => { sfx.play('go'); send({ t: 'start' }); };
   }
-  const sel = screen.querySelector('.game-card.selected');
-  sel?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const toggle = screen.querySelector('.topics-toggle');
+  if (toggle) toggle.onclick = () => {
+    S.topicsOpen = !topicsOpen();
+    sfx.play('click');
+    toggle.setAttribute('aria-expanded', S.topicsOpen);
+    toggle.parentElement.classList.toggle('open', S.topicsOpen);
+    screen.querySelector('.topics-panel').hidden = !S.topicsOpen;
+  };
+  const strip = screen.querySelector('.games');
+  const newGame = S.lobbyGame !== r.gameId;
+  S.lobbyGame = r.gameId;
+  if (again && !newGame) strip.scrollLeft = gamesX;
+  else {
+    const sel = strip.querySelector('.portada.selected');
+    strip.scrollLeft = sel.offsetLeft - strip.offsetLeft - 16;
+    if (again && host && toggle) screen.querySelector('.settings').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  if (focused) screen.querySelector(focused)?.focus({ preventScroll: true });
 }
+
+/** Selector para volver a encontrar un botón de la sala tras repintarla */
+function focusSelector(el) {
+  if (el.id) return `#${el.id}`;
+  const attrs = [...el.attributes].filter((a) => a.name.startsWith('data-'));
+  if (attrs.length) return attrs.map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+  return el.classList.contains('topics-toggle') ? '.topics-toggle' : null;
+}
+
+/** Desplegable de temas: el anfitrión marca los que quiera; el resto lo abre solo para mirar */
+function topicsHTML(topics, selected, host) {
+  const on = new Set(selected);
+  const chosen = topics.filter((t) => on.has(t.name));
+  const count = !on.size ? 'Ninguno elegido' : on.size === topics.length ? `Todos (${topics.length})` : `${on.size} de ${topics.length} elegidos`;
+  const open = topicsOpen();
+  return `
+    <section class="topics ${open ? 'open' : ''}">
+      <button class="topics-toggle" type="button" aria-expanded="${open}" aria-controls="topics-panel">
+        <span class="topics-title"><b>Elige los temas</b><small class="${on.size ? 'muted' : 'none'}">${count}</small></span>
+        <span class="topics-peek">${chosen.slice(0, 3).map((t) => `<i>${topicIcon(t.icon)}</i>`).join('')}${chosen.length > 3 ? `<small>+${chosen.length - 3}</small>` : ''}</span>
+        ${icon('chevron', 'chev')}
+      </button>
+      <div class="topics-panel" id="topics-panel" ${open ? '' : 'hidden'}>
+        ${host ? '<div class="topics-tools"><button type="button" data-all="1">Marcar todos</button><button type="button" data-all="0">Quitar todos</button></div>' : ''}
+        <div class="topic-grid">${topics.map((t) => `
+          <button type="button" class="topic ${on.has(t.name) ? 'on' : ''}" data-topic="${esc(t.name)}" aria-pressed="${on.has(t.name)}" style="--tc:${topicColor(t)}" ${host ? '' : 'disabled'}>
+            ${t.adult ? '<span class="topic-age">+18</span>' : ''}
+            <span class="topic-check">${icon('check')}</span>
+            <span class="topic-ico">${topicIcon(t.icon)}</span>
+            <span class="topic-name">${esc(t.name.replace(/\s*\(\+18\)/, ''))}</span>
+          </button>`).join('')}</div>
+      </div>
+    </section>`;
+}
+const topicColor = (t) => (/^#[0-9a-f]{6}$/i.test(t.color) ? t.color : '#8b7cf6');
+/** Abierto de entrada para el anfitrión, cerrado para los invitados, hasta que cada uno lo cambie */
+const topicsOpen = () => S.topicsOpen ?? isHost();
 
 let joinCount = null;
 function notifyJoins() {
@@ -406,7 +490,7 @@ function countdownWatch() {
     const left = (S.game?.playStart ?? 0) - hostNow();
     const n = Math.ceil(left / 1000);
     if (left <= 0 || S.game?.phase !== 'intro') {
-      if (cdLast !== 0) { el.innerHTML = '<span class="go">¡YA!</span>'; sfx.play('go'); cdLast = 0; }
+      if (cdLast !== 0) { el.innerHTML = '<span class="go">Ya</span>'; sfx.play('go'); cdLast = 0; }
       cdRaf = 0;
       setTimeout(() => el.remove(), 600);
       return;
@@ -434,20 +518,22 @@ function renderResults() {
   const top = res.ranking.slice(0, 3);
   const order = [top[1], top[0], top[2]].filter(Boolean);
   const winner = res.ranking[0]?.pid;
+  const solo = res.ranking.length < 2;
   screen.innerHTML = `
     <div class="results" style="--accent:${g.color}">
-      <div class="results-head"><span class="game-ico">${icon(g.icon)}</span><h2>${esc(g.name)}</h2></div>
-      ${winner ? `<div class="winner-line">${icon('trophy')} Gana <b>${esc(playerName(winner))}</b></div>` : ''}
-      <div class="podium">${order.map((e) => {
+      ${winner ? `<div class="ganador">${art('trofeo')}<h2>${winner === S.you ? '¡Has ganado!' : `Gana ${esc(playerName(winner))}`}</h2><p>${esc(g.name)}</p></div>` : `<h2 class="center">${esc(g.name)}</h2>`}
+      ${solo ? '' : `<div class="podium">${order.map((e) => {
         const place = res.ranking.indexOf(e) + 1;
-        return `<div class="step place-${place}">${place === 1 ? `<span class="crown">${icon('crown')}</span>` : ''}${avatarHTML(e.pid, 'podium-av')}<span class="pname">${esc(playerName(e.pid))}</span><span class="pscore"><b data-count="${Number(e.score) || 0}">0</b>${res.scoreLabel ? ' ' + esc(res.scoreLabel) : ''}</span><div class="block"><span>${place}</span></div></div>`;
-      }).join('')}</div>
-      <div class="awards">${res.awards.map((a, i) => `<div class="award" style="--i:${i}">${avatarHTML(a.pid)}<div><b>${esc(a.title)}</b><span>${esc(playerName(a.pid))} · ${esc(a.detail)}</span></div></div>`).join('')}</div>
-      <ol class="standings">${res.ranking.map((e, i) => `<li class="${e.pid === S.you ? 'me' : ''}"><span class="pos">${i + 1}</span>${avatarHTML(e.pid)}<span class="grow">${esc(playerName(e.pid))}${e.pid === S.you ? ' <small>(tú)</small>' : ''}</span><b>${Number(e.score) || 0}</b></li>`).join('')}</ol>
-      <button class="btn" id="share-result">${icon('share')} Compartir resultado</button>
+        return `<div class="step place-${place}">${avatarHTML(e.pid)}<span class="pname">${esc(playerName(e.pid))}</span><span class="pscore"><b data-count="${Number(e.score) || 0}">0</b>${res.scoreLabel ? ' ' + esc(res.scoreLabel) : ''}</span><div class="block">${place}</div></div>`;
+      }).join('')}</div>`}
+      <div class="awards">${res.awards.map((a, i) => `<div class="award" style="--i:${i}">${avatarHTML(a.pid)}<div><b>${esc(a.title)}</b><span>${esc(playerName(a.pid))}, ${esc(a.detail)}</span></div></div>`).join('')}</div>
+      ${res.ranking.length > 3 || solo ? `<ol class="standings">${res.ranking.map((e, i) => `<li class="${e.pid === S.you ? 'me' : ''}"><span class="pos">${i + 1}</span>${avatarHTML(e.pid)}<span class="grow">${esc(playerName(e.pid))}</span><b>${Number(e.score) || 0}</b></li>`).join('')}</ol>` : ''}
+      <div class="acciones">
       ${host
-        ? `<button class="btn btn-primary big" id="again">${icon('repeat')} Revancha</button><button class="btn big" id="lobby">${icon('grid')} Elegir otro juego</button>`
-        : `<p class="waiting"><span class="dots"><i></i><i></i><i></i></span> El anfitrión elige: revancha u otro juego</p>`}
+        ? `<button class="btn btn-primary big" id="again">Revancha</button><button class="btn" id="lobby">Elegir otro juego</button>`
+        : `<p class="waiting"><span class="dots"><i></i><i></i><i></i></span> ${esc(playerName(S.room.hostId))} elige: revancha u otro juego</p>`}
+      <button class="btn" id="share-result">${icon('share')} Compartir resultado</button>
+      </div>
     </div>`;
   screen.querySelectorAll('[data-count]').forEach((el) => setTimeout(() => countUp(el, Number(el.dataset.count)), 600));
   if (confetti()) sfx.play(winner === S.you ? 'win' : 'reveal');
@@ -503,7 +589,6 @@ function versionBanner() {
 }
 function hideBanner() { document.getElementById('banner')?.remove(); }
 
-const PALETTE = AVATAR_COLORS;
 function initial(name) { return [...String(name).trim()][0]?.toUpperCase() || '?'; }
 
 let confettiFor = null;
@@ -511,14 +596,11 @@ function confetti() {
   const key = `${S.room?.matchId}:${S.room?.gameId}`;
   if (confettiFor === key) return false; // una vez por partida
   confettiFor = key;
-  const box = document.createElement('div');
-  box.className = 'confetti';
-  box.innerHTML = Array.from({ length: 80 }, () => {
-    const c = PALETTE[Math.floor(Math.random() * PALETTE.length)];
-    return `<i style="left:${Math.random() * 100}%;background:${c};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * 0.8}s"></i>`;
-  }).join('');
-  document.body.appendChild(box);
-  setTimeout(() => box.remove(), 6000);
+  const c = document.createElement('canvas');
+  c.className = 'fx full';
+  document.body.appendChild(c);
+  setTimeout(() => new Particles(c).confetti(['#ffc23d', '#fbf2de', '#ff5a3f', '#37d08a', '#4f8ff0']), 450);
+  setTimeout(() => c.remove(), 6500);
   return true;
 }
 

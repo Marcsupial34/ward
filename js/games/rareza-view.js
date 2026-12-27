@@ -7,7 +7,7 @@ import { entryRow, playReveal, makeTicker, standingsHTML, STEP } from './fx.js';
 export default function createRarezaView(root, api) {
   // api: { send(payload), me(), playerName(pid), isAway(pid), hostNow() }
   root.innerHTML = `
-    <div class="arena" style="--accent:#8b7cf6">
+    <div class="arena" style="--accent:#2a5cf0">
       <header class="arena-top">
         <div class="arena-meta"><span class="round"></span><span class="secs"></span></div>
         <div class="timer"><div class="timer-bar"></div></div>

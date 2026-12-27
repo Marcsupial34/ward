@@ -4,17 +4,19 @@
 import { freshOrder, markUsed } from './recent.js';
 import { normalize } from '../lexicon.js';
 
-const ROLES_MS = 7000;
+const ROLES_MS = 12000; // incluye el reparto de cartas; acaba antes si todos pulsan «Lista»
 const CLUE_MS = 15000;
 const VOTE_MS = 25000;
 const SHOT_MS = 15000;
 const RESULT_MS = 10000;
+/** Lo que dura en pantalla el recuento de votos y el careo antes de que corra el reloj */
+export const verdictMs = (nVotes, expelled) => 1300 + nVotes * 260 + (expelled ? 5200 : 2300);
 
 export default {
   id: 'impostor',
   name: 'El Impostor',
   icon: 'mask',
-  color: '#2fbf8f',
+  color: '#0e8a5a',
   tagline: 'Todos tienen la palabra secreta… menos uno. Da pistas, vota y desenmascáralo.',
   howTo: [
     "Todos reciben la palabra secreta… menos el impostor.",
@@ -33,19 +35,28 @@ export default {
     { key: 'rounds', label: 'Partidas', options: [{ v: 1, label: '1' }, { v: 3, label: '3' }, { v: 5, label: '5' }], default: 3 },
     { key: 'impostors', label: 'Impostores', options: [{ v: 1, label: '1' }, { v: 2, label: '2' }], default: 1 },
   ],
+  // El anfitrión elige qué temas pueden salir (config.cats = nombres de los temas activos)
+  topicKey: 'cats',
+  topics(res) {
+    const byName = new Map();
+    for (const { cat, icon, color } of parseWords(res.impostor)) {
+      if (!byName.has(cat)) byName.set(cat, { name: cat, icon, color, adult: /\+18/.test(cat) });
+    }
+    return [...byName.values()];
+  },
   create(ctx) { return new ImpostorGame(ctx); },
 };
 
-/** Lee data/impostor.txt -> [{ cat, emoji, word, decoy }] */
+/** Lee data/impostor.txt -> [{ cat, icon, color, word, decoy }]; decoy es null si no hay palabra parecida */
 export function parseWords(text) {
   const out = [];
-  let cat = '', emoji = '';
+  let cat = '', icon = '', color = '';
   for (const raw of String(text).split('\n')) {
     const line = raw.trim();
     if (!line || line.startsWith('# ')) continue;
-    if (line.startsWith('## ')) { [cat, emoji] = line.slice(3).split('|').map((s) => s.trim()); continue; }
+    if (line.startsWith('## ')) { [cat, icon = '', color = ''] = line.slice(3).split('|').map((s) => s.trim()); continue; }
     const [word, decoy] = line.split('/').map((s) => s.trim());
-    if (word && decoy) out.push({ cat, emoji, word, decoy });
+    if (word) out.push({ cat, icon, color, word, decoy: decoy || null });
   }
   return out;
 }
@@ -66,7 +77,10 @@ class ImpostorGame {
   /** ctx: { config, impostor (texto), now, activePlayerIds() } */
   constructor(ctx) {
     this.ctx = ctx;
-    this.words = parseWords(ctx.impostor);
+    const all = parseWords(ctx.impostor);
+    const cats = ctx.config.cats;
+    this.words = Array.isArray(cats) && cats.length ? all.filter((w) => cats.includes(w.cat)) : all;
+    if (!this.words.length) this.words = all;
     this.mode = ctx.config.mode === 2 ? 'camaleon' : 'clasico';
     this.rounds = ctx.config.rounds;
     this.scores = new Map();
@@ -74,14 +88,26 @@ class ImpostorGame {
     this.history = [];
     this.round = 0;
     this.isOver = false;
-    // palabras que no han salido hace poco y, dentro de la partida, temáticas alternas
-    const fresh = freshOrder('impostor', [...this.words.keys()], (i) => this.words[i].word);
+    // cada partida sale de un tema distinto (al azar entre los elegidos, sin que pesen más los
+    // que tienen más palabras) y, dentro del tema, primero las palabras que no han salido hace poco
+    const byCat = new Map();
+    for (const i of freshOrder('impostor', [...this.words.keys()], (k) => this.words[k].word)) {
+      const { cat } = this.words[i];
+      if (!byCat.has(cat)) byCat.set(cat, []);
+      byCat.get(cat).push(i);
+    }
     this.deck = [];
-    const pool = fresh.slice(0, Math.max(40, this.rounds * 4));
-    while (pool.length && this.deck.length < this.rounds) {
-      const lastCat = this.deck.length ? this.words[this.deck[this.deck.length - 1]].cat : null;
-      const k = Math.max(0, pool.findIndex((i) => this.words[i].cat !== lastCat));
-      this.deck.push(pool.splice(k, 1)[0]);
+    const seen = new Set();
+    let order = [];
+    while (this.deck.length < this.rounds && byCat.size) {
+      if (!order.length) order = shuffle([...byCat.keys()]);
+      const cat = order.pop();
+      const list = byCat.get(cat);
+      let i = list.shift();
+      while (i !== undefined && seen.has(normalize(this.words[i].word))) i = list.shift();
+      if (i === undefined) { byCat.delete(cat); continue; }
+      seen.add(normalize(this.words[i].word));
+      this.deck.push(i);
     }
     if (!this.deck.length) this.deck = [0];
     this.startRound(ctx.now);
@@ -92,7 +118,7 @@ class ImpostorGame {
   startRound(now) {
     this.round++;
     const pick = this.words[this.deck[(this.round - 1) % this.deck.length]];
-    this.secret = pick;
+    this.secret = { ...pick, decoy: pick.decoy || this.similarWord(pick) };
     markUsed('impostor', [pick.word], 500);
     this.players = shuffle(this.ctx.activePlayerIds());
     for (const id of this.players) if (!this.scores.has(id)) this.scores.set(id, 0);
@@ -108,9 +134,16 @@ class ImpostorGame {
     this.turn = 0;
     this.votes = new Map();
     this.shot = null;
+    this.sawVerdict = false; // ya se enseñó el recuento (antes de la bala final)
     this.outcome = null;
     this.phase = 'roles';
     this.phaseEnd = now + ROLES_MS;
+  }
+
+  /** Palabra para el impostor camaleón cuando el tema no trae pareja: otra del mismo tema */
+  similarWord({ cat, word }) {
+    const others = this.words.filter((w) => w.cat === cat && !isDerivative(w.word, word) && !isDerivative(word, w.word));
+    return others.length ? others[Math.floor(Math.random() * others.length)].word : word;
   }
 
   wordFor(pid) {
@@ -198,7 +231,8 @@ class ImpostorGame {
     for (const [voter, t] of this.votes) if (this.impostors.has(t)) this.stat(voter).goodVotes++;
     if (this.expelled && this.impostors.has(this.expelled) && this.isActive(this.expelled)) {
       this.phase = 'shot';
-      this.phaseEnd = now + SHOT_MS;
+      this.sawVerdict = true;
+      this.phaseEnd = now + verdictMs(this.votes.size, true) + SHOT_MS;
     } else this.finishRound(now);
   }
 
@@ -219,7 +253,8 @@ class ImpostorGame {
     }
     this.history.push({ round: this.round, word: this.secret.word, impostors: [...this.impostors], impWins });
     this.phase = 'result';
-    this.phaseEnd = now + RESULT_MS;
+    // si no hubo bala final, el recuento de votos se ve ahora
+    this.phaseEnd = now + RESULT_MS + (this.sawVerdict ? 0 : verdictMs(this.votes.size, !!this.expelled));
   }
 
   getStateForPlayer(pid) {
@@ -231,7 +266,7 @@ class ImpostorGame {
       lap: Math.min(this.lap, this.laps), laps: this.laps,
       clues: this.clues.map((c) => ({ pid: c.pid, text: c.text, lap: c.lap })),
       scores: Object.fromEntries(this.scores),
-      category: this.secret.cat, emoji: this.secret.emoji,
+      category: this.secret.cat, categoryIcon: this.secret.icon,
       nImpostors: this.impostors.size,
       spectator: !playing,
     };
@@ -243,9 +278,9 @@ class ImpostorGame {
       else base.impostor = true;
     }
     if (this.phase === 'vote') { base.myVote = this.votes.get(pid) ?? null; base.voted = [...this.votes.keys()]; }
-    if (this.phase === 'shot') base.expelled = this.expelled;
+    if (this.phase === 'shot') { base.expelled = this.expelled; base.votes = Object.fromEntries(this.votes); }
     if (this.phase === 'result' || this.phase === 'over') {
-      base.reveal = { word: this.secret.word, decoy: this.secret.decoy, impostors: [...this.impostors], tally: this.tally || {}, votes: Object.fromEntries(this.votes), ...this.outcome };
+      base.reveal = { word: this.secret.word, decoy: this.secret.decoy, impostors: [...this.impostors], tally: this.tally || {}, votes: Object.fromEntries(this.votes), verdictSeen: this.sawVerdict, ...this.outcome };
     }
     return base;
   }

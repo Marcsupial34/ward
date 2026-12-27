@@ -34,7 +34,7 @@ function tileHTML(t, isNew) {
 
 export default function createCadenaView(root, api) {
   root.innerHTML = `
-    <div class="arena cadena" style="--accent:#e9b23f">
+    <div class="arena cadena" style="--accent:#0b7d8f">
       <header class="arena-top">
         <div class="arena-meta"><span class="turn-line"></span><span class="secs"></span></div>
         <div class="timer"><div class="timer-bar"></div></div>
