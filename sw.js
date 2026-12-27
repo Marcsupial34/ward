@@ -13,7 +13,8 @@ self.addEventListener('fetch', (e) => {
     const cache = await caches.open(CACHE);
     const key = e.request.mode === 'navigate' ? new URL('./', self.registration.scope).href : e.request;
     try {
-      const res = await fetch(e.request);
+      // no-cache: pregunta siempre al servidor; si no, GitHub Pages deja la copia vieja 10 minutos
+      const res = await fetch(e.request, { cache: 'no-cache' });
       if (res.ok) cache.put(key, res.clone()).catch(() => {});
       return res;
     } catch (err) {
