@@ -9,6 +9,9 @@ const CLUE_MS = 15000;
 const VOTE_MS = 25000;
 const SHOT_MS = 15000;
 const RESULT_MS = 10000;
+// En persona manda la conversación: no hay reloj a la vista y se avanza con botones.
+const TALK_ROLES_MS = 45000;
+const TALK_VOTE_MS = 5 * 60000; // tope por si alguien deja el móvil sin votar
 /** Lo que dura en pantalla el recuento de votos y el careo antes de que corra el reloj */
 export const verdictMs = (nVotes, expelled) => 1300 + nVotes * 260 + (expelled ? 5200 : 2300);
 
@@ -24,6 +27,7 @@ export default {
     "El impostor tiene que disimular sin saber la palabra.",
     "Después votáis a quién creéis que es el impostor.",
     "Si lo pilláis, el impostor aún puede ganar si adivina la palabra.",
+    "Si estáis juntos, elegid «En persona»: las pistas se dicen en voz alta y el móvil solo enseña tu carta y recoge los votos.",
     "En modo Camaleón el impostor recibe otra palabra parecida… y ni siquiera sabe que es el impostor.",
   ],
   players: '3–12',
@@ -31,6 +35,7 @@ export default {
   available: true,
   minPlayers: 3,
   configSchema: [
+    { key: 'place', label: 'Jugáis', options: [{ v: 1, label: 'Online', hint: 'Cada uno escribe sus pistas en su móvil.' }, { v: 2, label: 'En persona', hint: 'Las pistas se dicen en voz alta, sin escribir. Cada uno ve su carta en su móvil.' }], default: 1 },
     { key: 'mode', label: 'Modo', options: [{ v: 1, label: 'Clásico' }, { v: 2, label: 'Camaleón' }], default: 1 },
     { key: 'rounds', label: 'Partidas', options: [{ v: 1, label: '1' }, { v: 3, label: '3' }, { v: 5, label: '5' }], default: 3 },
     { key: 'impostors', label: 'Impostores', options: [{ v: 1, label: '1' }, { v: 2, label: '2' }], default: 1 },
@@ -83,6 +88,7 @@ class ImpostorGame {
     if (!this.words.length) this.words = all;
     this.mode = ctx.config.mode === 2 ? 'camaleon' : 'clasico';
     this.rounds = ctx.config.rounds;
+    this.talk = ctx.config.place === 2; // en persona: pistas en voz alta
     this.scores = new Map();
     this.stats = new Map(); // pid -> { impWins, goodVotes }
     this.history = [];
@@ -137,7 +143,8 @@ class ImpostorGame {
     this.sawVerdict = false; // ya se enseñó el recuento (antes de la bala final)
     this.outcome = null;
     this.phase = 'roles';
-    this.phaseEnd = now + ROLES_MS;
+    this.ready = null;
+    this.phaseEnd = now + (this.talk ? TALK_ROLES_MS : ROLES_MS);
   }
 
   /** Palabra para el impostor camaleón cuando el tema no trae pareja: otra del mismo tema */
@@ -157,6 +164,7 @@ class ImpostorGame {
 
   onAction(pid, payload, now) {
     const reply = (ok, msg) => ({ changed: ok, reply: { ok, msg } });
+    if (this.talk && ['clue', 'shot', 'said', 'judge', 'next'].includes(payload?.type)) return { changed: this.onTalk(pid, payload, now) };
     if (payload?.type === 'clue') {
       if (this.phase !== 'clues' || pid !== this.currentPlayer()) return reply(false, 'No es tu turno');
       const text = String(payload.text || '').trim().slice(0, 24);
@@ -192,31 +200,55 @@ class ImpostorGame {
     return { changed: false };
   }
 
+  /** En persona: nadie escribe; los botones solo dicen que algo ya ha pasado en la mesa */
+  onTalk(pid, payload, now) {
+    if (!this.players.includes(pid)) return false;
+    // cualquiera puede pasar el turno (un móvil bloqueado no para la partida); n evita saltarse a
+    // alguien si dos personas pulsan a la vez
+    if (payload.type === 'said' && this.phase === 'clues' && payload.n === this.clues.length) {
+      this.addClue(this.currentPlayer(), null, now, true);
+      return true;
+    }
+    if (payload.type === 'judge' && this.phase === 'shot' && !this.impostors.has(pid)) {
+      this.finishRound(now, payload.ok === true);
+      return true;
+    }
+    if (payload.type === 'next' && this.phase === 'result' && payload.round === this.round) {
+      this.nextRound(now);
+      return true;
+    }
+    return false;
+  }
+
   isActive(id) { return this.ctx.activePlayerIds().includes(id); }
 
-  addClue(pid, text, now) {
-    this.clues.push({ pid, text, lap: this.lap });
+  addClue(pid, text, now, said = false) {
+    this.clues.push({ pid, text, lap: this.lap, said });
     this.turn++;
     if (this.turn >= this.players.length) { this.turn = 0; this.lap++; }
-    if (this.lap > this.laps) { this.phase = 'vote'; this.phaseEnd = now + VOTE_MS; }
-    else this.phaseEnd = now + CLUE_MS;
+    if (this.lap > this.laps) { this.phase = 'vote'; this.phaseEnd = now + (this.talk ? TALK_VOTE_MS : VOTE_MS); }
+    else this.phaseEnd = this.clueEnd(now);
+  }
+
+  clueEnd(now) { return this.talk ? Infinity : now + CLUE_MS; }
+
+  nextRound(now) {
+    if (this.round >= this.rounds) { this.isOver = true; this.phase = 'over'; }
+    else this.startRound(now);
   }
 
   onTick(now) {
     if (this.isOver || now < this.phaseEnd) {
       // si quien tiene el turno se desconecta, se salta
-      if (this.phase === 'clues' && !this.isActive(this.currentPlayer())) { this.addClue(this.currentPlayer(), null, now); return true; }
+      if (!this.talk && this.phase === 'clues' && !this.isActive(this.currentPlayer())) { this.addClue(this.currentPlayer(), null, now); return true; }
       return false;
     }
     switch (this.phase) {
-      case 'roles': this.phase = 'clues'; this.phaseEnd = now + CLUE_MS; this.ready = null; return true;
+      case 'roles': this.phase = 'clues'; this.phaseEnd = this.clueEnd(now); this.ready = null; return true;
       case 'clues': this.addClue(this.currentPlayer(), null, now); return true;
       case 'vote': this.resolveVote(now); return true;
       case 'shot': this.finishRound(now); return true;
-      case 'result':
-        if (this.round >= this.rounds) { this.isOver = true; this.phase = 'over'; }
-        else this.startRound(now);
-        return true;
+      case 'result': this.nextRound(now); return true;
     }
     return false;
   }
@@ -229,16 +261,17 @@ class ImpostorGame {
     const tie = sorted.length > 1 && sorted[0][1] === sorted[1][1];
     this.expelled = !sorted.length || tie ? null : sorted[0][0];
     for (const [voter, t] of this.votes) if (this.impostors.has(t)) this.stat(voter).goodVotes++;
-    if (this.expelled && this.impostors.has(this.expelled) && this.isActive(this.expelled)) {
+    if (this.expelled && this.impostors.has(this.expelled) && (this.talk || this.isActive(this.expelled))) {
       this.phase = 'shot';
       this.sawVerdict = true;
-      this.phaseEnd = now + verdictMs(this.votes.size, true) + SHOT_MS;
+      this.phaseEnd = this.talk ? Infinity : now + verdictMs(this.votes.size, true) + SHOT_MS;
     } else this.finishRound(now);
   }
 
-  finishRound(now) {
+  /** said: en persona, si la mesa dice que el impostor ha acertado la palabra */
+  finishRound(now, said = false) {
     const caught = !!this.expelled && this.impostors.has(this.expelled);
-    const guessed = caught && this.shot && matches(this.shot, this.secret.word);
+    const guessed = caught && (this.talk ? said : this.shot && matches(this.shot, this.secret.word));
     const impWins = !caught || guessed;
     this.outcome = { caught, guessed: !!guessed, impWins, expelled: this.expelled, shot: this.shot };
     if (impWins) {
@@ -254,17 +287,18 @@ class ImpostorGame {
     this.history.push({ round: this.round, word: this.secret.word, impostors: [...this.impostors], impWins });
     this.phase = 'result';
     // si no hubo bala final, el recuento de votos se ve ahora
-    this.phaseEnd = now + RESULT_MS + (this.sawVerdict ? 0 : verdictMs(this.votes.size, !!this.expelled));
+    this.phaseEnd = this.talk ? Infinity : now + RESULT_MS + (this.sawVerdict ? 0 : verdictMs(this.votes.size, !!this.expelled));
   }
 
   getStateForPlayer(pid) {
     const playing = this.players.includes(pid);
     const isImp = this.impostors.has(pid);
     const base = {
-      round: this.round, rounds: this.rounds, phase: this.phase, phaseEnd: this.phaseEnd, mode: this.mode,
+      round: this.round, rounds: this.rounds, phase: this.phase, mode: this.mode, talk: this.talk,
+      phaseEnd: Number.isFinite(this.phaseEnd) ? this.phaseEnd : null, untimed: this.talk && this.phase !== 'roles',
       players: this.players, current: this.phase === 'clues' ? this.currentPlayer() : null,
       lap: Math.min(this.lap, this.laps), laps: this.laps,
-      clues: this.clues.map((c) => ({ pid: c.pid, text: c.text, lap: c.lap })),
+      clues: this.clues.map((c) => ({ pid: c.pid, text: c.text, lap: c.lap, said: c.said })),
       scores: Object.fromEntries(this.scores),
       category: this.secret.cat, categoryIcon: this.secret.icon,
       nImpostors: this.impostors.size,

@@ -240,6 +240,7 @@ body:has(#topbar .room-chip) #reactions { display: flex; }
 .seg-btn { border: 0; background: none; min-height: 40px; min-width: 44px; padding: 0 13px; border-radius: 11px; font-size: 15px; font-weight: 650; color: var(--apagado); }
 .seg-btn.on { background: var(--marfil); color: var(--tinta); font-weight: 750; box-shadow: 0 2px 0 var(--marfil-3); }
 .seg-btn:disabled { cursor: default; }
+.config-hint { margin: -4px 0 2px; font-size: 14px; line-height: 1.35; color: var(--apagado); }
 .waiting { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--apagado); padding: 16px; font-weight: 600; text-align: center; }
 .dots { display: inline-flex; gap: 4px; }
 .dots i { width: 8px; height: 8px; border-radius: 2px; background: var(--oro); animation: saltito 1.3s ease-in-out infinite; }
@@ -448,6 +449,16 @@ canvas.fx.full { position: fixed; inset: 0; translate: none; z-index: 60; width:
 .clue-row.elegido { background: var(--lacre-2); } .clue-row.elegido .who { color: #ffd9d0; }
 .clue-row.elegido .vote-pick { background: var(--marfil); color: var(--lacre-2); box-shadow: none; animation: ponficha .35s var(--muelle); }
 .clue-row .voto-ok { color: var(--menta); }
+/* En persona: quién habla, sin escribir nada */
+.voz { display: grid; justify-items: center; gap: 8px; margin-bottom: 16px; padding: 22px 18px 20px; border-radius: 22px; background: var(--noche-2); text-align: center; }
+.voz .avatar { width: 76px; height: 76px; font-size: 32px; outline: 3px solid var(--oro); outline-offset: 4px; margin-bottom: 6px; }
+.voz h2 { margin: 0; font-size: 27px; overflow-wrap: anywhere; }
+.voz p { margin: 0; color: var(--apagado); }
+.voz .btn { width: 100%; max-width: 300px; margin-top: 8px; }
+.dicha { display: grid; place-items: center; width: 34px; height: 30px; border-radius: 9px; background: var(--menta-2); color: #fff; }
+.secreto strong { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.juicio { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 400px; margin: 4px auto 0; }
+.seguir { max-width: 400px; margin: 20px auto 0; }
 .guia { text-align: center; font-size: 17px; text-wrap: balance; }
 .guia b { font-weight: 800; }
 

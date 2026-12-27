@@ -38,11 +38,19 @@ export default function createImpostorView(root, api) {
   let clueCount = 0;
   let scene = 0;         // cada escena animada cancela la anterior
   let stopTilt = null;
+  let peekTimer = 0;     // en persona la carta se vuelve a tapar sola
   let shotOpen = false;  // terminó el careo y ya se puede disparar la bala final
 
   const name = (pid) => (pid === api.me() ? 'Tú' : esc(api.playerName(pid)));
 
-  secret.addEventListener('click', () => { secret.classList.toggle('tapado'); api.sfx.play('tile'); });
+  secret.addEventListener('click', () => {
+    const covered = secret.classList.toggle('tapado');
+    api.sfx.play('tile');
+    clearTimeout(peekTimer);
+    if (!state?.talk) return;
+    paintSecret(state);
+    if (!covered) peekTimer = setTimeout(() => { secret.classList.add('tapado'); if (state) paintSecret(state); }, 4000);
+  });
   for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea: pegar no está permitido', 'bad'); });
   input.addEventListener('input', () => { if (feedback.classList.contains('bad')) say(''); });
 
@@ -64,6 +72,13 @@ export default function createImpostorView(root, api) {
     if (v && state?.phase === 'vote') { api.send({ type: 'vote', target: v.dataset.vote }); api.sfx.play('stamp'); }
     const rb = e.target.closest('.ready-btn');
     if (rb) { api.send({ type: 'ready' }); rb.disabled = true; rb.textContent = 'Esperando al resto'; api.sfx.play('click'); }
+    const act = e.target.closest('[data-talk]');
+    if (act && !act.disabled) {
+      act.disabled = true;
+      api.sfx.play('stamp');
+      const kind = act.dataset.talk;
+      api.send(kind === 'said' ? { type: 'said', n: state.clues.length } : kind === 'next' ? { type: 'next', round: state.round } : { type: 'judge', ok: kind === 'hit' });
+    }
     const c = e.target.closest('.reparto .carta');
     if (c && !c.dataset.busy) flip(c);
   });
@@ -73,6 +88,8 @@ export default function createImpostorView(root, api) {
   function loop() {
     raf = requestAnimationFrame(loop);
     if (!state) return;
+    $('.timer').hidden = !!state.untimed;
+    if (state.untimed) { $('.secs').textContent = ''; return; }
     const now = api.hostNow();
     const left = Math.max(0, state.phaseEnd - now);
     const total = Math.max(1, state.phaseEnd - phaseAt);
@@ -155,8 +172,12 @@ export default function createImpostorView(root, api) {
   function table(s) {
     const me = api.me();
     if (!mid.querySelector('.clue-table')) {
-      mid.innerHTML = `<p class="guia"></p><ul class="clue-table">${s.players.map((p) => `<li class="clue-row" data-p="${esc(p)}">${api.avatarHTML(p)}<span class="who"></span><span class="clues">${'<span class="slot"></span>'.repeat(s.laps)}</span><span class="accion"></span></li>`).join('')}</ul>`;
+      mid.innerHTML = `<div class="voz" hidden></div><p class="guia"></p><ul class="clue-table">${s.players.map((p) => `<li class="clue-row" data-p="${esc(p)}">${api.avatarHTML(p)}<span class="who"></span><span class="clues">${'<span class="slot"></span>'.repeat(s.laps)}</span><span class="accion"></span></li>`).join('')}</ul>`;
     }
+    const speaking = s.talk && s.phase === 'clues';
+    mid.querySelector('.voz').hidden = !speaking;
+    mid.querySelector('.guia').hidden = speaking;
+    if (speaking) setHTML(mid.querySelector('.voz'), speaker(s));
     setHTML(mid.querySelector('.guia'), guide(s));
     for (const row of mid.querySelectorAll('.clue-row')) {
       const pid = row.dataset.p, vote = s.phase === 'vote';
@@ -165,7 +186,7 @@ export default function createImpostorView(root, api) {
       setHTML(row.querySelector('.who'), `${name(pid)}${api.isAway(pid) ? icon('eye', 'mk away') : ''}${vote && s.voted.includes(pid) ? ` <span class="voto-ok">${icon('check', 'mk')}voto listo</span>` : ''}`);
       row.querySelectorAll('.slot').forEach((slot, i) => {
         const c = s.clues.find((x) => x.pid === pid && x.lap === i + 1);
-        setHTML(slot, c ? (c.text ? h`<span class="clue">${c.text}</span>` : '<span class="clue none">sin pista</span>')
+        setHTML(slot, c ? (c.said ? `<span class="dicha" title="Pista dicha">${icon('check')}</span>` : c.text ? h`<span class="clue">${c.text}</span>` : '<span class="clue none">sin pista</span>')
           : s.phase === 'clues' && s.current === pid && s.lap === i + 1 ? '<span class="writing"><i></i><i></i><i></i></span>' : '<span class="hueco-p"></span>');
         slot.firstElementChild.style.display = slot.firstElementChild.classList.contains('clue') ? 'inline-block' : '';
       });
@@ -173,7 +194,17 @@ export default function createImpostorView(root, api) {
     }
   }
 
+  /** En persona: a quién le toca hablar. El texto es el mismo para todos, también para el impostor */
+  function speaker(s) {
+    const mine = s.current === api.me();
+    return `${api.avatarHTML(s.current)}
+      <h2>${mine ? 'Te toca hablar' : `Habla ${name(s.current)}`}</h2>
+      <p>${mine ? 'Di en voz alta una pista de una sola palabra.' : 'Escucha bien su pista.'}</p>
+      ${s.spectator ? '' : `<button class="btn ${mine ? 'btn-primary' : ''}" data-talk="said" data-n="${s.clues.length}">${mine ? 'Ya la he dicho' : 'Ya la ha dicho'}</button>`}`;
+  }
+
   function guide(s) {
+    if (s.phase === 'vote' && s.talk && !s.spectator) return '<b>¿Quién es el impostor?</b> Debatidlo en voz alta y vota a uno. Se cuentan cuando hayáis votado todos.';
     if (s.phase === 'vote') return s.spectator ? 'Están votando quién es el impostor.' : '<b>¿Quién es el impostor?</b> Vota a uno. Si hay empate, no se va nadie.';
     if (s.current === api.me()) return s.impostor ? '<b>Te toca.</b> Suelta una pista que cuele.' : '<b>Te toca.</b> Ni tan clara que el impostor la pille, ni tan rara que sospechen de ti.';
     return `Le toca a <b>${name(s.current)}</b>`;
@@ -268,10 +299,19 @@ export default function createImpostorView(root, api) {
     shotOpen = true;
     phaseAt = api.hostNow();
     const mine = state.expelled === api.me();
+    const round = () => { $('.round').textContent = $('.round').textContent.replace(/veredicto$/i, (t) => (t[0] === 'V' ? 'Última bala' : 'última bala')); };
+    if (state.talk) {
+      const judge = !state.spectator && !state.impostor && !mine;
+      mid.querySelector('.veredicto')?.insertAdjacentHTML('beforeend', mine
+        ? '<p class="guia"><b>Te queda una bala.</b> Di en voz alta cuál crees que es la palabra. Si aciertas, ganas tú.</p>'
+        : `<p class="guia"><b>${name(state.expelled)}</b> tiene que decir en voz alta la palabra secreta. Si acierta, gana.</p>${judge ? '<div class="juicio"><button class="btn" data-talk="miss">Ha fallado</button><button class="btn" data-talk="hit">Ha acertado</button></div>' : ''}`);
+      round();
+      return;
+    }
     mid.querySelector('.veredicto')?.insertAdjacentHTML('beforeend', mine
       ? '<p class="guia"><b>Te queda una bala.</b> Si adivinas la palabra secreta, ganas tú.</p>'
       : `<p class="guia">Le queda una bala: si <b>${name(state.expelled)}</b> adivina la palabra, gana.</p>`);
-    $('.round').textContent = $('.round').textContent.replace(/veredicto$/i, (t) => (t[0] === 'V' ? 'Última bala' : 'última bala'));
+    round();
     paintForm();
   }
 
@@ -288,6 +328,7 @@ export default function createImpostorView(root, api) {
     if (!r.expelled) why = 'Hubo empate en la votación y nadie fue expulsado.';
     else if (!r.caught) why = r.expelled === api.me() ? 'Te echaron a ti, que eras inocente.' : `Echasteis a ${esc(api.playerName(r.expelled))}, que era inocente.`;
     else if (r.guessed) why = iAmImp ? 'Te pillaron, pero acertaste la palabra con tu última bala.' : 'Lo pillasteis, pero acertó la palabra con su última bala.';
+    else if (s.talk) why = iAmImp ? 'Tu última bala no era la palabra.' : 'Su última bala no era la palabra.';
     else why = r.shot ? `${iAmImp ? 'Tu' : 'Su'} última bala, «${esc(r.shot)}», no era la palabra.` : 'Se acabó el tiempo sin decir la palabra.';
     const ranking = Object.entries(s.scores).sort((a, b) => b[1] - a[1]);
     mid.innerHTML = `
@@ -299,7 +340,8 @@ export default function createImpostorView(root, api) {
         ${fichas(r.word, 0.55)}
         ${s.mode === 'camaleon' ? `<p class="muted">El impostor tenía <b>${esc(r.decoy)}</b></p>` : ''}
       </div>
-      ${s.rounds > 1 ? `<ol class="standings late" style="animation-delay:1.4s">${ranking.map(([p, sc], i) => `<li class="${p === api.me() ? 'me' : ''}"><span class="pos">${i + 1}</span>${api.avatarHTML(p)}<span class="grow">${name(p)}</span><b>${Number(sc) || 0}</b></li>`).join('')}</ol>` : ''}`;
+      ${s.rounds > 1 ? `<ol class="standings late" style="animation-delay:1.4s">${ranking.map(([p, sc], i) => `<li class="${p === api.me() ? 'me' : ''}"><span class="pos">${i + 1}</span>${api.avatarHTML(p)}<span class="grow">${name(p)}</span><b>${Number(sc) || 0}</b></li>`).join('')}</ol>` : ''}
+      ${s.talk && !s.spectator ? `<button class="btn btn-primary seguir" data-talk="next">${s.round < s.rounds ? 'Siguiente partida' : 'Ver el podio'}</button>` : ''}`;
     api.sfx.play(s.spectator ? 'reveal' : won ? 'win' : 'lose');
     [...r.word].slice(0, 14).forEach((_, i) => setTimeout(() => { if (run === scene) api.sfx.play('tile'); }, 600 + i * 55));
   }
@@ -308,6 +350,7 @@ export default function createImpostorView(root, api) {
 
   function paintForm() {
     const s = state;
+    if (s.talk) { form.hidden = true; return; }
     const mine = (s.phase === 'clues' && s.current === api.me()) || (s.phase === 'shot' && s.expelled === api.me() && shotOpen);
     const opening = mine && form.hidden;
     form.hidden = !mine;
@@ -320,6 +363,10 @@ export default function createImpostorView(root, api) {
 
   function paintSecret(s) {
     secret.hidden = s.phase !== 'clues' && s.phase !== 'vote';
+    if (s.talk && !s.spectator && secret.classList.contains('tapado')) { // boca abajo no se distingue al impostor
+      setHTML(secret, `${art('mascara-oro', 'mini')}<span><small>Tu carta, boca abajo</small><strong>Toca para verla</strong></span>${icon('eye')}`);
+      return;
+    }
     setHTML(secret, s.spectator ? `<span><small>Tema: ${esc(s.category)}</small><b>Estás mirando</b></span>`
       : s.impostor ? `${art('mascara-negra', 'mini')}<span><small>Tema: ${esc(s.category)}</small><b>Eres el impostor</b></span>${icon('eye')}`
       : `${topicIcon(s.categoryIcon)}<span><small>${esc(s.category)}</small><b>${esc(s.word)}</b></span>${icon('eye')}`);
@@ -340,6 +387,7 @@ export default function createImpostorView(root, api) {
     const judging = (s.phase === 'shot' && !shotOpen) || (s.phase === 'result' && !s.reveal.verdictSeen);
     const phaseName = judging ? 'veredicto' : { roles: 'reparto', clues: `pistas, vuelta ${s.lap} de ${s.laps}`, vote: 'votación', shot: 'última bala', result: 'resultado' }[s.phase] || '';
     $('.round').textContent = `${s.rounds > 1 ? `Partida ${s.round} de ${s.rounds}: ` : ''}${phaseName}`.replace(/^./, (c) => c.toUpperCase());
+    if (s.talk && phaseChanged) { clearTimeout(peekTimer); secret.classList.add('tapado'); }
     paintSecret(s);
 
     if (s.phase === 'roles') {
@@ -370,6 +418,6 @@ export default function createImpostorView(root, api) {
       if (r.ok) return;
       api.sfx.play('bad'); input.focus(); input.classList.remove('nope'); void input.offsetWidth; input.classList.add('nope');
     },
-    destroy() { scene++; cancelAnimationFrame(raf); stopTilt?.(); root.innerHTML = ''; },
+    destroy() { scene++; clearTimeout(peekTimer); cancelAnimationFrame(raf); stopTilt?.(); root.innerHTML = ''; },
   };
 }
