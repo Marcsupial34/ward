@@ -13,7 +13,7 @@ export default {
   id: 'regla',
   name: 'Regla Rara',
   icon: 'letters',
-  color: '#25b5c9',
+  color: '#b8326e',
   tagline: 'Una regla de letras («contiene BR», «acaba en O»…): la palabra más rara que la cumpla gana.',
   howTo: [
     "Sale una regla de letras: «contiene BR», «acaba en O», «sin la letra E»…",

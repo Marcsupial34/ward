@@ -12,7 +12,7 @@ export default {
   id: 'bomba',
   name: 'Bomba de Sílabas',
   icon: 'bomb',
-  color: '#ef6b6b',
+  color: '#dd3a26',
   tagline: 'Escribe una palabra con la sílaba antes de que explote. Nadie sabe cuándo.',
   howTo: [
     "La bomba pasa de jugador en jugador con una sílaba en el centro.",

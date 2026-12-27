@@ -11,7 +11,7 @@ export default {
   id: 'cadena',
   name: 'Cadena Mortal',
   icon: 'link',
-  color: '#e9b23f',
+  color: '#0b7d8f',
   tagline: 'Encadena palabras por la última letra o sílaba. Cada vuelta, una regla más.',
   howTo: [
     "Cada palabra tiene que empezar por la última letra (o sílaba) de la anterior.",

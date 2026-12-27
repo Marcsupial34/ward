@@ -4,17 +4,19 @@
 import { freshOrder, markUsed } from './recent.js';
 import { normalize } from '../lexicon.js';
 
-const ROLES_MS = 7000;
+const ROLES_MS = 12000; // incluye el reparto de cartas; acaba antes si todos pulsan «Lista»
 const CLUE_MS = 15000;
 const VOTE_MS = 25000;
 const SHOT_MS = 15000;
 const RESULT_MS = 10000;
+/** Lo que dura en pantalla el recuento de votos y el careo antes de que corra el reloj */
+export const verdictMs = (nVotes, expelled) => 1300 + nVotes * 260 + (expelled ? 5200 : 2300);
 
 export default {
   id: 'impostor',
   name: 'El Impostor',
   icon: 'mask',
-  color: '#2fbf8f',
+  color: '#0e8a5a',
   tagline: 'Todos tienen la palabra secreta… menos uno. Da pistas, vota y desenmascáralo.',
   howTo: [
     "Todos reciben la palabra secreta… menos el impostor.",
@@ -132,6 +134,7 @@ class ImpostorGame {
     this.turn = 0;
     this.votes = new Map();
     this.shot = null;
+    this.sawVerdict = false; // ya se enseñó el recuento (antes de la bala final)
     this.outcome = null;
     this.phase = 'roles';
     this.phaseEnd = now + ROLES_MS;
@@ -228,7 +231,8 @@ class ImpostorGame {
     for (const [voter, t] of this.votes) if (this.impostors.has(t)) this.stat(voter).goodVotes++;
     if (this.expelled && this.impostors.has(this.expelled) && this.isActive(this.expelled)) {
       this.phase = 'shot';
-      this.phaseEnd = now + SHOT_MS;
+      this.sawVerdict = true;
+      this.phaseEnd = now + verdictMs(this.votes.size, true) + SHOT_MS;
     } else this.finishRound(now);
   }
 
@@ -249,7 +253,8 @@ class ImpostorGame {
     }
     this.history.push({ round: this.round, word: this.secret.word, impostors: [...this.impostors], impWins });
     this.phase = 'result';
-    this.phaseEnd = now + RESULT_MS;
+    // si no hubo bala final, el recuento de votos se ve ahora
+    this.phaseEnd = now + RESULT_MS + (this.sawVerdict ? 0 : verdictMs(this.votes.size, !!this.expelled));
   }
 
   getStateForPlayer(pid) {
@@ -273,9 +278,9 @@ class ImpostorGame {
       else base.impostor = true;
     }
     if (this.phase === 'vote') { base.myVote = this.votes.get(pid) ?? null; base.voted = [...this.votes.keys()]; }
-    if (this.phase === 'shot') base.expelled = this.expelled;
+    if (this.phase === 'shot') { base.expelled = this.expelled; base.votes = Object.fromEntries(this.votes); }
     if (this.phase === 'result' || this.phase === 'over') {
-      base.reveal = { word: this.secret.word, decoy: this.secret.decoy, impostors: [...this.impostors], tally: this.tally || {}, votes: Object.fromEntries(this.votes), ...this.outcome };
+      base.reveal = { word: this.secret.word, decoy: this.secret.decoy, impostors: [...this.impostors], tally: this.tally || {}, votes: Object.fromEntries(this.votes), verdictSeen: this.sawVerdict, ...this.outcome };
     }
     return base;
   }

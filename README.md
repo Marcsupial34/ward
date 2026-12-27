@@ -19,6 +19,10 @@ Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas
 - Tiempo real con [PeerJS](https://peerjs.com) (WebRTC). El navegador del **anfitrión hace de servidor autoritativo**: lleva el reloj, valida las palabras, puntúa y decide qué ve cada jugador. Por eso el anfitrión no debe cerrar la pestaña.
 - `js/host.js` – la sala (jugadores, reconexión, cambio de juego). Pensada para moverse tal cual a un servidor (PartyKit / Node) más adelante.
 - `js/games/` – cada juego es un "cartucho" con la misma interfaz (`create`, `onAction`, `onTick`, `getStateForPlayer`, `getFinalResults`), más su vista en `*-view.js`. Añadir un juego = añadir dos archivos y registrarlos en `js/games/index.js` y `js/views.js`.
+- `css/style.css` – un solo archivo por secciones; los colores y curvas de movimiento están arriba, en `:root`. Tipografía Archivo (OFL), servida desde `fonts/`.
+- `img/arte/` – arte 3D propio (logo, portadas, bomba por capas, máscara, trofeo, iconos), generado con `scripts/arte3d/arte.py`.
+- `js/motion.js`, `js/particles.js` y `js/art.js` – animaciones, partículas (chispas, explosión, confeti) y uso del arte. Todo respeta «reducir movimiento».
+- `js/pwa.js` y `sw.js` – instalación como app; red primero y caché solo si no hay conexión.
 - `js/lexicon.js` – normalización (sin tildes, respetando la ñ), validación y rareza.
 - `scripts/temas.txt` – los temas de Rareza Extrema y sus respuestas, editables a mano. `scripts/build_temas.py` calcula la rareza de cada respuesta dentro de su tema y genera `data/temas.json`. Las palabras con doble sentido se corrigen al final del archivo (`@tema Palabra=rareza`).
 - `data/es.txt` – diccionario: primero las palabras ordenadas de más a menos frecuente, luego `#`, luego las válidas sin frecuencia (rarísimas). Se genera con `scripts/build_dict.py`.

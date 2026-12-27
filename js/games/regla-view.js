@@ -8,7 +8,7 @@ import { entryRow, playReveal, makeTicker, standingsHTML, STEP } from './fx.js';
 export default function createReglaView(root, api) {
   // api: { send(payload), me(), playerName(pid), hostNow() }
   root.innerHTML = `
-    <div class="arena" style="--accent:#25b5c9">
+    <div class="arena" style="--accent:#b8326e">
       <header class="arena-top">
         <div class="arena-meta"><span class="round"></span><span class="secs"></span></div>
         <div class="timer"><div class="timer-bar"></div></div>
