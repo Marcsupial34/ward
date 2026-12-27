@@ -1,11 +1,12 @@
 # Aword · juegos de palabras con amigos
 
-Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas, y cinco juegos:
+Prototipo jugable del "Proyecto Léxico": salas privadas por enlace, sin cuentas, y seis juegos:
 
 - **Rareza Extrema**: sale un tema (animales ovíparos, nombres de mujer, capitales…) y gana más quien diga la respuesta válida más rara. Si alguien dice la misma, ambas valen 0. Lo que no está en la lista se vota entre todos.
 - **Bomba de Sílabas**: os pasáis una bomba por turnos; escribe una palabra que contenga la sílaba antes de que explote (nadie sabe cuándo). Si te explota pierdes una vida; usar las 21 letras del panel da una vida extra.
 - **El Impostor**: todos reciben la palabra secreta menos el impostor (en modo Camaleón recibe una parecida sin saberlo). Dos vueltas de pistas de una palabra, votación y, si pilláis al impostor, bala final: si adivina la palabra, gana. Con «En persona» las pistas se dicen en voz alta y no se escribe nada: el móvil enseña la carta, marca el turno y recoge los votos. Palabras en `data/impostor.txt` (se lee tal cual, sin regenerar nada). En la sala, el anfitrión elige en un desplegable qué temas pueden salir (ilustraciones en `img/temas`, hechas con `scripts/iconos_temas`).
 - **Cadena Mortal**: cada palabra empieza por la última letra (o sílaba) de la anterior, y tu palabra fastidia al siguiente: desde la séptima letra, cada letra le quita medio segundo (3 como mucho), y si repites una letra tres veces se la prohíbes. La palabra dicha se ve en grande un momento y desaparece; solo queda la letra por la que toca empezar. Si se te acaba el tiempo pierdes una vida.
+- **Manos Vacías**: todos a la vez, con cinco letras cada uno. Sale una situación («algo que huele fatal») y te libras de una letra tocándola y escribiendo una respuesta que empiece por ella; si no llegas a tiempo o la mayoría dice «No vale», la recuperas y robas otra. A las tres respuestas cambia la situación. Cuando alguien se queda sin letras, los demás suman los rayos de las suyas; al llegar a 40, gana quien menos tenga. Situaciones en `data/situaciones.txt` (una por línea, se lee tal cual).
 - **Regla Rara**: sale una regla de letras («contiene BR», «empieza por E y acaba en O») y la palabra más rara que la cumpla gana.
 
 ## Cómo se juega

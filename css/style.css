@@ -1,6 +1,6 @@
 /* Aword. Dirección visual: gala de premios. Azul noche, marfil y oro; las letras son fichas
    físicas, los botones se hunden al pulsarlos y cada juego tiene su color.
-   Orden: base · piezas comunes · inicio · sala · partida · rareza/regla · bomba · impostor · cadena · resultados */
+   Orden: base · piezas comunes · inicio · sala · partida · rareza/regla · bomba · impostor · cadena · manos · resultados */
 
 @font-face { font-family: 'Archivo'; src: url('../fonts/archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 
@@ -511,6 +511,46 @@ canvas.fx.full { position: fixed; inset: 0; translate: none; z-index: 60; width:
 .seat { display: grid; justify-items: center; gap: 4px; padding: 13px 6px; border-radius: 18px; background: var(--noche-1); text-align: center; transition: background .3s, transform .35s var(--muelle); }
 .seat .avatar { width: 44px; height: 44px; font-size: 18px; } .seat .seat-name { background: none; }
 .seat.current { background: var(--noche-3); transform: scale(1.05); } .seat.current .avatar { outline: 3px solid var(--oro); outline-offset: 3px; } .seat.dead { opacity: .5; }
+
+/* ===== Manos Vacías ===== */
+.manos .soltar { min-height: 88px; display: grid; align-content: center; }
+.manos .answer input { text-transform: none; }
+.manos .feedback { min-height: 42px; display: grid; place-items: center; text-wrap: balance; }
+.ronda-manos { display: grid; gap: 16px; }
+.dichas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dicho { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 7px 8px 7px 10px; border-radius: 16px; background: var(--noche-2); }
+.dicho .ficha { font-size: 21px; text-transform: uppercase; }
+.dicho.libre { background: none; box-shadow: inset 0 0 0 1.5px var(--linea); }
+.dicho.nuevo { animation: sello .5s var(--salida) backwards; }
+.dicho-txt { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
+.dicho-txt b { font-size: 18px; font-weight: 800; overflow-wrap: anywhere; } .dicho-txt small { font-size: 13px; font-weight: 600; color: var(--apagado); }
+.dicho-txt .writing { justify-self: start; height: 22px; padding: 0; background: none; }
+.dicho.mal { min-height: 46px; opacity: .65; } .dicho.mal b { text-decoration: line-through; color: #ff9a85; } .dicho.mal .ficha { font-size: 15px; }
+.van { flex: none; font-size: 13px; font-weight: 700; color: #ff9a85; padding-right: 4px; }
+.no-vale { flex: none; min-height: 44px; padding: 0 13px; border: 0; border-radius: 12px; background: var(--noche-3); font-size: 14px; font-weight: 700; }
+.no-vale.on { background: var(--lacre-2); color: #fff; }
+.no-vale:active { transform: scale(.94); }
+.mi-mano { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; min-height: 92px; align-items: center; }
+.naipe { display: grid; justify-items: center; gap: 11px; padding: 0; border: 0; background: none; touch-action: manipulation; transition: transform .2s var(--muelle), opacity .2s; }
+.naipe .ficha { font-size: min(36px, calc((min(100vw, 560px) - 32px) / var(--n, 5) / 1.62 - 5.5px)); text-transform: uppercase; }
+.naipe:active { transform: translateY(4px); }
+.naipe.suelta { transform: translateY(-14px); opacity: .35; }
+.naipe.robada { animation: aterriza .7s var(--muelle) backwards; --g: 18deg; }
+.quieta .naipe { opacity: .55; cursor: default; }
+.rayos { display: flex; height: 14px; color: var(--oro); }
+.rayos .ic { width: 14px; height: 14px; fill: currentColor; stroke-width: 1; margin: 0 -1px; }
+.paso { min-height: 44px; font-size: 15px; } .paso[aria-pressed="true"] { --cara: var(--marfil); --canto: var(--marfil-3); --tx: var(--tinta); }
+.abanico { display: flex; justify-content: center; min-height: 18px; padding-left: 5px; }
+.abanico i { width: 12px; height: 17px; margin-left: -5px; border-radius: 3px; background: linear-gradient(170deg, #fffaf0, #e6d5ab); box-shadow: 0 0 0 1px var(--noche-1), 0 2px 0 1px #bfa975; }
+.recuento { display: grid; gap: 16px; }
+.cuentas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cuenta { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 18px; background: var(--noche-2); animation: volteo .55s var(--salida) backwards; }
+.cuenta.yo { box-shadow: inset 0 0 0 2px var(--oro); }
+.cuenta .avatar { width: 42px; height: 42px; font-size: 17px; }
+.cuenta-txt { flex: 1; min-width: 0; display: grid; gap: 5px; } .cuenta-txt > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 750; }
+.restos { display: flex; flex-wrap: wrap; gap: 5px 3px; } .restos .ficha { font-size: 13px; text-transform: uppercase; } .restos small { color: var(--menta); font-size: 14px; font-weight: 650; }
+.suma { font-weight: 750; color: #ff9a85; font-variant-numeric: tabular-nums; }
+.total { display: grid; justify-items: end; min-width: 44px; line-height: 1.1; } .total b { font-size: 24px; font-weight: 850; font-variant-numeric: tabular-nums; } .total small { font-size: 12px; color: var(--apagado); white-space: nowrap; }
 
 /* ===== Resultados ===== */
 .results { display: grid; gap: 18px; }

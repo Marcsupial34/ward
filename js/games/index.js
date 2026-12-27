@@ -17,6 +17,7 @@ import regla from './regla.js';
 import bomba from './bomba.js';
 import impostor from './impostor.js';
 import cadena from './cadena.js';
+import manos from './manos.js';
 
 const soon = (id, name, icon, color, tagline, players, duration) =>
   ({ id, name, icon, color, tagline, players, duration, available: false, configSchema: [] });
@@ -26,6 +27,7 @@ export const GAMES = [
   bomba,
   impostor,
   cadena,
+  manos,
   soon('conexion', 'Conexión Única', 'puzzle', '#4f8ff0', 'Da pistas únicas: las repetidas se cancelan.', '3–10', '~5 min'),
   regla,
 ];

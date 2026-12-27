@@ -99,15 +99,16 @@ async function createRoom() {
     const lexP = loadLexicon('data/es.txt');
     const temasP = fetch('data/temas.json').then((r) => r.json());
     const impP = fetch('data/impostor.txt').then((r) => r.text());
+    const sitP = fetch('data/situaciones.txt').then((r) => r.text());
     let opened = null;
     for (let i = 0; i < 6 && !opened; i++) {
       try { opened = await openHost(randomCode(), onIncoming); } catch (e) { if (e.message !== 'taken') throw e; }
     }
     if (!opened) throw new Error('No se pudo reservar un código');
-    const [lexicon, temas, impostor] = await Promise.all([lexP, temasP, impP]);
+    const [lexicon, temas, impostor, situaciones] = await Promise.all([lexP, temasP, impP, sitP]);
     S.code = opened.code;
     S.peer = opened.peer;
-    S.host = new RoomHost({ code: S.code, resources: { lexicon, temas, impostor }, send: hostSend });
+    S.host = new RoomHost({ code: S.code, resources: { lexicon, temas, impostor, situaciones }, send: hostSend });
     S.you = S.host.join(S.token, S.name, S.avatar).pid;
     S.host.broadcast();
     setInterval(() => S.host.tick(), 150);
@@ -541,7 +542,7 @@ function renderResults() {
   const solo = res.ranking.length < 2;
   screen.innerHTML = `
     <div class="results" style="--accent:${g.color}">
-      ${winner ? `<div class="ganador">${art('trofeo')}<h2>${winner === S.you ? '¡Has ganado!' : `Gana ${esc(playerName(winner))}`}</h2><p>${esc(g.name)}</p></div>` : `<h2 class="center">${esc(g.name)}</h2>`}
+      ${winner ? `<div class="ganador">${art('trofeo')}<h2>${winner === S.you ? '¡Has ganado!' : `Gana ${esc(playerName(winner))}`}</h2><p>${esc(g.name)}${res.note ? `. ${esc(res.note)}` : ''}</p></div>` : `<h2 class="center">${esc(g.name)}</h2>`}
       ${solo ? '' : `<div class="podium">${order.map((e) => {
         const place = res.ranking.indexOf(e) + 1;
         return `<div class="step place-${place}">${avatarHTML(e.pid)}<span class="pname">${esc(playerName(e.pid))}</span><span class="pscore"><b data-count="${Number(e.score) || 0}">0</b>${res.scoreLabel ? ' ' + esc(res.scoreLabel) : ''}</span><div class="block">${place}</div></div>`;
