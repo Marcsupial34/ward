@@ -5,7 +5,7 @@ const changed = () => listeners.forEach((f) => f());
 
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; changed(); });
 window.addEventListener('appinstalled', () => { prompt = null; changed(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* sin modo sin conexión */ });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* sin modo sin conexión */ });
 
 const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

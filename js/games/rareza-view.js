@@ -1,6 +1,6 @@
 // Vista de Rareza Extrema por temas (lado jugador).
 import { normalize } from '../lexicon.js';
-import { h, esc } from '../ui.js';
+import { esc } from '../ui.js';
 import { icon, hearts } from '../icons.js';
 import { entryRow, playReveal, makeTicker, standingsHTML, STEP } from './fx.js';
 
@@ -170,7 +170,6 @@ function renderReveal(s, api) {
     <ul class="entries">${rows}${empty}</ul>
     ${best ? `<div class="highlight late" style="animation-delay:${after}s">${icon('gem', 'mk gem')} La más rara: <b>${esc(best.word)}</b> <span class="muted">(${Number(best.rarity) || 0}/100)</span></div>` : `<div class="highlight late" style="animation-delay:${after}s">Nadie puntuó esta ronda</div>`}
     <div class="late" style="animation-delay:${after}s">${legend}
-    ${r.ideas.length ? `<p class="ideas">${icon('bulb', 'mk')} Nadie dijo: ${r.ideas.map((i) => h`<b>${i.word}</b> (${String(i.rarity)})`).join(', ')}</p>` : ''}
     <h3 class="sub">Clasificación</h3>
     <ol class="standings">${standingsHTML(s.scores, api)}</ol></div>`;
 }
