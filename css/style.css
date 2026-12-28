@@ -513,9 +513,10 @@ canvas.fx.full { position: fixed; inset: 0; translate: none; z-index: 60; width:
 .seat.current { background: var(--noche-3); transform: scale(1.05); } .seat.current .avatar { outline: 3px solid var(--oro); outline-offset: 3px; } .seat.dead { opacity: .5; }
 
 /* ===== Manos Vacías ===== */
-.manos .soltar { min-height: 88px; display: grid; align-content: center; }
+.manos .soltar { display: grid; gap: 12px; }
+.manos .rule { margin-bottom: 12px; }
 .manos .answer input { text-transform: none; }
-.manos .feedback { min-height: 42px; display: grid; place-items: center; text-wrap: balance; }
+.manos .feedback { min-height: 24px; margin-top: -4px; display: grid; place-items: center; text-wrap: balance; }
 .ronda-manos { display: grid; gap: 16px; }
 .dichas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .dicho { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 7px 8px 7px 10px; border-radius: 16px; background: var(--noche-2); }
@@ -524,19 +525,32 @@ canvas.fx.full { position: fixed; inset: 0; translate: none; z-index: 60; width:
 .dicho.nuevo { animation: sello .5s var(--salida) backwards; }
 .dicho-txt { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
 .dicho-txt b { font-size: 18px; font-weight: 800; overflow-wrap: anywhere; } .dicho-txt small { font-size: 13px; font-weight: 600; color: var(--apagado); }
-.dicho-txt .writing { justify-self: start; height: 22px; padding: 0; background: none; }
 .dicho.mal { min-height: 46px; opacity: .65; } .dicho.mal b { text-decoration: line-through; color: #ff9a85; } .dicho.mal .ficha { font-size: 15px; }
 .van { flex: none; font-size: 13px; font-weight: 700; color: #ff9a85; padding-right: 4px; }
 .no-vale { flex: none; min-height: 44px; padding: 0 13px; border: 0; border-radius: 12px; background: var(--noche-3); font-size: 14px; font-weight: 700; }
 .no-vale.on { background: var(--lacre-2); color: #fff; }
 .no-vale:active { transform: scale(.94); }
-.mi-mano { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; min-height: 92px; align-items: center; }
+.mi-mano { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; min-height: 87px; align-items: center; }
 .naipe { display: grid; justify-items: center; gap: 11px; padding: 0; border: 0; background: none; touch-action: manipulation; transition: transform .2s var(--muelle), opacity .2s; }
-.naipe .ficha { font-size: min(36px, calc((min(100vw, 560px) - 32px) / var(--n, 5) / 1.62 - 5.5px)); text-transform: uppercase; }
+.naipe .ficha { font-size: min(36px, 9.6vw); text-transform: uppercase; }
 .naipe:active { transform: translateY(4px); }
-.naipe.suelta { transform: translateY(-14px); opacity: .35; }
-.naipe.robada { animation: aterriza .7s var(--muelle) backwards; --g: 18deg; }
+.naipe .ficha { transition: background .15s, box-shadow .15s; }
+.naipe.elegida { transform: translateY(-5px) scale(1.06); }
+.naipe.elegida .ficha { background: linear-gradient(#ffd668, #ffb51a); box-shadow: inset 0 .05em 0 #fff3cf, 0 .13em 0 var(--oro-2), 0 0 0 3px var(--marfil), 0 .4em .6em rgba(4,8,28,.5); }
+.naipe.vuelve { animation: aterriza .7s var(--muelle) backwards; --g: 18deg; }
 .quieta .naipe { opacity: .55; cursor: default; }
+/* con el teclado del móvil abierto queda poca altura: se aprieta todo para ver también las respuestas */
+@media (max-height: 560px) {
+  body:has(.manos .answer-input:focus) :is(#topbar, #reactions, .paso) { display: none !important; }
+  .manos:has(.answer-input:focus) {
+    .arena-top { top: 0; padding-block: 4px 6px; margin-top: calc(-14px - env(safe-area-inset-top)); }
+    .arena-meta { font-size: 13px; } .timer { height: 6px; margin: 3px 0 6px; }
+    .rule { font-size: 21px; margin: 0 0 6px; } .soltar { gap: 6px; } .feedback { min-height: 20px; margin: 0; font-size: 13px; }
+    .mi-mano { min-height: 0; } .naipe { gap: 6px; } .naipe .ficha { font-size: 27px; } .rayos, .rayos .ic { height: 10px; }
+    .answer :is(input, .btn) { min-height: 44px; }
+    .dichas { gap: 5px; } .dicho { min-height: 46px; padding-block: 1px; } .dicho .ficha { font-size: 17px; } .dicho-txt b { font-size: 16px; }
+  }
+}
 .rayos { display: flex; height: 14px; color: var(--oro); }
 .rayos .ic { width: 14px; height: 14px; fill: currentColor; stroke-width: 1; margin: 0 -1px; }
 .paso { min-height: 44px; font-size: 15px; } .paso[aria-pressed="true"] { --cara: var(--marfil); --canto: var(--marfil-3); --tx: var(--tinta); }
