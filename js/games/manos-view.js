@@ -1,7 +1,9 @@
-// Vista de Manos Vacías (lado jugador): la situación arriba, las tres respuestas en medio y mi mano abajo.
+// Vista de Manos Vacías (lado jugador): la situación, mi mano y la respuesta arriba
+// (siempre a la vista aunque salga el teclado) y debajo las respuestas de todos.
 import { h, esc } from '../ui.js';
 import { icon } from '../icons.js';
 import { anim, shake, setHTML, SPRING } from '../motion.js';
+import { normalize } from '../lexicon.js';
 import { answerKey, bolts } from './manos.js';
 import { makeTicker, countUp, STEP } from './fx.js';
 
@@ -16,9 +18,10 @@ export default function createManosView(root, api) {
         <div class="timer"><div class="timer-bar"></div></div>
         <div class="rule"></div>
         <div class="soltar">
-          <form class="answer" autocomplete="off" hidden>
+          <div class="mi-mano" role="group" aria-label="Tus letras"></div>
+          <form class="answer" autocomplete="off">
             <input class="answer-input" maxlength="40" autocomplete="off" autocorrect="off"
-              autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-label="Tu respuesta" />
+              autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="Elige una letra…" aria-label="Tu respuesta" />
             <button class="btn btn-primary" type="submit">Soltar</button>
           </form>
           <div class="feedback" aria-live="polite"></div>
@@ -26,7 +29,6 @@ export default function createManosView(root, api) {
       </header>
       <section class="ronda-manos">
         <ul class="dichas"></ul>
-        <div class="mi-mano" role="group" aria-label="Tus letras"></div>
         <button class="btn paso" type="button"></button>
       </section>
       <section class="recuento" hidden></section>
@@ -37,8 +39,8 @@ export default function createManosView(root, api) {
   const handEl = $('.mi-mano'), list = $('.dichas'), rule = $('.rule');
   const tick = makeTicker(api.sfx, 3);
   let state = null, raf = 0;
-  let wanted = null; // letra que acabo de tocar, hasta que el anfitrión conteste
-  let writing = null, lastEvent = null, lastSituation = 0, lastPhase = '', lastHand = [], seenPlays = new Set();
+  let chosen = null; // letra marcada: solo está en mi pantalla y se cambia cuando quiera
+  let lastEvent = null, lastSituation = 0, lastPhase = '', lastHand = [], seenPlays = new Set();
   let noteTimer = 0, timers = [];
 
   scrollTo(0, 0); // si no, la primera respuesta queda debajo de la cabecera al venir de la sala
@@ -46,43 +48,55 @@ export default function createManosView(root, api) {
   const mine = (pid) => pid === api.me();
   function say(msg, kind = '') { clearTimeout(noteTimer); noteTimer = 0; feedback.textContent = msg; feedback.className = 'feedback ' + kind; }
   /** Aviso que se borra solo y deja paso a la ayuda de siempre */
-  function note(msg, kind) { say(msg, kind); noteTimer = setTimeout(() => { noteTimer = 0; if (!writing && !wanted) hint(); }, 3200); }
+  function note(msg, kind) { say(msg, kind); noteTimer = setTimeout(() => { noteTimer = 0; hint(); }, 3200); }
   function hint() {
     const s = state;
-    if (!s || writing || wanted) return say('');
-    if (s.phase === 'play') say(s.plays.filter((p) => !p.rejected).length + s.writing.length >= s.answers ? 'No quedan huecos: atento por si se libera uno' : 'Toca una letra y responde', 'hint');
+    if (!s) return;
+    if (s.phase === 'play') say(chosen ? `Escribe algo que empiece por ${chosen.toUpperCase()}` : 'Elige una letra y responde', 'hint');
     else if (s.phase === 'settle') say(s.lastCard ? (mine(s.lastCard) ? 'Te has quedado sin letras. ¿Te lo dejan pasar?' : `${api.playerName(s.lastCard)} se ha quedado sin letras. ¿Valen sus respuestas?`) : 'Tres respuestas. ¿Valen todas?', 'hint');
     else say('');
   }
 
-  function openForm(letter) {
-    form.hidden = false;
-    input.value = '';
-    input.placeholder = `${letter.toUpperCase()}…`;
-    input.focus({ preventScroll: true }); // dentro del toque: si no, iOS no saca el teclado
-    say(`Escribe algo que empiece por ${letter.toUpperCase()}`, 'hint');
+  /** Marca una letra (o ninguna). No compromete a nada */
+  function choose(letter) {
+    const changed = letter !== chosen;
+    chosen = letter;
+    for (const b of handEl.querySelectorAll('[data-letter]')) {
+      const on = b.dataset.letter === letter;
+      b.classList.toggle('elegida', on);
+      b.setAttribute('aria-pressed', on);
+    }
+    input.placeholder = letter ? `${letter.toUpperCase()}…` : 'Elige una letra…';
+    if (changed && !noteTimer) hint();
   }
-  function closeForm() { form.hidden = true; input.value = ''; input.blur(); }
+  const typedLetter = () => answerKey(input.value)[0] ?? null;
 
   for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => { e.preventDefault(); say('Aquí se teclea: pegar no está permitido', 'bad'); });
 
+  // tocar una letra o «No vale» no quita el foco al texto: si no, el teclado del móvil se cerraría a cada toque
+  for (const el of [handEl, list]) el.addEventListener('mousedown', (e) => e.preventDefault());
   handEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-letter]');
-    if (!b || !state || state.phase !== 'play' || writing || wanted) return;
-    wanted = b.dataset.letter;
-    b.classList.add('suelta');
+    if (!b || state?.phase !== 'play') return;
+    const letter = b.dataset.letter === chosen ? null : b.dataset.letter;
     api.sfx.play('tile');
-    openForm(wanted);
-    api.send({ type: 'claim', letter: wanted });
+    if (typedLetter() !== letter) input.value = '';
+    choose(letter);
+    if (letter) input.focus({ preventScroll: true }); // dentro del toque: si no, iOS no saca el teclado
+  });
+  // si lo que escribo empieza por otra de mis letras, la marca la sigue («el» puede ser un artículo: espera)
+  input.addEventListener('input', () => {
+    const l = typedLetter();
+    if (l && l !== chosen && state?.hand.includes(l) && !/^(e|l|u|el|la|lo|los|las|un|una|uno|unos|unas)$/.test(normalize(input.value))) choose(l);
+    else if (feedback.classList.contains('bad')) hint();
   });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const letter = writing ?? wanted;
-    if (!letter) return;
+    if (state?.phase !== 'play') return;
     const key = answerKey(input.value);
-    if (key.length < 2) return reject('Escribe algo más');
-    if (key[0] !== letter) return reject(`Tiene que empezar por ${letter.toUpperCase()}`);
-    api.send({ type: 'answer', word: input.value });
+    if (key.length < 2) return reject(chosen ? 'Escribe algo más' : 'Elige una letra y responde');
+    if (!state.hand.includes(key[0])) return reject(`No tienes la ${key[0].toUpperCase()}`);
+    api.send({ type: 'answer', word: input.value, situationNo: state.situationNo });
   });
   list.addEventListener('click', (e) => {
     const b = e.target.closest('[data-no]');
@@ -102,13 +116,13 @@ export default function createManosView(root, api) {
     const bar = $('.timer-bar'), secs = $('.secs'), now = api.hostNow();
     if (s.phase === 'intro') { bar.style.width = '100%'; bar.classList.remove('urgent'); secs.textContent = ''; return; }
     if (!s.end) return;
-    const end = s.claim ? s.claim.until : s.end, total = s.claim ? s.claim.ms : s.end - s.start;
-    const left = Math.min(total, Math.max(0, end - now));
+    const total = s.end - s.start;
+    const left = Math.min(total, Math.max(0, s.end - now));
     bar.style.width = `${(left / total) * 100}%`;
-    bar.classList.toggle('urgent', !!s.claim || (s.phase === 'play' && left < 5000));
-    secs.textContent = s.phase === 'play' ? (s.claim ? `${Math.ceil(left / 1000)} s para responder` : `${Math.ceil(left / 1000)} s`)
+    bar.classList.toggle('urgent', s.phase === 'play' && left < 5000);
+    secs.textContent = s.phase === 'play' ? `${Math.ceil(left / 1000)} s`
       : s.phase === 'score' ? (s.last ? 'Resultados…' : `Siguiente ronda en ${Math.ceil(left / 1000)}`) : '';
-    if (s.claim) tick(left);
+    if (s.phase === 'play') tick(left);
   }
   raf = requestAnimationFrame(loop);
 
@@ -124,7 +138,6 @@ export default function createManosView(root, api) {
 
   function paintTable(s) {
     const rows = s.plays.filter((p) => !p.rejected).map(playRow);
-    for (const w of s.writing) rows.push(`<li class="dicho pensando">${ficha(w.letter)}<span class="dicho-txt"><b class="writing"><i></i><i></i><i></i></b><small>${mine(w.pid) ? 'Tú' : esc(api.playerName(w.pid))}</small></span></li>`);
     while (rows.length < s.answers) rows.push('<li class="dicho libre"></li>');
     setHTML(list, rows.concat(s.plays.filter((p) => p.rejected).map(playRow)).join(''));
     for (const p of s.plays) seenPlays.add(p.id);
@@ -132,11 +145,11 @@ export default function createManosView(root, api) {
 
   function paintHand(s) {
     const letters = [...s.hand].sort((a, b) => a.localeCompare(b, 'es'));
-    setHTML(handEl, letters.map((l) => `<button type="button" class="naipe ${s.phase !== 'intro' && !lastHand.includes(l) ? 'robada' : ''}" data-letter="${l}" aria-label="${l.toUpperCase()}, ${bolts(l)} ${bolts(l) === 1 ? 'rayo' : 'rayos'}">${ficha(l)}${rayos(l)}</button>`).join('')
+    setHTML(handEl, letters.map((l) => `<button type="button" class="naipe ${s.phase !== 'intro' && !lastHand.includes(l) ? 'vuelve' : ''}" data-letter="${l}" aria-label="${l.toUpperCase()}, ${bolts(l)} ${bolts(l) === 1 ? 'rayo' : 'rayos'}">${ficha(l)}${rayos(l)}</button>`).join('')
       || (s.phase === 'settle' || s.phase === 'play' ? '<p class="muted">Sin letras</p>' : ''));
-    handEl.style.setProperty('--n', Math.min(7, Math.max(5, letters.length)));
-    lastHand = s.claim ? [...s.hand, s.claim.letter] : [...s.hand];
-    handEl.classList.toggle('quieta', s.phase !== 'play' || !!s.claim);
+    lastHand = [...s.hand];
+    handEl.classList.toggle('quieta', s.phase !== 'play');
+    choose(s.hand.includes(chosen) ? chosen : null);
   }
 
   function paintTally(s) {
@@ -155,8 +168,7 @@ export default function createManosView(root, api) {
 
   function showEvent(e) {
     const own = mine(e.pid), L = e.letter.toUpperCase();
-    if (e.kind === 'late') note(own ? `No has llegado: recuperas la ${L} y robas otra` : `${api.playerName(e.pid)} se queda en blanco con la ${L} y roba otra`, own ? 'bad' : 'hint');
-    else note(own ? `«${e.word}» no vale: recuperas la ${L} y robas otra` : `«${e.word}» no vale: ${api.playerName(e.pid)} recupera la ${L} y roba otra`, own ? 'bad' : 'hint');
+    note(own ? `«${e.word}» no vale: recuperas la ${L}` : `«${e.word}» no vale: ${api.playerName(e.pid)} recupera la ${L}`, own ? 'bad' : 'hint');
     api.sfx.play(own ? 'bad' : 'clash');
     if (own) shake(handEl, 10, 450);
   }
@@ -168,12 +180,6 @@ export default function createManosView(root, api) {
     lastPhase = s.phase;
     $('.round').textContent = `Ronda ${s.round}`;
 
-    // lo que he soltado: manda el anfitrión, pero la letra tocada espera su respuesta
-    const now = s.claim?.letter ?? null;
-    if (now) { wanted = null; if (form.hidden) openForm(now); }
-    else if (writing || (wanted && s.phase !== 'play')) { wanted = null; closeForm(); say(''); }
-    writing = now;
-
     const scoring = s.phase === 'score' || s.phase === 'over';
     $('.ronda-manos').hidden = scoring;
     $('.table').hidden = scoring;
@@ -184,6 +190,8 @@ export default function createManosView(root, api) {
     else if (scoring) setHTML(rule, 'Recuento');
     else if (s.situationNo !== lastSituation) {
       lastSituation = s.situationNo;
+      input.value = ''; // lo que estuviera a medias era para la anterior
+      chosen = null;
       setHTML(rule, h`${s.situation}`);
       anim(rule, [{ transform: 'perspective(600px) rotateX(-90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: SPRING });
       if (!first) api.sfx.play('flip');
@@ -192,6 +200,10 @@ export default function createManosView(root, api) {
     if (s.plays.some((p) => !seenPlays.has(p.id))) api.sfx.play('stamp');
     paintTable(s);
     paintHand(s);
+    form.hidden = s.phase === 'intro';
+    input.readOnly = s.phase !== 'play' || !s.hand.length; // de solo lectura y no desactivado: el teclado sigue abierto entre situaciones
+    form.querySelector('button').disabled = input.readOnly;
+    if (phaseChanged && scoring) input.blur();
     if (phaseChanged && s.phase === 'intro') api.sfx.play('deal');
     if (phaseChanged && s.phase === 'score') paintTally(s);
 
@@ -201,22 +213,22 @@ export default function createManosView(root, api) {
     setHTML(pass, `${icon('repeat')} No se me ocurre nada${passed ? ` (${passed} de ${s.voters})` : ''}`);
 
     if (s.event && s.event.n !== lastEvent) { if (!first) showEvent(s.event); lastEvent = s.event.n; }
-    else if (!writing && !wanted && !noteTimer) hint();
+    else if (!noteTimer && !feedback.classList.contains('bad')) hint();
 
     setHTML($('.table'), s.players.map((p) => `
       <div class="seat ${mine(p.pid) ? 'me' : ''}">
         ${api.avatarHTML(p.pid)}
         <span class="seat-name">${mine(p.pid) ? 'Tú' : esc(api.playerName(p.pid))}${api.isAway(p.pid) ? icon('eye', 'mk away') : ''}</span>
         <span class="abanico" role="img" aria-label="${p.cards} letras">${'<i></i>'.repeat(Math.min(p.cards, 10))}</span>
-        <small class="muted">${p.total} puntos</small>
+        <small class="muted">${p.total} ${p.total === 1 ? 'rayo' : 'rayos'}</small>
       </div>`).join(''));
   }
 
   return {
     update,
     reply(r) {
-      if (r.ok) { api.sfx.play('good'); return; }
-      if (r.code === 'claim') { wanted = null; closeForm(); handEl.querySelector('.suelta')?.classList.remove('suelta'); api.sfx.play('bad'); return note(r.msg, 'bad'); }
+      if (r.ok) { input.value = ''; choose(null); api.sfx.play('good'); return; }
+      if (r.code === 'late') { api.sfx.play('bad'); return note(r.msg, 'bad'); }
       reject(r.msg);
     },
     destroy() { cancelAnimationFrame(raf); clearTimeout(noteTimer); timers.forEach(clearTimeout); root.innerHTML = ''; },
