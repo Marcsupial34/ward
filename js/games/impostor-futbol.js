@@ -17,6 +17,7 @@ export default {
   tagline: 'Un equipo o un jugador que todos conocen… menos uno. Píllalo.',
   howTo: [
     'Todos reciben el mismo equipo o jugador… menos el impostor.',
+    '¿Un nombre que no conoces? Al ver tu carta puedes saltarlo: se reparte otro y nadie sabe quién lo pidió.',
     'Por turnos, cada uno da una pista de una palabra. El impostor disimula.',
     'Después votáis a quién creéis que es el impostor.',
     'Si lo pilláis, aún puede ganar si adivina el equipo o el jugador. Con el apellido vale.',
@@ -41,7 +42,7 @@ export default {
     const { kind, level } = ctx.config;
     const all = parseFootball(ctx.futbol);
     const words = all.filter((w) => w.level === LEVELS[level] && (kind === 3 || w.kind === kind));
-    return new ImpostorGame(ctx, words, { recent: 'impostor-futbol', matches: (guess, secret) => matchesFootball(guess, secret, all) });
+    return new ImpostorGame(ctx, words, { recent: 'impostor-futbol', skip: true, matches: (guess, secret) => matchesFootball(guess, secret, all) });
   },
 };
 

@@ -426,6 +426,7 @@ canvas.fx.full { position: fixed; inset: 0; translate: none; z-index: 60; width:
 .frente.malo b { color: #b3200c; }
 .reparto .pie { min-height: 78px; display: grid; gap: 12px; justify-items: center; text-align: center; max-width: 23em; }
 .reparto .btn { width: 240px; }
+.reparto .saltar { min-height: 44px; }
 .reparto .pie p { min-height: 3em; }
 
 .clue-table { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

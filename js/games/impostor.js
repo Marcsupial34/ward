@@ -90,12 +90,15 @@ export class ImpostorGame {
   /**
    * ctx: { config, now, activePlayerIds() }
    * words: [{ cat, icon, word, decoy, aliases? }]; aliases = otras formas de decir la palabra
-   * opts.recent: nombre de la lista de palabras ya salidas; opts.matches: si la bala final acierta
+   * opts.recent: nombre de la lista de palabras ya salidas; opts.matches: si la bala final acierta;
+   * opts.skip: durante el reparto cualquiera puede saltar la palabra y se reparte de nuevo
    */
   constructor(ctx, words, opts = {}) {
     this.ctx = ctx;
     this.words = words;
     this.recent = opts.recent || 'impostor';
+    this.canSkip = !!opts.skip;
+    this.dealId = 0; // cambia en cada reparto, también al saltar una palabra
     this.matches = opts.matches || ((guess, secret) => matches(guess, secret.word));
     this.mode = ctx.config.mode === 2 ? 'camaleon' : 'clasico';
     this.rounds = ctx.config.rounds;
@@ -134,6 +137,12 @@ export class ImpostorGame {
 
   startRound(now) {
     this.round++;
+    this.skipped = false;
+    this.deal(now);
+  }
+
+  deal(now) {
+    this.dealId++;
     const pick = this.words[this.deck[(this.round - 1) % this.deck.length]];
     this.secret = { ...pick, decoy: pick.decoy || this.similarWord(pick) };
     markUsed(this.recent, [pick.word], 500);
@@ -156,6 +165,17 @@ export class ImpostorGame {
     this.phase = 'roles';
     this.ready = null;
     this.phaseEnd = now + (this.talk ? TALK_ROLES_MS : ROLES_MS);
+  }
+
+  /** Cambia la palabra de esta partida por otra que no haya salido (del mismo tema si queda) y reparte */
+  skipWord(now) {
+    const used = new Set(this.deck.map((i) => this.words[i].word));
+    const free = freshOrder(this.recent, [...this.words.keys()], (k) => this.words[k].word).filter((i) => !used.has(this.words[i].word));
+    if (!free.length) return false;
+    this.deck[(this.round - 1) % this.deck.length] = free.find((i) => this.words[i].cat === this.secret.cat) ?? free[0];
+    this.skipped = true;
+    this.deal(now);
+    return true;
   }
 
   /** Palabra para el impostor camaleón cuando el tema no trae pareja: otra del mismo tema */
@@ -204,6 +224,10 @@ export class ImpostorGame {
       this.shot = String(payload.text || '').trim().slice(0, 40);
       this.finishRound(now);
       return { changed: true };
+    }
+    // no se dice quién lo pide; deal evita saltar dos veces si dos pulsan a la vez
+    if (payload?.type === 'skip' && this.canSkip && this.phase === 'roles') {
+      return { changed: this.players.includes(pid) && payload.deal === this.dealId && this.skipWord(now) };
     }
     if (payload?.type === 'ready' && this.phase === 'roles') {
       this.ready = this.ready || new Set();
@@ -317,6 +341,7 @@ export class ImpostorGame {
       category: this.secret.cat, categoryIcon: this.secret.icon,
       nImpostors: this.impostors.size,
       spectator: !playing,
+      deal: this.dealId, canSkip: this.canSkip && this.phase === 'roles', skipped: this.skipped,
     };
     // El secreto: los ciudadanos ven la palabra; el impostor clásico solo sabe que lo es;
     // en Camaleón el impostor recibe una palabra parecida y no sabe que es distinta.

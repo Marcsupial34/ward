@@ -72,6 +72,8 @@ export default function createImpostorView(root, api, accent = '#0e8a5a') {
     if (v && state?.phase === 'vote') { api.send({ type: 'vote', target: v.dataset.vote }); api.sfx.play('stamp'); }
     const rb = e.target.closest('.ready-btn');
     if (rb) { api.send({ type: 'ready' }); rb.disabled = true; rb.textContent = 'Esperando al resto'; api.sfx.play('click'); }
+    const sk = e.target.closest('.saltar');
+    if (sk) { sk.disabled = true; api.sfx.play('click'); api.send({ type: 'skip', deal: Number(sk.dataset.deal) }); }
     const act = e.target.closest('[data-talk]');
     if (act && !act.disabled) {
       act.disabled = true;
@@ -123,6 +125,7 @@ export default function createImpostorView(root, api, accent = '#0e8a5a') {
     if (open && c.isConnected) {
       if (!c.dataset.seen) { c.dataset.seen = '1'; api.sfx.play('tile'); }
       const rb = mid.querySelector('.ready-btn'); if (rb) rb.hidden = false;
+      const sk = mid.querySelector('.saltar'); if (sk) sk.hidden = false;
       const pie = mid.querySelector('.pie p');
       if (pie) pie.innerHTML = state.impostor ? 'No sabes la palabra. Escucha las pistas y disimula.'
         : state.mode === 'camaleon' ? 'Memorízala. Alguien tiene otra parecida y no lo sabe. Puedes ser tú.' : 'Memorízala. Hay alguien que no la tiene.';
@@ -138,7 +141,7 @@ export default function createImpostorView(root, api, accent = '#0e8a5a') {
         <div class="corro">${s.players.map((p) => `<span data-p="${esc(p)}">${api.avatarHTML(p)}</span>`).join('')}</div>
         ${s.spectator ? '<p class="guia">Estás mirando: entras en la siguiente partida.</p>' : `
         <button type="button" class="carta" aria-label="Girar tu carta" data-busy="1" style="visibility:hidden"><span class="carta-in">${backFace()}${myFace(s)}</span></button>
-        <div class="pie"><p class="guia">Toca tu carta cuando nadie mire tu pantalla.</p><button class="btn btn-primary ready-btn" hidden>Lista</button></div>`}
+        <div class="pie"><p class="guia">Toca tu carta cuando nadie mire tu pantalla.</p><button class="btn btn-primary ready-btn" hidden>Lista</button>${s.canSkip ? `<button class="btn-link saltar" data-deal="${s.deal}" hidden>Saltar este nombre</button>` : ''}</div>`}
       </div>`;
     const card = mid.querySelector('.carta');
     const spots = [...mid.querySelectorAll('.corro > span')];
@@ -374,7 +377,7 @@ export default function createImpostorView(root, api, accent = '#0e8a5a') {
 
   function update(s) {
     state = s;
-    const key = `${s.round}:${s.phase}:${s.current}:${s.lap}`;
+    const key = `${s.round}.${s.deal}:${s.phase}:${s.current}:${s.lap}`;
     const changed = key !== lastKey;
     const phaseChanged = changed && lastKey.split(':').slice(0, 2).join() !== key.split(':').slice(0, 2).join();
     lastKey = key;
@@ -391,7 +394,7 @@ export default function createImpostorView(root, api, accent = '#0e8a5a') {
     paintSecret(s);
 
     if (s.phase === 'roles') {
-      if (phaseChanged) deal(s);
+      if (phaseChanged) { deal(s); if (s.skipped) say('Nombre saltado. Cartas nuevas.'); }
     } else if (s.phase === 'clues' || s.phase === 'vote') {
       if (phaseChanged) {
         scene++; stopTilt?.(); stopTilt = null;
