@@ -269,6 +269,22 @@ def futbol():
     with group((-.42,-.1,-.12), (20,10,15)): soccer(.82)
     with group((.62,.35,.12), (0,5,0), 1.12): cup(); star(.17, '#fff3c4', (0,-.52,.5), (-8,0,0))
 
+def camiseta():
+    T = [(-.3,.92),(-.62,.84),(-1.2,.36),(-.92,-.02),(-.66,.16),(-.66,-1),(.66,-1),(.66,.16),(.92,-.02),(1.2,.36),(.62,.84),(.3,.92),(.17,.74),(0,.68),(-.17,.74)]
+    with group((0,0,0), (0,-7,8)):
+        puff(shape(T, .34, '#e8333f', b=.09), .025, 6)
+        tube([(-.31,-.1,.93),(-.18,-.18,.74),(0,-.2,.67),(.18,-.18,.74),(.31,-.1,.93)], .055, '#ffffff')
+        for s in (-1, 1): tube([(s*1.17,-.14,.34),(s*1.04,-.2,.16),(s*.92,-.14,.01)], .055, '#ffffff')
+        text('10', .92, .06, '#ffffff', (0,-.2,-.2), b=.02, font=FONT)
+
+def club():
+    S = [(0,1.08),(.5,.94),(.92,.9),(.9,.1),(.62,-.6),(0,-1.12),(-.62,-.6),(-.9,.1),(-.92,.9),(-.5,.94)]
+    with group((0,0,0), (0,-6,0)):
+        shape(S, .3, GOLD, b=.08, sm=5)
+        shape([(x*.84,z*.84) for x,z in S], .3, mat('#1f56d8',.22), (0,-.07,0), b=.05, sm=5)
+        with group((0,-.34,-.08)): soccer(.5)
+        for x in (-.26, 0, .26): star(.12, GOLD, (x,-.3,.68 if x else .72), depth=.5)
+
 def shades(c='#16151f', w=1):
     for s in (-1, 1): puff(shape([(s*.06,.17),(s*.62,.2),(s*.6,-.08),(s*.42,-.26),(s*.2,-.22),(s*.08,-.02)][::s], .13, mat(c,.06,.2,1), b=.04, sm=5), .02, 3); box((.2,.02,.035), '#ffffff', (s*.35-.08,-.075,.08), (0,35,0), .01)
     box((.2,.08,.07), c, (0,0,.13), r=.03)
@@ -489,7 +505,7 @@ def palomitas():
             box((.07,.75,.09), '#ffffff', (s*.72,.36,.12), r=.03)
         box((.16,.12,.14), '#ffffff', (0,0,.1), r=.03)
 
-ALL = 'misterio navidad huella despertador cocina anime claqueta guindilla carta pulso baloncesto familia mochila sombrero bandera futbol famosa escudo mando bolsa percha globo cascos copa robot casete bocadillo chip maletin autobus sombrilla globos palomitas'.split()
+ALL = 'misterio navidad huella despertador cocina anime claqueta guindilla carta pulso baloncesto familia mochila sombrero bandera futbol famosa escudo mando bolsa percha globo cascos copa robot casete bocadillo chip maletin autobus sombrilla globos palomitas camiseta club'.split()
 if __name__ == '__main__':
     import sys, tempfile
     from PIL import Image

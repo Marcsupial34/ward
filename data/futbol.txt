@@ -1,0 +1,573 @@
+# Palabras de Impostor Fútbol. Se lee tal cual, sin regenerar nada.
+# Cabecera: "## Equipos | nivel" o "## Jugadores | nivel", con nivel fácil, medio o experto.
+# Una por línea. Tras "=" van otras formas de decirlo que también valen en la bala final.
+# En los jugadores no hace falta poner el apellido suelto: ya vale solo.
+
+## Equipos | fácil
+Real Madrid = Madrid
+Barcelona = Barça, FC Barcelona, Fútbol Club Barcelona
+Atlético de Madrid = Atlético, Atleti, Atlético Madrid
+Sevilla = Sevilla FC
+Real Betis = Betis
+Athletic Club = Athletic, Athletic de Bilbao, Bilbao, Athletic Bilbao
+Real Sociedad = La Real, Sociedad
+Valencia = Valencia CF
+Villarreal
+Espanyol = RCD Espanyol, Español
+Celta de Vigo = Celta
+Osasuna
+Getafe
+Rayo Vallecano = Rayo
+Mallorca = Real Mallorca
+Girona
+Deportivo de La Coruña = Deportivo, Dépor, Deportivo Coruña, Coruña
+Manchester United = United, Man United
+Manchester City = City, Man City
+Liverpool
+Chelsea
+Arsenal
+Tottenham = Spurs, Tottenham Hotspur
+Bayern de Múnich = Bayern, Bayern Múnich, Bayern Munich
+Borussia Dortmund = Dortmund
+PSG = París, Paris Saint Germain, París Saint Germain
+Olympique de Marsella = Marsella, Olympique Marsella
+Juventus = Juve
+Milan = AC Milan
+Inter de Milán = Inter, Inter Milán, Inter Milan
+Nápoles = Napoli
+Roma = AS Roma
+Ajax = Ajax de Ámsterdam
+Benfica
+Oporto = Porto, FC Porto
+Sporting de Portugal = Sporting de Lisboa, Sporting Lisboa, Sporting
+Boca Juniors = Boca
+River Plate = River
+Inter Miami = Inter de Miami, Miami
+Al-Nassr = Nassr
+
+## Equipos | medio
+Zaragoza = Real Zaragoza
+Valladolid = Real Valladolid
+Málaga
+Granada
+Cádiz
+Levante
+Elche
+Alavés = Deportivo Alavés
+Las Palmas = UD Las Palmas
+Sporting de Gijón = Sporting, Sporting Gijón
+Real Oviedo = Oviedo
+Racing de Santander = Racing, Racing Santander
+Almería
+Leganés
+Eibar
+Newcastle = Newcastle United
+Aston Villa = Villa
+Everton
+West Ham = West Ham United
+Leicester = Leicester City
+Leeds United = Leeds
+Nottingham Forest = Nottingham, Forest
+Wolverhampton = Wolves
+Crystal Palace = Palace
+Brighton
+Bayer Leverkusen = Leverkusen
+RB Leipzig = Leipzig
+Schalke 04 = Schalke
+Wolfsburgo = Wolfsburg
+Borussia Mönchengladbach = Mönchengladbach, Gladbach
+Eintracht de Fráncfort = Eintracht, Fráncfort, Frankfurt, Eintracht Frankfurt
+Werder Bremen = Werder
+Hamburgo = Hamburg
+Lazio
+Atalanta
+Fiorentina
+Torino
+Parma
+Bolonia = Bologna
+Olympique de Lyon = Lyon, Olympique Lyon
+Mónaco = AS Mónaco
+Lille
+PSV Eindhoven = PSV
+Feyenoord
+Sporting de Braga = Braga
+Celtic = Celtic de Glasgow
+Rangers = Glasgow Rangers
+Galatasaray
+Fenerbahçe
+Besiktas
+Olympiacos = Olympiakos
+Shakhtar Donetsk = Shakhtar
+Zenit = Zenit de San Petersburgo
+Estrella Roja = Estrella Roja de Belgrado
+Flamengo
+Palmeiras
+Santos
+Al-Hilal = Hilal
+Al-Ittihad = Ittihad
+Los Angeles Galaxy = LA Galaxy, Galaxy
+
+## Equipos | experto
+Numancia
+Xerez
+Recreativo de Huelva = Recre, Recreativo, Huelva
+Gimnàstic de Tarragona = Nàstic, Nàstic de Tarragona, Tarragona
+Albacete
+Tenerife
+Mirandés
+Eldense
+Alcorcón
+Ponferradina
+Cultural Leonesa = Cultural
+Extremadura
+Compostela
+Mérida
+Salamanca
+Real Unión de Irún = Real Unión
+Burnley
+Sunderland
+Blackburn Rovers = Blackburn
+Bolton Wanderers = Bolton
+Portsmouth
+Derby County = Derby
+Millwall
+Wrexham
+Union Berlin = Unión Berlín
+Friburgo = Freiburg
+Hoffenheim
+Mainz 05 = Mainz, Maguncia
+Kaiserslautern
+St. Pauli = San Pauli, Sankt Pauli
+Heidenheim
+Sassuolo
+Udinese
+Sampdoria
+Genoa
+Cagliari
+Hellas Verona = Verona, Hellas
+Chievo Verona = Chievo
+Lecce
+Como
+Saint-Étienne
+Auxerre
+Lens
+Nantes
+Montpellier
+Brest
+AZ Alkmaar = AZ, Alkmaar
+Twente
+Boavista
+Vitória de Guimarães = Guimarães, Vitória Guimarães
+Brujas = Brugge, Club Brujas
+Anderlecht
+Genk
+Union Saint-Gilloise = Saint Gilloise
+Young Boys
+Basilea = Basel
+Red Bull Salzburgo = Salzburgo, Salzburg
+Rapid de Viena = Rapid Viena
+Copenhague
+Midtjylland
+Malmö
+Rosenborg
+Bodø Glimt = Bodo Glimt, Bodo
+Partizan de Belgrado = Partizan
+Dinamo de Zagreb = Dinamo Zagreb, Zagreb
+Slavia de Praga = Slavia, Slavia Praga
+Sparta de Praga = Sparta, Sparta Praga
+Legia de Varsovia = Legia, Legia Varsovia
+Ferencvaros
+Steaua de Bucarest = Steaua, Steaua Bucarest
+Ludogorets
+Sheriff Tiraspol = Sheriff
+Qarabag
+Maccabi Tel Aviv = Maccabi
+APOEL de Nicosia = APOEL
+Panathinaikos
+Trabzonspor
+Spartak de Moscú = Spartak, Spartak Moscú
+Dinamo de Kiev = Dinamo Kiev
+Rosario Central = Rosario
+San Lorenzo
+Vélez Sarsfield = Vélez
+Peñarol
+Colo-Colo
+Atlético Nacional = Nacional
+Independiente del Valle
+
+## Jugadores | fácil
+Leo Messi = Lionel Messi
+Cristiano Ronaldo = Cristiano, CR7
+Neymar = Neymar Jr
+Kylian Mbappé
+Erling Haaland
+Lamine Yamal = Lamine
+Vinícius Júnior = Vinícius, Vini, Vini Jr, Vinícius Jr
+Jude Bellingham
+Pedri = Pedri González
+Gavi
+Rodri = Rodrigo Hernández, Rodri Hernández
+Nico Williams
+Raphinha
+Robert Lewandowski
+Antoine Griezmann
+Luka Modrić
+Toni Kroos
+Karim Benzema
+Sergio Ramos
+Gerard Piqué
+Andrés Iniesta
+Xavi Hernández = Xavi
+Carles Puyol
+Iker Casillas
+Raúl González = Raúl
+Fernando Torres = El Niño Torres
+David Villa
+Gareth Bale
+Thibaut Courtois
+Marc-André ter Stegen
+Luis Suárez
+Zinedine Zidane
+Ronaldinho
+Ronaldo Nazário = Ronaldo
+David Beckham
+Diego Maradona
+Pelé
+Johan Cruyff
+Roberto Carlos
+Kaká
+Luís Figo
+Zlatan Ibrahimović = Zlatan, Ibra
+Thierry Henry
+Samuel Eto'o
+Mohamed Salah
+Sadio Mané
+Harry Kane
+Kevin De Bruyne = Bruyne
+Marcelo
+Dani Alves
+Jordi Alba
+Sergio Busquets
+Dani Carvajal
+Fede Valverde = Federico Valverde
+Julián Álvarez
+Álvaro Morata
+Dani Olmo
+Ousmane Dembélé
+Achraf Hakimi = Achraf
+Virgil van Dijk = Dijk
+Manuel Neuer
+Gianluigi Buffon = Gigi Buffon
+Paul Pogba
+Wayne Rooney
+Ángel Di María
+James Rodríguez = James
+Isco
+Marco Asensio
+Unai Simón
+Dibu Martínez = Emiliano Martínez, Dibu
+
+## Jugadores | medio
+Cole Palmer
+Bukayo Saka
+Phil Foden
+Declan Rice
+Martin Ødegaard = Odegaard, Martin Odegaard
+Florian Wirtz
+Jamal Musiala
+Michael Olise
+Désiré Doué
+Vitinha
+João Neves
+Khvicha Kvaratskhelia = Kvara
+Nuno Mendes
+Bruno Fernandes
+Bernardo Silva
+Rúben Dias
+João Félix
+Rafael Leão = Rafa Leão
+Lautaro Martínez = Lautaro
+Nicolò Barella
+Federico Chiesa
+Gianluigi Donnarumma
+Victor Osimhen
+Alexander Isak
+Viktor Gyökeres
+Son Heung-min = Son, Heung-min Son
+N'Golo Kanté
+Casemiro
+Rodrygo
+Endrick
+Éder Militão
+Antonio Rüdiger
+David Alaba
+Aurélien Tchouaméni
+Eduardo Camavinga
+Arda Güler
+Dean Huijsen
+Trent Alexander-Arnold = Trent, Alexander Arnold, Arnold
+Pau Cubarsí
+Ronald Araújo
+Jules Koundé
+Alejandro Balde
+Ferran Torres
+Fermín López = Fermín
+Frenkie de Jong = De Jong, Frenkie
+Ansu Fati
+Mikel Oyarzabal
+Mikel Merino
+Martín Zubimendi
+Fabián Ruiz = Fabián
+Marc Cucurella
+Aymeric Laporte
+Iñaki Williams
+Iago Aspas
+Koke
+Saúl Ñíguez = Saúl
+Jan Oblak
+José María Giménez = Josema Giménez
+Diego Godín
+Diego Costa
+Joaquín
+Jesús Navas
+David Silva
+Cesc Fàbregas = Cesc
+Xabi Alonso
+Pedro Rodríguez = Pedro
+Juan Mata
+Fernando Llorente
+Santi Cazorla
+Fernando Hierro
+Pep Guardiola
+Luis Enrique
+Michael Laudrup
+Hristo Stoichkov
+Rivaldo
+Romário
+Cafú
+Paolo Maldini
+Francesco Totti
+Alessandro Del Piero
+Andrea Pirlo
+Fabio Cannavaro
+Roberto Baggio
+Franz Beckenbauer
+Gerd Müller = Torpedo Müller
+Thomas Müller
+Bastian Schweinsteiger
+Philipp Lahm
+Miroslav Klose
+Mesut Özil
+Marco Reus
+Arjen Robben
+Franck Ribéry
+Wesley Sneijder
+Robin van Persie = Persie
+Ruud van Nistelrooy = Nistelrooy
+Marco van Basten = Basten
+Dennis Bergkamp
+Clarence Seedorf
+Patrick Kluivert
+Didier Drogba
+Frank Lampard
+Steven Gerrard
+John Terry
+Rio Ferdinand
+Paul Scholes
+Ryan Giggs
+Michael Owen
+Alan Shearer
+Eric Cantona
+Claude Makélélé
+Patrick Vieira
+Petr Čech
+Edwin van der Sar = Sar
+Keylor Navas
+Oliver Kahn
+Lev Yashin
+Alfredo Di Stéfano
+Ferenc Puskás
+Eusébio
+George Best
+Michel Platini
+Mario Kempes
+Gabriel Batistuta
+Javier Zanetti
+Juan Román Riquelme
+Carlos Tévez
+Kun Agüero = Sergio Agüero
+Gonzalo Higuaín
+Edinson Cavani
+Diego Forlán
+Radamel Falcao
+Alexis Sánchez
+Arturo Vidal
+Ivan Rakitić
+Romelu Lukaku
+Eden Hazard
+Olivier Giroud
+Hugo Sánchez
+Mario Balotelli
+Pepe
+Riyad Mahrez
+Pierre-Emerick Aubameyang
+
+## Jugadores | experto
+Walter Pandiani
+Diego Tristán
+Juan Carlos Valerón
+Djalminha
+Mauro Silva
+Donato
+Roy Makaay
+Albert Luque
+Joan Capdevila
+Darko Kovačević
+Nihat Kahveci = Nihat
+Valery Karpin
+Gaizka Mendieta
+Claudio López = Piojo López
+John Carew
+Rubén Baraja
+David Albelda
+Pablo Aimar
+Vicente Rodríguez = Vicente
+Miguel Ángel Angulo
+Santiago Cañizares
+Fernando Morientes
+Guti
+Iván Helguera
+Francisco Pavón
+Thomas Gravesen
+Julien Faubert
+Royston Drenthe
+Antonio Cassano
+Javier Saviola
+Fabio Rochemback
+Gerard López
+Oleguer Presas = Oleguer
+Giovanni van Bronckhorst = Bronckhorst, Gio
+Ludovic Giuly
+Juliano Belletti
+Eiður Guðjohnsen = Gudjohnsen, Eidur Gudjohnsen
+Bojan Krkić = Bojan
+Alexander Hleb
+Dmytro Chygrynskiy = Chigrinski, Dmytro Chigrinski
+Martin Braithwaite
+Kevin-Prince Boateng
+Thomas Vermaelen
+Frédéric Kanouté
+Luís Fabiano
+Enzo Maresca
+Ivica Dragutinović
+Andrés Palop
+Diego Capel
+Renato Dirnei = Renato
+Denílson
+Ricardo Oliveira
+Rubén Castro
+Alfonso Pérez = Alfonso
+Finidi George = Finidi
+Marcos Senna
+Santi Ezquerro
+Joseba Etxeberria
+Julen Guerrero
+Ismael Urzaiz
+Aritz Aduriz
+Fran Yeste
+Dani Güiza
+Ariel Ibagaza
+Savo Milošević
+Patxi Puñal
+Raúl García
+Kiki Musampa
+Demis Nikolaidis
+Kiko Narváez = Kiko
+Milinko Pantić
+José Luis Caminero
+Juan Eduardo Esnáider
+Gus Poyet = Gustavo Poyet
+Aleksandr Mostovoi
+Haim Revivo
+Catanha
+Pedro Munitis
+Iván de la Peña = De la Peña, Peña
+Raúl Tamudo
+Moisés Hurtado
+Sergio García
+Joan Verdú
+Coro
+Dani Osvaldo
+Walter Samuel
+Jon Dahl Tomasson
+Tomas Brolin
+Faustino Asprilla = Tino Asprilla
+Jay-Jay Okocha
+Nwankwo Kanu
+Taribo West
+El Hadji Diouf
+Papa Bouba Diop
+Emmanuel Adebayor
+Asamoah Gyan
+Stephen Appiah
+Sulley Muntari
+Tomáš Rosický
+Vladimír Šmicer
+Milan Baroš
+Jan Koller
+Karel Poborský
+Marek Jankulovski
+Tim Cahill
+Harry Kewell
+Mark Viduka
+Park Ji-sung = Ji-sung Park
+Hidetoshi Nakata
+Shunsuke Nakamura
+Ali Daei
+Claudio Pizarro
+Jefferson Farfán
+Nolberto Solano
+Iván Zamorano
+Marcelo Salas
+Iván Córdoba
+Mario Yepes
+Álvaro Recoba = Chino Recoba
+Darío Silva
+Christian Vieri
+Marco Materazzi
+Antonio Di Natale
+Fabio Quagliarella
+Luca Toni
+Sebastian Giovinco
+Simone Zaza
+Graziano Pellè
+Adrian Mutu
+Goran Pandev
+Kevin Kurányi
+Carsten Jancker
+Bernd Schneider
+Mario Gómez
+Lukas Podolski
+Ricardo Quaresma
+Hélder Postiga
+Maniche
+Hugo Viana
+Abel Xavier
+Peter Crouch
+Emile Heskey
+Rory Delap
+Adebayo Akinfenwa
+Michu
+Dimitri Payet
+André-Pierre Gignac
+Wissam Ben Yedder = Ben Yedder, Yedder
+Josip Iličić
+Marek Hamšík
+Borja Iglesias
+Enes Ünal
+Lucas Pérez
+Sergi Darder
+Óscar Trejo
+Jorge Molina
+Ángel Rodríguez = Ángel
+Ante Budimir

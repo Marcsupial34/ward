@@ -49,7 +49,12 @@ export default {
     }
     return [...byName.values()];
   },
-  create(ctx) { return new ImpostorGame(ctx); },
+  create(ctx) {
+    const all = parseWords(ctx.impostor);
+    const cats = ctx.config.cats;
+    const chosen = Array.isArray(cats) && cats.length ? all.filter((w) => cats.includes(w.cat)) : all;
+    return new ImpostorGame(ctx, chosen.length ? chosen : all);
+  },
 };
 
 /** Lee data/impostor.txt -> [{ cat, icon, color, word, decoy }]; decoy es null si no hay palabra parecida */
@@ -66,10 +71,13 @@ export function parseWords(text) {
   return out;
 }
 
+// «Van der Sar» no debe prohibir «líder»
+const NEXOS = new Set(['van', 'der', 'del', 'los', 'las', 'ter']);
+
 /** ¿La pista es la propia palabra o un derivado? (casa / casas / casita / casero) */
 export function isDerivative(clue, word) {
   const c = normalize(clue);
-  const parts = word.split(/\s+/).map(normalize).filter((w) => w.length >= 3);
+  const parts = word.split(/[\s-]+/).map(normalize).filter((w) => w.length >= 3 && !NEXOS.has(w));
   for (const w of parts) {
     if (c.includes(w) || (c.length >= 4 && w.includes(c))) return true;
     const stem = Math.min(5, w.length - 1);
@@ -78,14 +86,17 @@ export function isDerivative(clue, word) {
   return false;
 }
 
-class ImpostorGame {
-  /** ctx: { config, impostor (texto), now, activePlayerIds() } */
-  constructor(ctx) {
+export class ImpostorGame {
+  /**
+   * ctx: { config, now, activePlayerIds() }
+   * words: [{ cat, icon, word, decoy, aliases? }]; aliases = otras formas de decir la palabra
+   * opts.recent: nombre de la lista de palabras ya salidas; opts.matches: si la bala final acierta
+   */
+  constructor(ctx, words, opts = {}) {
     this.ctx = ctx;
-    const all = parseWords(ctx.impostor);
-    const cats = ctx.config.cats;
-    this.words = Array.isArray(cats) && cats.length ? all.filter((w) => cats.includes(w.cat)) : all;
-    if (!this.words.length) this.words = all;
+    this.words = words;
+    this.recent = opts.recent || 'impostor';
+    this.matches = opts.matches || ((guess, secret) => matches(guess, secret.word));
     this.mode = ctx.config.mode === 2 ? 'camaleon' : 'clasico';
     this.rounds = ctx.config.rounds;
     this.talk = ctx.config.place === 2; // en persona: pistas en voz alta
@@ -97,7 +108,7 @@ class ImpostorGame {
     // cada partida sale de un tema distinto (al azar entre los elegidos, sin que pesen más los
     // que tienen más palabras) y, dentro del tema, primero las palabras que no han salido hace poco
     const byCat = new Map();
-    for (const i of freshOrder('impostor', [...this.words.keys()], (k) => this.words[k].word)) {
+    for (const i of freshOrder(this.recent, [...this.words.keys()], (k) => this.words[k].word)) {
       const { cat } = this.words[i];
       if (!byCat.has(cat)) byCat.set(cat, []);
       byCat.get(cat).push(i);
@@ -125,7 +136,7 @@ class ImpostorGame {
     this.round++;
     const pick = this.words[this.deck[(this.round - 1) % this.deck.length]];
     this.secret = { ...pick, decoy: pick.decoy || this.similarWord(pick) };
-    markUsed('impostor', [pick.word], 500);
+    markUsed(this.recent, [pick.word], 500);
     this.players = shuffle(this.ctx.activePlayerIds());
     for (const id of this.players) if (!this.scores.has(id)) this.scores.set(id, 0);
     const nImp = this.ctx.config.impostors === 2 && this.players.length >= 6 ? 2 : 1;
@@ -158,6 +169,9 @@ class ImpostorGame {
     return this.mode === 'camaleon' ? this.secret.decoy : null;
   }
 
+  /** La palabra y sus otras formas (Atleti, CR7…): ninguna vale como pista */
+  namesFor(word) { return [word, ...(this.words.find((w) => w.word === word)?.aliases || [])]; }
+
   currentPlayer() { return this.players[this.turn]; }
 
   onJoin(pid) { if (!this.scores.has(pid)) this.scores.set(pid, 0); return true; } // juega la siguiente partida
@@ -173,7 +187,7 @@ class ImpostorGame {
       if (n.length < 2) return reply(false, 'Escribe una palabra');
       if (this.clues.some((c) => c.text && normalize(c.text) === n)) return reply(false, 'Esa pista ya la han dicho');
       const own = this.wordFor(pid);
-      if (own && isDerivative(text, own)) return reply(false, 'No vale decir la palabra ni derivados');
+      if (own && this.namesFor(own).some((w) => isDerivative(text, w))) return reply(false, 'No vale decir la palabra ni derivados');
       this.addClue(pid, text, now);
       return { changed: true, reply: { ok: true, msg: 'Pista enviada' } };
     }
@@ -271,7 +285,7 @@ class ImpostorGame {
   /** said: en persona, si la mesa dice que el impostor ha acertado la palabra */
   finishRound(now, said = false) {
     const caught = !!this.expelled && this.impostors.has(this.expelled);
-    const guessed = caught && (this.talk ? said : this.shot && matches(this.shot, this.secret.word));
+    const guessed = caught && (this.talk ? said : this.shot && this.matches(this.shot, this.secret));
     const impWins = !caught || guessed;
     this.outcome = { caught, guessed: !!guessed, impWins, expelled: this.expelled, shot: this.shot };
     if (impWins) {
