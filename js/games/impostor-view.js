@@ -6,10 +6,10 @@ import { art, fichas } from '../art.js';
 import { verdictMs } from './impostor.js';
 import { anim, wait, setHTML, tilt, shake, SPRING, IN } from '../motion.js';
 
-export default function createImpostorView(root, api) {
+export default function createImpostorView(root, api, accent = '#0e8a5a') {
   // api: { send(payload), me(), playerName(pid), avatarHTML(pid), isAway(pid), hostNow(), sfx }
   root.innerHTML = `
-    <div class="arena impostor" style="--accent:#0e8a5a">
+    <div class="arena impostor" style="--accent:${accent}">
       <header class="arena-top">
         <div class="arena-meta"><span class="round"></span><span class="secs"></span></div>
         <div class="timer"><div class="timer-bar"></div></div>

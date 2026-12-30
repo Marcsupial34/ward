@@ -99,16 +99,17 @@ async function createRoom() {
     const lexP = loadLexicon('data/es.txt');
     const temasP = fetch('data/temas.json').then((r) => r.json());
     const impP = fetch('data/impostor.txt').then((r) => r.text());
+    const futP = fetch('data/futbol.txt').then((r) => r.text());
     const sitP = fetch('data/situaciones.txt').then((r) => r.text());
     let opened = null;
     for (let i = 0; i < 6 && !opened; i++) {
       try { opened = await openHost(randomCode(), onIncoming); } catch (e) { if (e.message !== 'taken') throw e; }
     }
     if (!opened) throw new Error('No se pudo reservar un código');
-    const [lexicon, temas, impostor, situaciones] = await Promise.all([lexP, temasP, impP, sitP]);
+    const [lexicon, temas, impostor, futbol, situaciones] = await Promise.all([lexP, temasP, impP, futP, sitP]);
     S.code = opened.code;
     S.peer = opened.peer;
-    S.host = new RoomHost({ code: S.code, resources: { lexicon, temas, impostor, situaciones }, send: hostSend });
+    S.host = new RoomHost({ code: S.code, resources: { lexicon, temas, impostor, futbol, situaciones }, send: hostSend });
     S.you = S.host.join(S.token, S.name, S.avatar).pid;
     S.host.broadcast();
     setInterval(() => S.host.tick(), 150);

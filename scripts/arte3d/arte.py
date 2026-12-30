@@ -165,6 +165,14 @@ def mascara():
         with group((0, 0, 0), (0, -5, -14)): careta(c, t)
         shoot(name, 840, scale=2.6, yaw=0, pitch=2, size=640)
 
+def mascarafutbol():
+    """Portada de Impostor Fútbol: un balón con la careta negra puesta"""
+    from iconos import soccer
+    reset()
+    with group((-.22, .55, .2), (28, 8, 24)): soccer(1.12)
+    with group((.3, -1.35, -.22), (0, 10, 6), .8): careta(dict(color='#14141f', rough=.2, coat=1), ORO)
+    shoot('mascara-futbol', 840, center=(-.12, 0, .04), scale=3.0, yaw=0, pitch=4, size=640)
+
 # ---------- portadas ----------
 def rareza():
     reset(); rnd = random.Random(3)
@@ -246,6 +254,6 @@ def derivados():
         t = ab('logo-' + l).resize((230, 230), Image.LANCZOS); s.alpha_composite(t, (x - (28 if l == 'punto' else 0), 200)); x += 170
     s.convert('RGB').save(os.path.join(IMG, 'compartir.png'))
 
-ALL = 'logo icono bomba mecha mascara rareza cadena regla manos trofeo derivados'.split()
+ALL = 'logo icono bomba mecha mascara mascarafutbol rareza cadena regla manos trofeo derivados'.split()
 if __name__ == '__main__':
     for nm in sys.argv[1].split(',') if len(sys.argv) > 1 else ALL: globals()[nm]()

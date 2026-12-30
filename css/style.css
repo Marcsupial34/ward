@@ -598,5 +598,6 @@ canvas.fx.full { position: fixed; inset: 0; translate: none; z-index: 60; width:
   .start-dock { margin-inline: 0; padding-inline: 0; }
 }
 .entrada { display: grid; gap: 14px; }
+@media (max-width: 380px) { .config-row { gap: 8px; } .seg-btn { padding-inline: 9px; font-size: 13px; } }
 @media (max-width: 350px) { .portada { padding-right: 118px; } .portada .game-art { width: 136px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

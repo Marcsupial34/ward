@@ -16,6 +16,7 @@ import rareza from './rareza.js';
 import regla from './regla.js';
 import bomba from './bomba.js';
 import impostor from './impostor.js';
+import futbol from './impostor-futbol.js';
 import cadena from './cadena.js';
 import manos from './manos.js';
 
@@ -26,6 +27,7 @@ export const GAMES = [
   rareza,
   bomba,
   impostor,
+  futbol,
   cadena,
   manos,
   soon('conexion', 'Conexión Única', 'puzzle', '#4f8ff0', 'Da pistas únicas: las repetidas se cancelan.', '3–10', '~5 min'),

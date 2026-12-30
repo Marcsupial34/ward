@@ -1,7 +1,7 @@
 // Arte 3D propio (img/arte, generado con scripts/arte3d/arte.py).
 import { esc } from './ui.js';
 
-const PORTADAS = { rareza: 'rareza', bomba: 'bomba-portada', impostor: 'mascara', cadena: 'cadena', regla: 'regla', manos: 'manos' };
+const PORTADAS = { rareza: 'rareza', bomba: 'bomba-portada', impostor: 'mascara', 'impostor-futbol': 'mascara-futbol', cadena: 'cadena', regla: 'regla', manos: 'manos' };
 
 export const art = (name, cls = '') => `<img class="${cls}" src="img/arte/${name}.webp" alt="" decoding="async" draggable="false">`;
 export const gameArt = (g) => art(PORTADAS[g.id] || 'icono', 'game-art');
